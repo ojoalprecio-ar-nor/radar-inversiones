@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar de Inversiones</title>
+<meta name="description" content="Valor justo, dividendos y señales de acciones y ETFs que se compran como CEDEAR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+/* Layout: encabezado con fecha de datos, señales, filtros y grilla de fichas; la ficha de cada empresa abre en la misma página (#TICKER). */
+:root{
+  --bg:#F4F6FB; --surface:#FFFFFF; --surface-2:#ECEFF7; --ink:#172036; --muted:#5E6782; --line:#DDE2EE;
+  --accent:#3A4FD0; --accent-soft:#E3E7FB; --ok:#1F9254; --warn:#B9770E; --bad:#D04A3F; --gold:#C79A1C;
+  --f:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --r:18px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0E1220; --surface:#161B2D; --surface-2:#1F2640; --ink:#E7EAF4; --muted:#9BA3BD; --line:#2A3250;
+  --accent:#8C9BFF; --accent-soft:#252C55; --ok:#4FC98A; --warn:#E6A846; --bad:#F27A70; --gold:#E2BC4E; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15.5px;line-height:1.45;
+  padding:0 max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;font-weight:800}
+small,.muted{color:var(--muted)}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-top:22px}
+header h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.01em}
+header .meta{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;color:var(--muted)}
+.pill b{color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+h2{font-size:18px;margin:0;font-weight:900}
+section{display:flex;flex-direction:column;gap:10px}
+.tag{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap;display:inline-block}
+.t-barata{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.t-justa{background:var(--accent-soft);color:var(--accent)}
+.t-cara,.t-alerta{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.t-sin_datos{background:var(--surface-2);color:var(--muted)}
+.t-acumulacion{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.t-neutral{background:var(--accent-soft);color:var(--accent)}
+.t-euforia{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.fng{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.fng .bar{flex:1;height:10px;border-radius:99px;background:linear-gradient(90deg,#D04A3F,#E6A846 35%,#9AA2B8 50%,#7CC48F 65%,#1F9254);position:relative}
+.fng .bar i{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--ink)}
+.sigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.sig{padding:13px 15px;display:flex;flex-direction:column;gap:4px}
+.sig b{font-size:15.5px}
+.sig p{margin:0;font-size:14px;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search,select{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 11px}
+.search{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);transition:transform .12s,border-color .12s}
+.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+.tile .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tk{font-size:19px;font-weight:900}
+.nm{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;display:block}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpis div{background:var(--surface-2);border-radius:10px;padding:5px 7px;min-width:0}
+.kpis small{display:block;font-size:11px;font-weight:700}
+.kpis span{font-weight:800;font-size:14px;white-space:nowrap}
+.mbar{position:relative;height:8px;border-radius:99px;background:var(--surface-2)}
+.mbar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.mbar em{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
+.spark{width:100%;height:38px;display:block}
+.say{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.say b{font-weight:800}
+.stale{font-size:12px;color:var(--warn);font-weight:700}
+/* Ficha */
+.back{border:0;background:none;color:var(--accent);font-weight:800;padding:0;align-self:flex-start}
+.dhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.dhead h2{font-size:28px}
+.big{font-size:34px;font-weight:900}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.metric{padding:12px 14px}
+.metric small{display:block;font-weight:700;font-size:12.5px}
+.metric span{font-size:19px;font-weight:900}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.chart{padding:14px}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 14px 12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.checks{padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin:0;list-style:none}
+.note{font-size:12.5px;color:var(--muted)}
+.disc{font-size:12.5px;color:var(--muted);background:var(--surface-2);border-radius:14px;padding:12px 14px;line-height:1.5}
+.empty{padding:22px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:800;padding:13px 16px}
+details .body{padding:0 16px 14px;font-size:14.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><header><h1>Radar de Inversiones</h1></header><div class="card empty">Cargando datos…</div></div>
+<script>
+(() => {
+const app=document.getElementById('app');
+const nf=(v,d=2)=>v==null?'—':new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const usd=v=>v==null?'—':'US$ '+nf(v,v>=1000?0:v<1?4:2);
+const big=v=>v==null?'—':v>=1e12?'US$ '+nf(v/1e12,2)+' billones':v>=1e9?'US$ '+nf(v/1e9,1)+' mil millones':'US$ '+nf(v/1e6,0)+' millones';
+const chg=v=>v==null?'—':(v>0?'+':'')+nf(v,1)+' %';
+const ars=v=>v==null?'—':'$ '+nf(v,0);
+const pct=(v,d=1)=>v==null?'—':nf(v,d)+' %';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EST={barata:'Zona de compra',justa:'Precio justo',cara:'Cara',alerta:'Revisar dividendo',sin_datos:'Sin evaluar',acumulacion:'Acumulación',neutral:'Neutral',euforia:'Euforia'};
+const CL={div:'Dividendos',global:'Índice',oro:'Oro',cripto:'Cripto'};
+let D=null, filtro='todas', q='', orden='margen';
+
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route()}).catch(()=>{
+  app.innerHTML=`<header><h1>Radar de Inversiones</h1></header><div class="card empty"><b>Todavía no hay datos.</b><br>La primera corrida automática los genera. También podés lanzarla desde la pestaña Actions de GitHub con «Run workflow».</div>`});
+window.addEventListener('hashchange',route);
+
+function route(){if(!D)return;const tk=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(tk&&D.activos[tk])ficha(D.activos[tk]);else lista();window.scrollTo(0,0)}
+
+function head(){
+  const f=new Date(D.actualizado);
+  return `<header><div><h1>Radar de Inversiones</h1><small>Actualizado el ${f.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} a las ${f.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</small></div>
+    <div class="meta">${D.mep?`<span class="pill">Dólar MEP <b>${ars(D.mep)}</b></span>`:''}<span class="pill">Bono AAA <b>${pct(D.aaa,2)}</b></span>${D.miedo_codicia?`<span class="pill">Miedo y Codicia <b>${D.miedo_codicia.valor}</b></span>`:''}</div></header>`;
+}
+function spark(serie,color){
+  const s=(serie||[]).slice(-24).map(x=>x[1]);if(s.length<2)return '';
+  const mn=Math.min(...s),mx=Math.max(...s),W=200,H=38,x=i=>i/(s.length-1)*W,y=v=>H-3-(v-mn)/((mx-mn)||1)*(H-6);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" points="${s.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/></svg>`;
+}
+const mcolor=m=>m==null?'var(--muted)':m>=15?'var(--ok)':m>=-10?'var(--warn)':'var(--bad)';
+function mbar(m){if(m==null)return '';const w=Math.min(50,Math.abs(m)/60*50);return `<div class="mbar" title="Margen de seguridad"><i style="${m>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`};background:${mcolor(m)}"></i><em></em></div>`}
+
+function lista(){
+  const act=Object.values(D.activos);
+  let v=act.filter(a=>filtro==='todas'||(filtro==='div'&&(a.clase==='div'||a.yield>1.5))||(filtro==='compra'&&(a.estado==='barata'||a.estado==='acumulacion'))||(filtro==='etf'&&a.tipo==='ETF')||(filtro==='cripto'&&a.clase==='cripto'));
+  if(q){const s=q.toLowerCase();v=v.filter(a=>(a.tk+' '+a.nombre+' '+(a.sector||'')).toLowerCase().includes(s))}
+  const key={margen:a=>a.clase==='cripto'?(a.rank??999):-(a.margen??-999),yield:a=>-(a.yield??-1),rsi:a=>a.rsi??999,tk:a=>a.tk}[orden];
+  v.sort((a,b)=>{const ka=key(a),kb=key(b);return ka<kb?-1:ka>kb?1:0});
+  const sen=(D.senales||[]).slice(0,6);
+  let h=head();
+  h+=`<section><h2>Señales recientes</h2>${sen.length?`<div class="sigs">${sen.map(s=>`<a class="card sig" href="#${esc(s.tk)}" style="color:inherit;text-decoration:none">
+    <span><span class="tag t-${s.tipo==='compra'?'barata':s.tipo==='alerta'?'alerta':s.tipo==='venta'?'cara':'justa'}">${esc({compra:'Compra',venta:'Tomar ganancia',alerta:'Alerta',info:'Info'}[s.tipo]||s.tipo)}</span> <small>${esc(new Date(s.fecha+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'}))}</small></span>
+    <b>${esc(s.titulo)}</b><p>${esc(s.detalle)}</p>${s.zona?`<p><b style="color:var(--ink)">${esc(s.zona)}</b></p>`:''}</a>`).join('')}</div>`:'<div class="card empty">Sin señales todavía. Aparecen cuando una acción entra en zona de compra o cambia su dividendo.</div>'}</section>`;
+  h+=`<section><h2>Radar</h2><div class="tools">
+    ${[['todas','Todas'],['div','Dividendos'],['compra','Zona de compra'],['etf','ETFs'],['cripto','Cripto']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filtro===k}">${l}</button>`).join('')}
+    <input class="search" id="q" type="search" placeholder="Buscar ticker, empresa o sector" value="${esc(q)}" aria-label="Buscar">
+    <select id="ord" aria-label="Ordenar"><option value="margen">Mayor margen</option><option value="yield">Mayor dividendo</option><option value="rsi">RSI más bajo</option><option value="tk">Ticker</option></select></div>
+    </section>`;
+  const acc=v.filter(a=>a.clase!=='cripto'),cri=v.filter(a=>a.clase==='cripto');
+  if(acc.length)h+=`<section><h2>Acciones y ETFs</h2><div class="grid">${acc.map(tile).join('')}</div></section>`;
+  if(cri.length){const f=D.miedo_codicia;
+    h+=`<section><h2>Cripto</h2>${f?`<div class="card fng"><div><small>Miedo y Codicia</small><br><b class="num" style="font-size:20px">${f.valor}</b> <small>${esc(f.texto)}</small></div><div class="bar"><i style="left:calc(${f.valor}% - 2px)"></i></div></div>`:''}
+      <div class="grid">${cri.map(tile).join('')}</div><p class="note">Las top se actualizan solas por capitalización (sin stablecoins). Para jubilación: parte chica, compras de a poco y sin apalancamiento.</p></section>`;}
+  if(!v.length)h+='<div class="card empty">Nada coincide con ese filtro.</div>';
+  h+=metodo();
+  app.innerHTML=h;
+  document.getElementById('ord').value=orden;
+}
+
+function frase(a){
+  if(a.clase==='cripto'){
+    if(a.estado==='acumulacion')return `Está <b>${a.mayer!=null?Math.round((1-a.mayer)*100)+' % debajo de su promedio':'barata frente a su historia'}</b>${a.caida_ath!=null?' y '+nf(-a.caida_ath,0)+' % abajo de su máximo':''}. Históricamente, zonas así fueron buenas para acumular de a poco.`;
+    if(a.estado==='euforia')return `Subió <b>muy por encima de su promedio</b>. Momento de cuidado: si se pasó de tu objetivo, tomá una parte de ganancia.`;
+    if(a.estado==='neutral')return `Está <b>${a.mayer!=null&&a.mayer<1.2?'cerca de su promedio':'arriba de su promedio'}</b> de los últimos 200 días: ni barata ni cara. Seguí con tu compra mensual.`;
+    return 'Todavía no hay datos suficientes para evaluarla.';}
+  const m=a.margen;
+  if(a.estado==='barata'){const r=[];if(m!=null&&m>=0)r.push(`está <b>${nf(m,0)} % más barata</b> de lo que vale según sus ganancias`);if(a.yield&&a.yield5&&a.yield>a.yield5)r.push('su dividendo rinde más que de costumbre');if(a.rsi!=null&&a.rsi<40)r.push('viene de una baja');
+    return (r.length?r.join(', ').replace(/^./,c=>c.toUpperCase()):'Cumple las condiciones de compra')+'. Buen momento para comprar de a poco.';}
+  if(a.estado==='cara')return `Hoy está <b>${nf(-m,0)} % más cara</b> que su valor justo. Mejor esperar una baja.`;
+  if(a.estado==='alerta')return `<b>Revisá el dividendo:</b> el último pago fue más bajo que los anteriores.`;
+  if(a.estado==='justa')return m!=null?`Cotiza <b>cerca de lo que vale</b> (${m>0?nf(m,0)+' % debajo':nf(-m,0)+' % arriba'} de su valor justo). No es una ganga: seguí con tu aporte normal.`:`Está <b>en precio razonable</b> según su tendencia. Seguí con tu aporte normal.`;
+  return 'Todavía no hay datos suficientes para evaluarla.';
+}
+function tile(a){
+  const c=a.clase==='cripto';
+  return `<a class="tile" href="#${esc(a.tk)}" style="color:inherit;text-decoration:none">
+      <div class="top"><div><span class="tk">${esc(a.tk)}</span><span class="nm">${c&&a.rank?'#'+a.rank+' · ':''}${esc(a.nombre)}</span></div><span class="tag t-${a.estado}">${EST[a.estado]}</span></div>
+      <div><span class="num" style="font-size:20px">${usd(a.precio)}</span>${c?` <small>· 24 h ${chg(a.ch24)}</small>`:a.valor_justo?` <small>· justo ${usd(a.valor_justo)}</small>`:''}</div>
+      ${c?'':mbar(a.margen)}
+      ${c?`<div class="kpis"><div><small>Mayer</small><span style="color:${a.mayer==null?'var(--muted)':a.mayer<1?'var(--ok)':a.mayer>2.4?'var(--bad)':'var(--ink)'}">${a.mayer==null?'—':nf(a.mayer,2)}</span></div>
+      <div><small>Desde máx.</small><span>${a.caida_ath==null?'—':nf(a.caida_ath,0)+' %'}</span></div><div><small>RSI</small><span>${a.rsi==null?'—':nf(a.rsi,0)}</span></div></div>`
+      :`<div class="kpis"><div><small>Margen</small><span style="color:${mcolor(a.margen)}">${a.margen==null?'—':(a.margen>0?'+':'')+nf(a.margen,0)+' %'}</span></div>
+      <div><small>Dividendo</small><span>${pct(a.yield)}</span></div><div><small>RSI</small><span>${a.rsi==null?'—':nf(a.rsi,0)}</span></div></div>`}
+      <p class="say">${frase(a)}</p>
+      ${a.desactualizado?'<span class="stale">Dato de una lectura anterior</span>':''}</a>`;
+}
+function chartPrecio(a){
+  const s=a.serie||[];if(s.length<3)return '<div class="empty">Sin historial.</div>';
+  const ref=a.valor_justo||a.ma200s,lg=a.clase==='cripto',tf=v=>lg?Math.log10(v):v,inv=v=>lg?Math.pow(10,v):v;
+  const W=560,H=220,L=50,R=10,T=12,B=26,vals=s.map(x=>tf(x[1])).concat(ref?[tf(ref)]:[]);
+  const mn=Math.min(...vals)-(lg?.05:0)*1,mx=Math.max(...vals)+(lg?.05:0),pad_=(mx-mn)*.04,x=i=>L+i/(s.length-1)*(W-L-R),y=v=>T+(1-(tf(v)-mn+pad_)/(mx-mn+2*pad_))*(H-T-B);
+  const ticks=[0,1,2,3].map(k=>inv(mn+(mx-mn)*k/3));
+  const yrs=s.map((p,i)=>[p[0],i]).filter(([d],i)=>d.endsWith('-01')&&i>0);
+  const step=Math.ceil(yrs.length/6)||1;
+  const area=`M${x(0)},${y(s[0][1])} `+s.map((p,i)=>`L${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')+` L${x(s.length-1)},${H-B} L${x(0)},${H-B} Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio mensual de ${esc(a.tk)}">
+    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(t,t>=100?0:t<1?3:1)}</text>`).join('')}
+    ${yrs.filter((_,k)=>k%step===0).map(([d,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${d.slice(0,4)}</text>`).join('')}
+    <path d="${area}" fill="var(--accent)" opacity=".10"/>
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" points="${s.map((p,i)=>x(i).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/>
+    ${ref?`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/>`:''}
+    <circle cx="${x(s.length-1)}" cy="${y(s[s.length-1][1])}" r="4" fill="var(--accent)"/></svg>`;
+}
+function chartDivs(a){
+  const d=(a.divs_anuales||[]).slice(-10);if(!d.length)return '';
+  const W=560,H=170,L=40,R=8,T=12,B=24,mx=Math.max(...d.map(x=>x[1]))*1.1||1,bw=(W-L-R)/d.length;
+  const y=v=>T+(1-v/mx)*(H-T-B),yr=new Date().getFullYear();
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dividendos por año de ${esc(a.tk)}">
+    ${[0,.5,1].map(k=>`<line x1="${L}" x2="${W-R}" y1="${y(mx*k)}" y2="${y(mx*k)}" stroke="var(--line)"/><text x="${L-6}" y="${y(mx*k)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(mx*k,2)}</text>`).join('')}
+    ${d.map(([yy,v],i)=>`<rect x="${L+i*bw+bw*.18}" y="${y(v)}" width="${bw*.64}" height="${H-B-y(v)}" rx="4" fill="var(--gold)" opacity="${yy===yr?.5:1}"><title>${yy}: US$ ${nf(v,2)}</title></rect>
+      <text x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${String(yy).slice(2)}</text>`).join('')}</svg>`;
+}
+function ficha(a){
+  const up=a.target&&a.precio?(a.target/a.precio-1)*100:null;
+  let h=head()+`<button class="back" onclick="location.hash=''">← Volver al radar</button>
+  <div class="dhead"><div><small>${esc([CL[a.clase],a.sector].filter(Boolean).join(' · '))}</small><h2>${esc(a.tk)} · ${esc(a.nombre)}</h2></div>
+    <div style="text-align:right"><span class="tag t-${a.estado}">${EST[a.estado]}</span><div class="big num">${usd(a.precio)}</div><small>Cierre del ${esc(a.fecha_precio||'')}${a.desactualizado?' · dato anterior':''}</small></div></div>
+  <div class="card" style="padding:14px 16px"><p class="say" style="font-size:15.5px">${frase(a)}</p></div>
+  <div class="metrics">${a.clase==='cripto'?metCripto(a):`
+    ${m('Valor justo',usd(a.valor_justo),a.graham||a.dcf?`Graham ${usd(a.graham)} · DCF ${usd(a.dcf)}`:'No aplica a ETFs')}
+    ${m('Margen de seguridad',a.margen==null?'—':(a.margen>0?'+':'')+nf(a.margen,1)+' %','',mcolor(a.margen))}
+    ${m('Dividendo anual',pct(a.yield),a.yield5?`Promedio 5 años ${pct(a.yield5)}`:'')}
+    ${m('Años subiendo el dividendo',a.anios_suba??'—',a.payout!=null?`Reparte ${nf(a.payout,0)} % de sus ganancias`:'')}
+    ${m('RSI (14 días)',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'')}
+    ${m('Promedio 200 días',usd(a.ma200),a.ma200&&a.precio?(a.precio<a.ma200?'Precio debajo':'Precio arriba'):'')}
+    ${m('Objetivo de analistas',usd(a.target),[a.consenso,up!=null?(up>0?'+':'')+nf(up,0)+' %':null,a.n_analistas?a.n_analistas+' analistas':null].filter(Boolean).join(' · '))}
+    ${m('Ganancia por acción',usd(a.eps),a.pe?`Relación precio/ganancia ${nf(a.pe,1)}`:'')}
+    ${m('Rango 52 semanas',a.min52?`${nf(a.min52,0)}–${nf(a.max52,0)}`:'—','US$ por acción')}
+    ${m('CEDEAR',a.precio_cedear_usd?usd(a.precio_cedear_usd):'—',a.ratio?`Ratio ${a.ratio}:1${a.precio_cedear_ars?' · ≈ '+ars(a.precio_cedear_ars):''}`:'Ratio a confirmar en config.json')}`}
+  </div>
+  <div class="cols"><div class="card"><div class="chart">${chartPrecio(a)}</div><div class="legend"><span><i style="background:var(--accent)"></i>Precio mensual${a.clase==='cripto'?' (escala logarítmica)':' (10 años)'}</span>${a.valor_justo?'<span><i style="background:var(--ok)"></i>Valor justo hoy</span>':a.ma200s?'<span><i style="background:var(--ok)"></i>Promedio de 200 semanas</span>':''}</div></div>
+    <div class="card"><h2 style="padding:14px 16px 0;font-size:16px">¿Por qué ${EST[a.estado].toLowerCase()}?</h2><ul class="checks">${(a.checks||[]).map(c=>`<li>${c.ok?'✅':'▫️'} ${esc(c.t)}</li>`).join('')||'<li>Faltan datos para evaluarla.</li>'}
+      ${a.recorte?'<li>⚠️ El último dividendo fue más bajo que los anteriores.</li>':''}</ul>
+      <p class="note" style="padding:0 16px 14px;margin:0">${a.clase==='cripto'?'Acumulación: cumple al menos 2 condiciones. Euforia: múltiplo de Mayer mayor a 2,4 o RSI mayor a 80.':`Zona de compra: cumple al menos ${D.reglas.min_condiciones} condiciones. Cara: cotiza más de 10 % arriba de su valor justo.`}</p></div></div>
+  ${a.divs_anuales&&a.divs_anuales.length?`<div class="card"><h2 style="padding:14px 16px 0;font-size:16px">Dividendos por año</h2><div class="chart" style="max-width:680px">${chartDivs(a)}</div><div class="legend"><span><i style="background:var(--gold)"></i>Dividendo por acción, por año (US$). El año en curso, más claro, está incompleto.</span>${a.ultimo_div?`<span>Último pago: US$ ${nf(a.ultimo_div.monto,4)} el ${esc(a.ultimo_div.fecha)}</span>`:''}</div></div>`:''}
+  ${metodo()}`;
+  app.innerHTML=h;
+}
+const m=(t,v,s,c)=>`<div class="card metric"><small>${t}</small><span class="num" ${c?`style="color:${c}"`:''}>${v}</span>${s?`<br><small>${esc(s)}</small>`:''}</div>`;
+function metCripto(a){
+  return `${m('Ranking',a.rank?'#'+a.rank:'—',a.mcap?'Capitalización '+big(a.mcap):'')}
+    ${m('Múltiplo de Mayer',a.mayer==null?'—':nf(a.mayer,2),'Menos de 1: acumulación · más de 2,4: euforia',a.mayer==null?'':a.mayer<1?'var(--ok)':a.mayer>2.4?'var(--bad)':'')}
+    ${m('Promedio 200 días',usd(a.ma200),a.ma200&&a.precio?(a.precio<a.ma200?'Precio debajo':'Precio arriba'):'')}
+    ${m('Promedio 200 semanas',usd(a.ma200s),a.ma200s?'Fue piso en ciclos anteriores':'Historia insuficiente')}
+    ${m('Desde el máximo',a.caida_ath==null?'—':nf(a.caida_ath,0)+' %',a.ath?'Máximo '+usd(a.ath):'')}
+    ${m('RSI (14 días)',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'')}
+    ${m('Variación',chg(a.ch7),'7 días · 24 h '+chg(a.ch24)+' · 1 año '+chg(a.ch1y))}`;
+}
+function metodo(){
+  return `<details class="card"><summary>Cómo se calcula</summary><div class="body">
+    <p><b>Valor justo:</b> promedio entre la fórmula de Graham, ganancia por acción × (8,5 + 2 × crecimiento) × 4,4 ÷ rendimiento del bono AAA, y un flujo de caja descontado a 5 años (tasa ${nf(D.tasa,0)} %, crecimiento final ${nf(D.terminal,1)} %). El crecimiento sale de las estimaciones de analistas, limitado a 15 %.</p>
+    <p><b>Zona de compra:</b> al menos ${D.reglas.min_condiciones} de estas condiciones: margen de seguridad de ${D.reglas.margen_min} % o más, RSI menor a ${D.reglas.rsi_compra}, dividendo por encima de su promedio de 5 años, precio debajo de su promedio de 200 días.</p>
+    <p><b>Cripto:</b> el top 10 por capitalización se arma cada día (sin stablecoins ni versiones envueltas), más las que agregues en config.json. Acumulación: al menos 2 de estas: múltiplo de Mayer menor a 1, precio cerca o debajo del promedio de 200 semanas, RSI menor a 40, más de 50 % debajo del máximo histórico. Euforia: Mayer mayor a 2,4, RSI mayor a 80, o Mayer mayor a 2 con RSI mayor a 70.</p>
+    <p><b>Datos:</b> CoinGecko y alternative.me para cripto; Yahoo Finance (vía yfinance, uso personal), FRED para el bono AAA y DolarApi para el dólar MEP. Se actualizan los días hábiles antes de la apertura. Si un dato falla o es absurdo, se muestra el anterior marcado.</p>
+    ${(D.errores||[]).length?`<p><b>Problemas en la última lectura:</b> ${esc(D.errores.join(' · '))}</p>`:''}
+  </div></details>
+  <div class="disc"><b>Herramienta de análisis para uso personal, no asesoramiento financiero.</b> Los cálculos son automáticos y pueden contener errores o datos atrasados. Ninguna regla garantiza resultados. Verificá en tu broker antes de operar.</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;lista()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;lista();const i=document.getElementById('q');i.focus();try{i.setSelectionRange(p,p)}catch(_){}}});
+document.addEventListener('change',e=>{if(e.target.id==='ord'){orden=e.target.value;lista()}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "titulo": "Radar de Inversiones",
+  "aaa_respaldo": 5.3,
+  "tasa_descuento": 9,
+  "crecimiento_terminal": 2.5,
+  "reglas": {
+    "margen_min": 15,
+    "rsi_compra": 40,
+    "min_condiciones": 2,
+    "rebalanceo_puntos": 5,
+    "max_posicion": 8
+  },
+  "activos": [
+    {
+      "tk": "KO",
+      "clase": "div",
+      "ratio": null
+    },
+    {
+      "tk": "PG",
+      "clase": "div",
+      "ratio": 15
+    },
+    {
+      "tk": "PEP",
+      "clase": "div",
+      "ratio": null
+    },
+    {
+      "tk": "JNJ",
+      "clase": "div",
+      "ratio": null
+    },
+    {
+      "tk": "ABBV",
+      "clase": "div",
+      "ratio": 10
+    },
+    {
+      "tk": "MCD",
+      "clase": "div",
+      "ratio": null
+    },
+    {
+      "tk": "CVX",
+      "clase": "div",
+      "ratio": null
+    },
+    {
+      "tk": "TXN",
+      "clase": "div",
+      "ratio": 5
+    },
+    {
+      "tk": "VIG",
+      "clase": "div",
+      "ratio": null
+    },
+    {
+      "tk": "SPY",
+      "clase": "global",
+      "ratio": null
+    },
+    {
+      "tk": "QQQ",
+      "clase": "global",
+      "ratio": null
+    },
+    {
+      "tk": "GLD",
+      "clase": "oro",
+      "ratio": null
+    }
+  ],
+  "cripto": {
+    "top": 10,
+    "extra": [
+      "nexo"
+    ],
+    "_nota": "El top se arma solo cada día por capitalización, sin stablecoins. En extra van los id de CoinGecko que quieras sumar (ej. nexo)."
+  }
+}

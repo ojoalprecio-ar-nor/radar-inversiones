@@ -1,0 +1,47 @@
+name: Radar diario
+
+on:
+  schedule:
+    # Lunes a viernes 10:07 hora argentina. Los otros dos horarios son respaldo:
+    # en cuentas nuevas GitHub a veces atrasa o salta los cron. Si ese día ya corrió, sale enseguida.
+    - cron: "7 13 * * 1-5"
+    - cron: "37 15 * * 1-5"
+    - cron: "47 19 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Analizar el mercado
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CARTERA_JSON: ${{ secrets.CARTERA_JSON }}
+        run: python radar/main.py
+
+      - name: Guardar los datos nuevos
+        if: always()
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add docs/data.json
+          git diff --cached --quiet || (git commit -m "Datos del $(date -u +%F)" && git push)
