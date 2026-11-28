@@ -17,7 +17,7 @@ UA = {"User-Agent": "radar-inversiones/1.0"}
 def aaa_fred():
     """Rendimiento del bono corporativo AAA de Moody's (serie AAA de la Reserva Federal de St. Louis)."""
     try:
-        r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=AAA", headers=UA, timeout=20)
+        r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=AAA", headers=UA, timeout=60)
         r.raise_for_status()
         df = pd.read_csv(io.StringIO(r.text))
         v = pd.to_numeric(df.iloc[:, 1], errors="coerce").dropna()

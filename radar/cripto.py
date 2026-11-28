@@ -39,7 +39,8 @@ def es_estable(m: dict) -> bool:
         return True
     p = num(m.get("current_price"))
     ch = num(m.get("price_change_percentage_30d_in_currency"))
-    return bool(p and 0.97 <= p <= 1.03 and ch is not None and abs(ch) < 2)
+    # Precio pegado a 1 dólar: stablecoin o token atado al dólar, aunque no figure en la lista.
+    return bool(p and 0.97 <= p <= 1.03 and (ch is None or abs(ch) < 3))
 
 
 def ranking(top: int, extra_ids: list[str]) -> list[dict]:
