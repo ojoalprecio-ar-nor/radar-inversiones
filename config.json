@@ -8,7 +8,8 @@
     "rsi_compra": 40,
     "min_condiciones": 2,
     "rebalanceo_puntos": 5,
-    "max_posicion": 8
+    "max_posicion": 8,
+    "margen_cara": 20
   },
   "activos": [
     {

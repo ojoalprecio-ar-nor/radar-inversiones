@@ -112,8 +112,17 @@ def dcf(fcf, acciones, g, tasa=9.0, terminal=2.5):
 
 def evaluar(a: dict, reglas: dict) -> dict:
     """Agrega valor justo, margen, condiciones cumplidas y estado (barata / justa / cara / sin_datos)."""
-    vals = [v for v in (a.get("graham"), a.get("dcf")) if v]
-    a["valor_justo"] = round(sum(vals) / len(vals), 2) if vals else None
+    # Valor por dividendo: el dividendo de hoy dividido por el rendimiento promedio de 5 años.
+    # Sirve para empresas maduras que pagan dividendos, donde Graham y el flujo de caja suelen quedarse cortos.
+    a["dy_fair"] = None
+    if a.get("div_ttm") and a.get("yield5") and a["yield5"] >= 1:
+        a["dy_fair"] = round(a["div_ttm"] / (a["yield5"] / 100), 2)
+    clasicos = [v for v in (a.get("graham"), a.get("dcf")) if v]
+    base = sum(clasicos) / len(clasicos) if clasicos else None
+    if a["dy_fair"] and a.get("clase") == "div":
+        a["valor_justo"] = round((a["dy_fair"] + base) / 2, 2) if base else a["dy_fair"]
+    else:
+        a["valor_justo"] = round(base, 2) if base else None
     p = a.get("precio")
     a["margen"] = round((a["valor_justo"] - p) / a["valor_justo"] * 100, 1) if a["valor_justo"] and p else None
 
@@ -141,7 +150,7 @@ def evaluar(a: dict, reglas: dict) -> dict:
         a["estado"] = "sin_datos"
     elif a.get("recorte"):
         a["estado"] = "alerta"
-    elif m is not None and m < -10:
+    elif m is not None and m < -reglas.get("margen_cara", 20):
         a["estado"] = "cara"
     elif a["puntos"] >= reglas["min_condiciones"]:
         a["estado"] = "barata"

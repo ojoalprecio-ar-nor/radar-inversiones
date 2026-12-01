@@ -217,7 +217,7 @@ function ficha(a){
     <div style="text-align:right"><span class="tag t-${a.estado}">${EST[a.estado]}</span><div class="big num">${usd(a.precio)}</div><small>Cierre del ${esc(a.fecha_precio||'')}${a.desactualizado?' · dato anterior':''}</small></div></div>
   <div class="card" style="padding:14px 16px"><p class="say" style="font-size:15.5px">${frase(a)}</p></div>
   <div class="metrics">${a.clase==='cripto'?metCripto(a):`
-    ${m('Valor justo',usd(a.valor_justo),a.graham||a.dcf?`Graham ${usd(a.graham)} · DCF ${usd(a.dcf)}`:'No aplica a ETFs')}
+    ${m('Valor justo',usd(a.valor_justo),[a.graham?'Graham '+usd(a.graham):'',a.dcf?'DCF '+usd(a.dcf):'',a.dy_fair?'Dividendo '+usd(a.dy_fair):''].filter(Boolean).join(' · ')||'No aplica a ETFs')}
     ${m('Margen de seguridad',a.margen==null?'—':(a.margen>0?'+':'')+nf(a.margen,1)+' %','',mcolor(a.margen))}
     ${m('Dividendo anual',pct(a.yield),a.yield5?`Promedio 5 años ${pct(a.yield5)}`:'')}
     ${m('Años subiendo el dividendo',a.anios_suba??'—',a.payout!=null?`Reparte ${nf(a.payout,0)} % de sus ganancias`:'')}
@@ -231,7 +231,7 @@ function ficha(a){
   <div class="cols"><div class="card"><div class="chart">${chartPrecio(a)}</div><div class="legend"><span><i style="background:var(--accent)"></i>Precio mensual${a.clase==='cripto'?' (escala logarítmica)':' (10 años)'}</span>${a.valor_justo?'<span><i style="background:var(--ok)"></i>Valor justo hoy</span>':a.ma200s?'<span><i style="background:var(--ok)"></i>Promedio de 200 semanas</span>':''}</div></div>
     <div class="card"><h2 style="padding:14px 16px 0;font-size:16px">¿Por qué ${EST[a.estado].toLowerCase()}?</h2><ul class="checks">${(a.checks||[]).map(c=>`<li>${c.ok?'✅':'▫️'} ${esc(c.t)}</li>`).join('')||'<li>Faltan datos para evaluarla.</li>'}
       ${a.recorte?'<li>⚠️ El último dividendo fue más bajo que los anteriores.</li>':''}</ul>
-      <p class="note" style="padding:0 16px 14px;margin:0">${a.clase==='cripto'?'Acumulación: cumple al menos 2 condiciones. Euforia: múltiplo de Mayer mayor a 2,4 o RSI mayor a 80.':`Zona de compra: cumple al menos ${D.reglas.min_condiciones} condiciones. Cara: cotiza más de 10 % arriba de su valor justo.`}</p></div></div>
+      <p class="note" style="padding:0 16px 14px;margin:0">${a.clase==='cripto'?'Acumulación: cumple al menos 2 condiciones. Euforia: múltiplo de Mayer mayor a 2,4 o RSI mayor a 80.':`Zona de compra: cumple al menos ${D.reglas.min_condiciones} condiciones. Cara: cotiza más de ${D.reglas.margen_cara||20} % arriba de su valor justo.`}</p></div></div>
   ${a.divs_anuales&&a.divs_anuales.length?`<div class="card"><h2 style="padding:14px 16px 0;font-size:16px">Dividendos por año</h2><div class="chart" style="max-width:680px">${chartDivs(a)}</div><div class="legend"><span><i style="background:var(--gold)"></i>Dividendo por acción, por año (US$). El año en curso, más claro, está incompleto.</span>${a.ultimo_div?`<span>Último pago: US$ ${nf(a.ultimo_div.monto,4)} el ${esc(a.ultimo_div.fecha)}</span>`:''}</div></div>`:''}
   ${metodo()}`;
   app.innerHTML=h;
@@ -248,7 +248,7 @@ function metCripto(a){
 }
 function metodo(){
   return `<details class="card"><summary>Cómo se calcula</summary><div class="body">
-    <p><b>Valor justo:</b> promedio entre la fórmula de Graham, ganancia por acción × (8,5 + 2 × crecimiento) × 4,4 ÷ rendimiento del bono AAA, y un flujo de caja descontado a 5 años (tasa ${nf(D.tasa,0)} %, crecimiento final ${nf(D.terminal,1)} %). El crecimiento sale de las estimaciones de analistas, limitado a 15 %.</p>
+    <p><b>Valor justo:</b> en acciones de dividendos, mitad por el método del dividendo (dividendo actual ÷ su rendimiento promedio de 5 años) y mitad por el promedio de la fórmula de Graham, ganancia por acción × (8,5 + 2 × crecimiento) × 4,4 ÷ rendimiento del bono AAA, y un flujo de caja descontado a 5 años (tasa ${nf(D.tasa,0)} %, crecimiento final ${nf(D.terminal,1)} %). El crecimiento sale de las estimaciones de analistas, limitado a 15 %.</p>
     <p><b>Zona de compra:</b> al menos ${D.reglas.min_condiciones} de estas condiciones: margen de seguridad de ${D.reglas.margen_min} % o más, RSI menor a ${D.reglas.rsi_compra}, dividendo por encima de su promedio de 5 años, precio debajo de su promedio de 200 días.</p>
     <p><b>Cripto:</b> el top 10 por capitalización se arma cada día (sin stablecoins ni versiones envueltas), más las que agregues en config.json. Acumulación: al menos 2 de estas: múltiplo de Mayer menor a 1, precio cerca o debajo del promedio de 200 semanas, RSI menor a 40, más de 50 % debajo del máximo histórico. Euforia: Mayer mayor a 2,4, RSI mayor a 80, o Mayer mayor a 2 con RSI mayor a 70.</p>
     <p><b>Datos:</b> CoinGecko y alternative.me para cripto; Yahoo Finance (vía yfinance, uso personal), FRED para el bono AAA y DolarApi para el dólar MEP. Se actualizan los días hábiles antes de la apertura. Si un dato falla o es absurdo, se muestra el anterior marcado.</p>

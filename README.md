@@ -96,6 +96,10 @@ Semáforo: **Acumulación** (al menos 2 de: múltiplo de Mayer menor a 1, cerca 
 RSI menor a 40, más de 50 % debajo del máximo), **Euforia** (Mayer mayor a 2,4 o RSI mayor a 80) o **Neutral**.
 En `CARTERA_JSON` las cripto se cargan con su símbolo y la cantidad de monedas: `{"tk": "BTC", "clase": "btc", "cant": 0.05}`.
 
+## Vigía
+En cuentas nuevas GitHub a veces no dispara los horarios programados. El workflow **Vigía del radar** queda despierto,
+lanza el radar los días hábiles a las 10:07 si todavía no corrió y se relanza solo. En un repositorio público no consume minutos pagos.
+
 ## Si algo falla
 - GitHub te manda un **mail** cuando una corrida falla, y el bot te avisa si no pudo leer más de la mitad de los activos.
 - Si un dato falla o es absurdo, la página muestra el anterior marcado como "dato de una lectura anterior".

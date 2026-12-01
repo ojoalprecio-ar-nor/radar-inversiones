@@ -1,0 +1,51 @@
+name: Vigía del radar
+# GitHub a veces no dispara los horarios programados en cuentas nuevas.
+# Este workflow queda despierto unas 5 h 40 min, lanza el radar los días hábiles a las 10:07 (hora argentina)
+# si todavía no corrió ese día, y al terminar se relanza solo. Los cron de abajo son respaldo por si la cadena se corta.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "23 */3 * * *"
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: vigia
+  cancel-in-progress: false
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: ¿Ya hay otro vigía corriendo?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/vigia.yml/runs?status=in_progress" -q "[.workflow_runs[] | select(.id != ${{ github.run_id }})] | length")
+          echo "otros=$n" >> "$GITHUB_OUTPUT"
+      - name: Esperar la hora y lanzar el radar
+        if: steps.check.outputs.otros == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fin=$(( $(date +%s) + 340*60 ))
+          while [ "$(date +%s)" -lt "$fin" ]; do
+            hoy=$(TZ=America/Argentina/Buenos_Aires date +%F)
+            dia=$(TZ=America/Argentina/Buenos_Aires date +%u)
+            hm=$(TZ=America/Argentina/Buenos_Aires date +%H%M)
+            if [ "$dia" -le 5 ] && [ "$hm" -ge 1007 ]; then
+              ult=$(curl -s "https://raw.githubusercontent.com/${{ github.repository }}/main/docs/data.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('actualizado','')[:10])" 2>/dev/null || echo "")
+              corriendo=$(gh api "repos/${{ github.repository }}/actions/workflows/radar.yml/runs?status=in_progress" -q ".workflow_runs | length")
+              if [ "$ult" != "$hoy" ] && [ "$corriendo" = "0" ] && [ "${lanzado:-}" != "$hoy" ]; then
+                echo "Lanzando el radar del $hoy"
+                gh workflow run radar.yml --ref main -R ${{ github.repository }} && lanzado=$hoy
+              fi
+            fi
+            sleep 300
+          done
+      - name: Relanzar el vigía
+        if: always() && steps.check.outputs.otros == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run vigia.yml --ref main -R ${{ github.repository }}
