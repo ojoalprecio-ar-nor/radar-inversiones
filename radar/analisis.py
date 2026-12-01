@@ -129,6 +129,9 @@ def evaluar(a: dict, reglas: dict) -> dict:
         a["valor_justo"] = round(base, 2) if base else None
     p = a.get("precio")
     a["margen"] = round((a["valor_justo"] - p) / a["valor_justo"] * 100, 1) if a["valor_justo"] and p else None
+    if a["margen"] is not None and a["margen"] > 60:
+        # Un descuento tan grande casi siempre es un error de datos (por ejemplo, moneda distinta): no se usa.
+        a["valor_justo"], a["margen"], a["valor_dudoso"] = None, None, True
 
     checks = []
     m = a["margen"]

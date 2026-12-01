@@ -107,7 +107,12 @@ def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
     a.update(dividendos(hist, precio, hoy))
 
     es_accion = tipo == "EQUITY"
-    if es_accion:
+    # Si la empresa presenta sus balances en otra moneda (pesos, yuanes, euros), la ganancia por acción
+    # y el flujo de caja no se pueden comparar con el precio en dólares: no se calculan Graham ni DCF.
+    a["moneda_balance"] = info.get("financialCurrency")
+    if es_accion and a["moneda_balance"] not in (None, "USD"):
+        a["g"], a["graham"], a["dcf"] = None, None, None
+    elif es_accion:
         g, g_fuente = crecimiento(t, info)
         a["g"], a["g_fuente"] = g, g_fuente
         a["graham"] = graham(a["eps"], g, aaa)
