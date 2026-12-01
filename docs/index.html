@@ -4,95 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar de Inversiones</title>
-<meta name="description" content="Valor justo, dividendos y señales de acciones y ETFs que se compran como CEDEAR.">
+<meta name="description" content="Qué conviene mirar hoy: acciones, ETFs y cripto con su valor justo, dividendos y el ánimo del mercado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
-/* Layout: encabezado con fecha de datos, señales, filtros y grilla de fichas; la ficha de cada empresa abre en la misma página (#TICKER). */
+/* Layout: una columna clara. Arriba el ánimo del mercado; después "lo que conviene mirar hoy"; abajo la lista completa por pestañas. La ficha de cada activo abre en #TICKER. */
 :root{
-  --bg:#F4F6FB; --surface:#FFFFFF; --surface-2:#ECEFF7; --ink:#172036; --muted:#5E6782; --line:#DDE2EE;
-  --accent:#3A4FD0; --accent-soft:#E3E7FB; --ok:#1F9254; --warn:#B9770E; --bad:#D04A3F; --gold:#C79A1C;
-  --f:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --r:18px; color-scheme:light;
+  --bg:#F5F6FA; --surface:#FFFFFF; --surface-2:#EFF1F7; --ink:#1B2033; --muted:#646B82; --line:#E2E5EE;
+  --accent:#4F46E5; --accent-soft:#ECEBFD; --ok:#16935A; --ok-soft:#E3F5EC; --warn:#C27C0E; --warn-soft:#FBF0DC; --bad:#D9483B; --bad-soft:#FBE7E4;
+  --f:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --r:20px; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0E1220; --surface:#161B2D; --surface-2:#1F2640; --ink:#E7EAF4; --muted:#9BA3BD; --line:#2A3250;
-  --accent:#8C9BFF; --accent-soft:#252C55; --ok:#4FC98A; --warn:#E6A846; --bad:#F27A70; --gold:#E2BC4E; color-scheme:dark}}
+  --bg:#0F1220; --surface:#171B2C; --surface-2:#20263B; --ink:#E9ECF5; --muted:#9AA1B9; --line:#283049;
+  --accent:#8F8AFF; --accent-soft:#272A55; --ok:#4FD08F; --ok-soft:#173A2A; --warn:#F0B44E; --warn-soft:#3A2E17; --bad:#F47C70; --bad-soft:#41211E; color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15.5px;line-height:1.45;
-  padding:0 max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
-.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-button,input,select{font:inherit;color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;
+  padding:0 max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.num{font-variant-numeric:tabular-nums;font-weight:800}
+.num{font-variant-numeric:tabular-nums}
 small,.muted{color:var(--muted)}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-top:22px}
+header{padding-top:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.01em}
-header .meta{display:flex;gap:8px;flex-wrap:wrap}
-.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;color:var(--muted)}
-.pill b{color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;color:var(--muted)}
+.chip b{color:var(--ink)}
+h2{margin:0;font-size:19px;font-weight:900}
+section{display:flex;flex-direction:column;gap:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-h2{font-size:18px;margin:0;font-weight:900}
-section{display:flex;flex-direction:column;gap:10px}
-.tag{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap;display:inline-block}
-.t-barata{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.t-justa{background:var(--accent-soft);color:var(--accent)}
-.t-cara,.t-alerta{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+/* Ánimo del mercado */
+.mood{padding:20px;display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center}
+@media (max-width:560px){.mood{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.mood svg{width:190px;height:auto}
+.mood h3{margin:0 0 4px;font-size:21px;font-weight:900}
+.mood p{margin:0;color:var(--muted)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.counts div{border-radius:14px;padding:9px 10px;text-align:center}
+.counts b{display:block;font-size:24px;font-weight:900;line-height:1.1}
+.counts small{font-size:12.5px;font-weight:700;color:inherit}
+.c-ok{background:var(--ok-soft);color:var(--ok)}.c-j{background:var(--accent-soft);color:var(--accent)}.c-bad{background:var(--bad-soft);color:var(--bad)}
+/* Filas */
+.list>*+*{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;row-gap:6px;align-items:center;padding:14px 16px}
+.row .say{grid-column:2/-1}
+.row:hover{background:var(--surface-2)}
+.av{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:-.02em}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t1{font-weight:800;font-size:16px;display:flex;gap:6px;align-items:baseline;min-width:0}
+.t1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1 small{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.say{margin:0;font-size:14.5px;color:var(--muted);line-height:1.4}
+.say b{color:var(--ink);font-weight:800}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;text-align:right}
+.price{font-weight:900;font-size:16px}
+.tag{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.t-barata,.t-acumulacion{background:var(--ok-soft);color:var(--ok)}
+.t-justa,.t-neutral{background:var(--accent-soft);color:var(--accent)}
+.t-cara,.t-euforia,.t-alerta{background:var(--bad-soft);color:var(--bad)}
 .t-sin_datos{background:var(--surface-2);color:var(--muted)}
-.t-acumulacion{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.t-neutral{background:var(--accent-soft);color:var(--accent)}
-.t-euforia{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
-.fng{display:flex;align-items:center;gap:12px;padding:12px 14px}
-.fng .bar{flex:1;height:10px;border-radius:99px;background:linear-gradient(90deg,#D04A3F,#E6A846 35%,#9AA2B8 50%,#7CC48F 65%,#1F9254);position:relative}
-.fng .bar i{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--ink)}
-.sigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.sig{padding:13px 15px;display:flex;flex-direction:column;gap:4px}
-.sig b{font-size:15.5px}
-.sig p{margin:0;font-size:14px;color:var(--muted)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.search,select{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 11px}
-.search{flex:1;min-width:160px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.tile{padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);transition:transform .12s,border-color .12s}
-.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
-@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
-.tile .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.tk{font-size:19px;font-weight:900}
-.nm{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;display:block}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.kpis div{background:var(--surface-2);border-radius:10px;padding:5px 7px;min-width:0}
-.kpis small{display:block;font-size:11px;font-weight:700}
-.kpis span{font-weight:800;font-size:14px;white-space:nowrap}
-.mbar{position:relative;height:8px;border-radius:99px;background:var(--surface-2)}
-.mbar i{position:absolute;top:0;bottom:0;border-radius:99px}
-.mbar em{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
-.spark{width:100%;height:38px;display:block}
-.say{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
-.say b{font-weight:800}
-.stale{font-size:12px;color:var(--warn);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border-radius:14px;padding:4px}
+.seg button{border:0;background:none;border-radius:11px;padding:9px 4px;font-weight:800;color:var(--muted);font-size:14.5px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px}
+.news{padding:14px 16px;display:flex;gap:12px}
+.news .ic{font-size:20px;flex:none}
+.news b{display:block}
+.empty{padding:20px;color:var(--muted)}
+details>summary{cursor:pointer;font-weight:800;padding:14px 16px;list-style:none}
+details>summary::after{content:" ＋";color:var(--muted)}
+details[open]>summary::after{content:" －"}
+details .body{padding:0 16px 16px;color:var(--muted);font-size:14.5px}
+.disc{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
 /* Ficha */
-.back{border:0;background:none;color:var(--accent);font-weight:800;padding:0;align-self:flex-start}
-.dhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
-.dhead h2{font-size:28px}
-.big{font-size:34px;font-weight:900}
-.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.metric{padding:12px 14px}
-.metric small{display:block;font-weight:700;font-size:12.5px}
-.metric span{font-size:19px;font-weight:900}
-.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
-@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.back{border:0;background:none;color:var(--accent);font-weight:800;padding:0;align-self:flex-start;font-size:15px}
+.fhead{display:flex;gap:14px;align-items:center}
+.fhead .av{width:56px;height:56px;font-size:15px;border-radius:16px}
+.fhead h2{font-size:23px}
+.verdict{padding:18px;display:flex;flex-direction:column;gap:12px}
+.verdict .big{font-size:32px;font-weight:900;line-height:1}
+.verdict .say{font-size:16px;color:var(--ink)}
+.thermo{display:flex;flex-direction:column;gap:6px}
+.thermo .bar{position:relative;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--bad),var(--warn) 42%,var(--ok) 62%,var(--ok))}
+.thermo .bar i{position:absolute;top:-6px;width:6px;height:24px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 3px var(--surface)}
+.thermo .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{padding:12px 14px}
+.tile small{display:block;font-size:12.5px;font-weight:700}
+.tile b{font-size:19px;font-weight:900}
+.tile span{display:block;font-size:12.5px;color:var(--muted)}
+.checks{margin:0;padding:14px 16px;list-style:none;display:flex;flex-direction:column;gap:8px}
 .chart{padding:14px}
 .chart svg{width:100%;height:auto;display:block}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 14px 12px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.checks{padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin:0;list-style:none}
-.note{font-size:12.5px;color:var(--muted)}
-.disc{font-size:12.5px;color:var(--muted);background:var(--surface-2);border-radius:14px;padding:12px 14px;line-height:1.5}
-.empty{padding:22px;color:var(--muted)}
-details summary{cursor:pointer;font-weight:800;padding:13px 16px}
-details .body{padding:0 16px 14px;font-size:14.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -102,163 +110,129 @@ details .body{padding:0 16px 14px;font-size:14.5px;color:var(--muted)}
 const app=document.getElementById('app');
 const nf=(v,d=2)=>v==null?'—':new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const usd=v=>v==null?'—':'US$ '+nf(v,v>=1000?0:v<1?4:2);
-const big=v=>v==null?'—':v>=1e12?'US$ '+nf(v/1e12,2)+' billones':v>=1e9?'US$ '+nf(v/1e9,1)+' mil millones':'US$ '+nf(v/1e6,0)+' millones';
-const chg=v=>v==null?'—':(v>0?'+':'')+nf(v,1)+' %';
 const ars=v=>v==null?'—':'$ '+nf(v,0);
 const pct=(v,d=1)=>v==null?'—':nf(v,d)+' %';
+const chg=v=>v==null?'—':(v>0?'+':'')+nf(v,1)+' %';
+const big=v=>v==null?'—':v>=1e12?'US$ '+nf(v/1e12,2)+' billones':v>=1e9?'US$ '+nf(v/1e9,1)+' mil millones':'US$ '+nf(v/1e6,0)+' millones';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const EST={barata:'Zona de compra',justa:'Precio justo',cara:'Cara',alerta:'Revisar dividendo',sin_datos:'Sin evaluar',acumulacion:'Acumulación',neutral:'Neutral',euforia:'Euforia'};
-const CL={div:'Dividendos',global:'Índice',oro:'Oro',cripto:'Cripto'};
-let D=null, filtro='todas', q='', orden='margen';
+const EST={barata:'Para comprar',justa:'Precio justo',cara:'Cara',alerta:'Revisar',sin_datos:'Sin datos',acumulacion:'Para acumular',neutral:'Neutral',euforia:'Euforia'};
+const COMPRA=new Set(['barata','acumulacion']),CARA=new Set(['cara','euforia','alerta']);
+const AVC={div:['#E3F5EC','#16935A'],global:['#E6EEFD','#2F5BD8'],oro:['#FBF0DC','#B07A0B'],cripto:['#FDEBDD','#C8611E']};
+let D=null,tab='acc',q='';
+function nombre(a){const n=(a.nombre||a.tk).replace(/,? Inc\.?$|,? Corporation$| Comp.*$/,'');return n.length>26?n.slice(0,25)+'…':n}
+function av(a){const c=AVC[a.clase]||AVC.global;return `<span class="av" style="background:${c[0]};color:${c[1]}">${esc(a.tk.replace(/-.*/,'').slice(0,4))}</span>`}
 
-fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route()}).catch(()=>{
-  app.innerHTML=`<header><h1>Radar de Inversiones</h1></header><div class="card empty"><b>Todavía no hay datos.</b><br>La primera corrida automática los genera. También podés lanzarla desde la pestaña Actions de GitHub con «Run workflow».</div>`});
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route()}).catch(()=>{app.innerHTML='<header><h1>Radar de Inversiones</h1></header><div class="card empty"><b>Todavía no hay datos.</b> La primera corrida automática los genera.</div>'});
 window.addEventListener('hashchange',route);
-
 function route(){if(!D)return;const tk=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(tk&&D.activos[tk])ficha(D.activos[tk]);else lista();window.scrollTo(0,0)}
-
-function head(){
-  const f=new Date(D.actualizado);
-  return `<header><div><h1>Radar de Inversiones</h1><small>Actualizado el ${f.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} a las ${f.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</small></div>
-    <div class="meta">${D.mep?`<span class="pill">Dólar MEP <b>${ars(D.mep)}</b></span>`:''}<span class="pill">Bono AAA <b>${pct(D.aaa,2)}</b></span>${D.miedo_codicia?`<span class="pill">Miedo y Codicia <b>${D.miedo_codicia.valor}</b></span>`:''}</div></header>`;
-}
-function spark(serie,color){
-  const s=(serie||[]).slice(-24).map(x=>x[1]);if(s.length<2)return '';
-  const mn=Math.min(...s),mx=Math.max(...s),W=200,H=38,x=i=>i/(s.length-1)*W,y=v=>H-3-(v-mn)/((mx-mn)||1)*(H-6);
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" points="${s.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/></svg>`;
-}
-const mcolor=m=>m==null?'var(--muted)':m>=15?'var(--ok)':m>=-10?'var(--warn)':'var(--bad)';
-function mbar(m){if(m==null)return '';const w=Math.min(50,Math.abs(m)/60*50);return `<div class="mbar" title="Margen de seguridad"><i style="${m>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`};background:${mcolor(m)}"></i><em></em></div>`}
-
-function lista(){
-  const act=Object.values(D.activos);
-  let v=act.filter(a=>filtro==='todas'||(filtro==='div'&&(a.clase==='div'||a.yield>1.5))||(filtro==='compra'&&(a.estado==='barata'||a.estado==='acumulacion'))||(filtro==='etf'&&a.tipo==='ETF')||(filtro==='cripto'&&a.clase==='cripto'));
-  if(q){const s=q.toLowerCase();v=v.filter(a=>(a.tk+' '+a.nombre+' '+(a.sector||'')).toLowerCase().includes(s))}
-  const key={margen:a=>a.clase==='cripto'?(a.rank??999):-(a.margen??-999),yield:a=>-(a.yield??-1),rsi:a=>a.rsi??999,tk:a=>a.tk}[orden];
-  v.sort((a,b)=>{const ka=key(a),kb=key(b);return ka<kb?-1:ka>kb?1:0});
-  const sen=(D.senales||[]).slice(0,6);
-  let h=head();
-  h+=`<section><h2>Señales recientes</h2>${sen.length?`<div class="sigs">${sen.map(s=>`<a class="card sig" href="#${esc(s.tk)}" style="color:inherit;text-decoration:none">
-    <span><span class="tag t-${s.tipo==='compra'?'barata':s.tipo==='alerta'?'alerta':s.tipo==='venta'?'cara':'justa'}">${esc({compra:'Compra',venta:'Tomar ganancia',alerta:'Alerta',info:'Info'}[s.tipo]||s.tipo)}</span> <small>${esc(new Date(s.fecha+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'}))}</small></span>
-    <b>${esc(s.titulo)}</b><p>${esc(s.detalle)}</p>${s.zona?`<p><b style="color:var(--ink)">${esc(s.zona)}</b></p>`:''}</a>`).join('')}</div>`:'<div class="card empty">Sin señales todavía. Aparecen cuando una acción entra en zona de compra o cambia su dividendo.</div>'}</section>`;
-  h+=`<section><h2>Radar</h2><div class="tools">
-    ${[['todas','Todas'],['div','Dividendos'],['compra','Zona de compra'],['etf','ETFs'],['cripto','Cripto']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filtro===k}">${l}</button>`).join('')}
-    <input class="search" id="q" type="search" placeholder="Buscar ticker, empresa o sector" value="${esc(q)}" aria-label="Buscar">
-    <select id="ord" aria-label="Ordenar"><option value="margen">Mayor margen</option><option value="yield">Mayor dividendo</option><option value="rsi">RSI más bajo</option><option value="tk">Ticker</option></select></div>
-    </section>`;
-  const acc=v.filter(a=>a.clase!=='cripto'),cri=v.filter(a=>a.clase==='cripto');
-  if(acc.length)h+=`<section><h2>Acciones y ETFs</h2><div class="grid">${acc.map(tile).join('')}</div></section>`;
-  if(cri.length){const f=D.miedo_codicia;
-    h+=`<section><h2>Cripto</h2>${f?`<div class="card fng"><div><small>Miedo y Codicia</small><br><b class="num" style="font-size:20px">${f.valor}</b> <small>${esc(f.texto)}</small></div><div class="bar"><i style="left:calc(${f.valor}% - 2px)"></i></div></div>`:''}
-      <div class="grid">${cri.map(tile).join('')}</div><p class="note">Las top se actualizan solas por capitalización (sin stablecoins). Para jubilación: parte chica, compras de a poco y sin apalancamiento.</p></section>`;}
-  if(!v.length)h+='<div class="card empty">Nada coincide con ese filtro.</div>';
-  h+=metodo();
-  app.innerHTML=h;
-  document.getElementById('ord').value=orden;
-}
 
 function frase(a){
   if(a.clase==='cripto'){
-    if(a.estado==='acumulacion')return `Está <b>${a.mayer!=null?Math.round((1-a.mayer)*100)+' % debajo de su promedio':'barata frente a su historia'}</b>${a.caida_ath!=null?' y '+nf(-a.caida_ath,0)+' % abajo de su máximo':''}. Históricamente, zonas así fueron buenas para acumular de a poco.`;
-    if(a.estado==='euforia')return `Subió <b>muy por encima de su promedio</b>. Momento de cuidado: si se pasó de tu objetivo, tomá una parte de ganancia.`;
-    if(a.estado==='neutral')return `Está <b>${a.mayer!=null&&a.mayer<1.2?'cerca de su promedio':'arriba de su promedio'}</b> de los últimos 200 días: ni barata ni cara. Seguí con tu compra mensual.`;
-    return 'Todavía no hay datos suficientes para evaluarla.';}
+    if(a.estado==='acumulacion')return `Está <b>${a.mayer!=null?Math.round((1-a.mayer)*100)+' % debajo de su promedio':'barata frente a su historia'}</b>${a.caida_ath!=null?' y '+nf(-a.caida_ath,0)+' % abajo de su máximo':''}. Zona para acumular de a poco.`;
+    if(a.estado==='euforia')return 'Subió <b>muy por encima de su promedio</b>. Si se pasó de tu objetivo, tomá una parte de ganancia.';
+    if(a.estado==='neutral')return `Está <b>${a.mayer!=null&&a.mayer<1.2?'cerca de su promedio':'arriba de su promedio'}</b>. Ni barata ni cara: seguí con tu compra mensual.`;
+    return 'Todavía no hay datos suficientes.';}
   const m=a.margen;
-  if(a.estado==='barata'){const r=[];if(m!=null&&m>=0)r.push(`está <b>${nf(m,0)} % más barata</b> de lo que vale según sus ganancias`);if(a.yield&&a.yield5&&a.yield>a.yield5)r.push('su dividendo rinde más que de costumbre');if(a.rsi!=null&&a.rsi<40)r.push('viene de una baja');
-    return (r.length?r.join(', ').replace(/^./,c=>c.toUpperCase()):'Cumple las condiciones de compra')+'. Buen momento para comprar de a poco.';}
-  if(a.estado==='cara')return `Hoy está <b>${nf(-m,0)} % más cara</b> que su valor justo. Mejor esperar una baja.`;
-  if(a.estado==='alerta')return `<b>Revisá el dividendo:</b> el último pago fue más bajo que los anteriores.`;
-  if(a.estado==='justa')return m!=null?`Cotiza <b>cerca de lo que vale</b> (${m>0?nf(m,0)+' % debajo':nf(-m,0)+' % arriba'} de su valor justo). No es una ganga: seguí con tu aporte normal.`:`Está <b>en precio razonable</b> según su tendencia. Seguí con tu aporte normal.`;
-  return 'Todavía no hay datos suficientes para evaluarla.';
+  if(a.estado==='barata'){const r=[];
+    if(m!=null&&m>=5)r.push(`está <b>${nf(m,0)} % debajo de lo que vale</b>`);else if(m!=null&&m>-10)r.push('cotiza <b>cerca de lo que vale</b>');
+    if(a.yield&&a.yield5&&a.yield>a.yield5)r.push(`paga <b>más dividendo que de costumbre</b> (${nf(a.yield,1)} %)`);
+    if(a.rsi!=null&&a.rsi<40)r.push('viene de una baja');else if(a.ma200&&a.precio<a.ma200)r.push('está debajo de su promedio de 200 días');
+    const t=r.join(', ').replace(/, ([^,]*)$/,' y $1');return (t?t.charAt(0).toUpperCase()+t.slice(1):'Cumple las condiciones de compra')+'. Buen momento para comprar de a poco.';}
+  if(a.estado==='cara')return m!=null?`Cotiza <b>${nf(-m,0)} % arriba de lo que vale</b>. Mejor esperar una baja.`:'Está cara frente a su historia. Mejor esperar.';
+  if(a.estado==='alerta')return '<b>Revisá el dividendo:</b> el último pago fue más bajo que los anteriores.';
+  if(a.estado==='justa')return m!=null?`Precio razonable: <b>${m>=0?nf(m,0)+' % debajo':nf(-m,0)+' % arriba'}</b> de su valor justo. Seguí con tu aporte normal.`:'Precio razonable según su tendencia. Seguí con tu aporte normal.';
+  return 'Todavía no hay datos suficientes.';
 }
-function tile(a){
-  const c=a.clase==='cripto';
-  return `<a class="tile" href="#${esc(a.tk)}" style="color:inherit;text-decoration:none">
-      <div class="top"><div><span class="tk">${esc(a.tk)}</span><span class="nm">${c&&a.rank?'#'+a.rank+' · ':''}${esc(a.nombre)}</span></div><span class="tag t-${a.estado}">${EST[a.estado]}</span></div>
-      <div><span class="num" style="font-size:20px">${usd(a.precio)}</span>${c?` <small>· 24 h ${chg(a.ch24)}</small>`:a.valor_justo?` <small>· justo ${usd(a.valor_justo)}</small>`:''}</div>
-      ${c?'':mbar(a.margen)}
-      ${c?`<div class="kpis"><div><small>Mayer</small><span style="color:${a.mayer==null?'var(--muted)':a.mayer<1?'var(--ok)':a.mayer>2.4?'var(--bad)':'var(--ink)'}">${a.mayer==null?'—':nf(a.mayer,2)}</span></div>
-      <div><small>Desde máx.</small><span>${a.caida_ath==null?'—':nf(a.caida_ath,0)+' %'}</span></div><div><small>RSI</small><span>${a.rsi==null?'—':nf(a.rsi,0)}</span></div></div>`
-      :`<div class="kpis"><div><small>Margen</small><span style="color:${mcolor(a.margen)}">${a.margen==null?'—':(a.margen>0?'+':'')+nf(a.margen,0)+' %'}</span></div>
-      <div><small>Dividendo</small><span>${pct(a.yield)}</span></div><div><small>RSI</small><span>${a.rsi==null?'—':nf(a.rsi,0)}</span></div></div>`}
-      <p class="say">${frase(a)}</p>
-      ${a.desactualizado?'<span class="stale">Dato de una lectura anterior</span>':''}</a>`;
+function fila(a,corta){
+  const sub=a.clase==='cripto'?(a.rank?'#'+a.rank:''):(a.yield?'Dividendo '+nf(a.yield,1)+' %':'');
+  return `<a class="row" href="#${esc(a.tk)}">${av(a)}<div class="mid"><div class="t1"><span>${esc(nombre(a))}</span></div><small>${esc(a.tk)}${sub?' · '+sub:''}</small></div>
+    <div class="right"><span class="price num">${usd(a.precio)}</span><span class="tag t-${a.estado}">${EST[a.estado]}</span></div>
+    ${corta===false?'':`<p class="say">${frase(a)}</p>`}</a>`;
 }
-function chartPrecio(a){
-  const s=a.serie||[];if(s.length<3)return '<div class="empty">Sin historial.</div>';
-  const ref=a.valor_justo||a.ma200s,lg=a.clase==='cripto',tf=v=>lg?Math.log10(v):v,inv=v=>lg?Math.pow(10,v):v;
-  const W=560,H=220,L=50,R=10,T=12,B=26,vals=s.map(x=>tf(x[1])).concat(ref?[tf(ref)]:[]);
-  const mn=Math.min(...vals)-(lg?.05:0)*1,mx=Math.max(...vals)+(lg?.05:0),pad_=(mx-mn)*.04,x=i=>L+i/(s.length-1)*(W-L-R),y=v=>T+(1-(tf(v)-mn+pad_)/(mx-mn+2*pad_))*(H-T-B);
-  const ticks=[0,1,2,3].map(k=>inv(mn+(mx-mn)*k/3));
-  const yrs=s.map((p,i)=>[p[0],i]).filter(([d],i)=>d.endsWith('-01')&&i>0);
-  const step=Math.ceil(yrs.length/6)||1;
-  const area=`M${x(0)},${y(s[0][1])} `+s.map((p,i)=>`L${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')+` L${x(s.length-1)},${H-B} L${x(0)},${H-B} Z`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio mensual de ${esc(a.tk)}">
-    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(t,t>=100?0:t<1?3:1)}</text>`).join('')}
-    ${yrs.filter((_,k)=>k%step===0).map(([d,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${d.slice(0,4)}</text>`).join('')}
-    <path d="${area}" fill="var(--accent)" opacity=".10"/>
-    <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" points="${s.map((p,i)=>x(i).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/>
-    ${ref?`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/>`:''}
-    <circle cx="${x(s.length-1)}" cy="${y(s[s.length-1][1])}" r="4" fill="var(--accent)"/></svg>`;
+function gauge(v){
+  const cx=95,cy=95,r=78,ang=Math.PI*(1-v/100),nx=cx+(r-18)*Math.cos(ang),ny=cy-(r-18)*Math.sin(ang);
+  const seg=(a1,a2,c)=>{const p=t=>[cx+r*Math.cos(Math.PI*(1-t/100)),cy-r*Math.sin(Math.PI*(1-t/100))];const[x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="16" fill="none"/>`};
+  return `<svg viewBox="0 0 190 112" role="img" aria-label="Índice de Miedo y Codicia: ${v}">${seg(0,25,'#D9483B')}${seg(25.5,45,'#E58A3A')}${seg(45.5,55,'#A3A9BD')}${seg(55.5,75,'#7CC48F')}${seg(75.5,100,'#16935A')}
+    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/>
+    <text x="${cx}" y="${cy-28}" text-anchor="middle" font-size="26" font-weight="900" fill="var(--ink)" font-family="Nunito,system-ui,sans-serif">${v}</text></svg>`;
 }
-function chartDivs(a){
-  const d=(a.divs_anuales||[]).slice(-10);if(!d.length)return '';
-  const W=560,H=170,L=40,R=8,T=12,B=24,mx=Math.max(...d.map(x=>x[1]))*1.1||1,bw=(W-L-R)/d.length;
-  const y=v=>T+(1-v/mx)*(H-T-B),yr=new Date().getFullYear();
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dividendos por año de ${esc(a.tk)}">
-    ${[0,.5,1].map(k=>`<line x1="${L}" x2="${W-R}" y1="${y(mx*k)}" y2="${y(mx*k)}" stroke="var(--line)"/><text x="${L-6}" y="${y(mx*k)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(mx*k,2)}</text>`).join('')}
-    ${d.map(([yy,v],i)=>`<rect x="${L+i*bw+bw*.18}" y="${y(v)}" width="${bw*.64}" height="${H-B-y(v)}" rx="4" fill="var(--gold)" opacity="${yy===yr?.5:1}"><title>${yy}: US$ ${nf(v,2)}</title></rect>
-      <text x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${String(yy).slice(2)}</text>`).join('')}</svg>`;
-}
-function ficha(a){
-  const up=a.target&&a.precio?(a.target/a.precio-1)*100:null;
-  let h=head()+`<button class="back" onclick="location.hash=''">← Volver al radar</button>
-  <div class="dhead"><div><small>${esc([CL[a.clase],a.sector].filter(Boolean).join(' · '))}</small><h2>${esc(a.tk)} · ${esc(a.nombre)}</h2></div>
-    <div style="text-align:right"><span class="tag t-${a.estado}">${EST[a.estado]}</span><div class="big num">${usd(a.precio)}</div><small>Cierre del ${esc(a.fecha_precio||'')}${a.desactualizado?' · dato anterior':''}</small></div></div>
-  <div class="card" style="padding:14px 16px"><p class="say" style="font-size:15.5px">${frase(a)}</p></div>
-  <div class="metrics">${a.clase==='cripto'?metCripto(a):`
-    ${m('Valor justo',usd(a.valor_justo),[a.graham?'Graham '+usd(a.graham):'',a.dcf?'DCF '+usd(a.dcf):'',a.dy_fair?'Dividendo '+usd(a.dy_fair):''].filter(Boolean).join(' · ')||'No aplica a ETFs')}
-    ${m('Margen de seguridad',a.margen==null?'—':(a.margen>0?'+':'')+nf(a.margen,1)+' %','',mcolor(a.margen))}
-    ${m('Dividendo anual',pct(a.yield),a.yield5?`Promedio 5 años ${pct(a.yield5)}`:'')}
-    ${m('Años subiendo el dividendo',a.anios_suba??'—',a.payout!=null?`Reparte ${nf(a.payout,0)} % de sus ganancias`:'')}
-    ${m('RSI (14 días)',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'')}
-    ${m('Promedio 200 días',usd(a.ma200),a.ma200&&a.precio?(a.precio<a.ma200?'Precio debajo':'Precio arriba'):'')}
-    ${m('Objetivo de analistas',usd(a.target),[a.consenso,up!=null?(up>0?'+':'')+nf(up,0)+' %':null,a.n_analistas?a.n_analistas+' analistas':null].filter(Boolean).join(' · '))}
-    ${m('Ganancia por acción',usd(a.eps),a.pe?`Relación precio/ganancia ${nf(a.pe,1)}`:'')}
-    ${m('Rango 52 semanas',a.min52?`${nf(a.min52,0)}–${nf(a.max52,0)}`:'—','US$ por acción')}
-    ${m('CEDEAR',a.precio_cedear_usd?usd(a.precio_cedear_usd):'—',a.ratio?`Ratio ${a.ratio}:1${a.precio_cedear_ars?' · ≈ '+ars(a.precio_cedear_ars):''}`:'Ratio a confirmar en config.json')}`}
-  </div>
-  <div class="cols"><div class="card"><div class="chart">${chartPrecio(a)}</div><div class="legend"><span><i style="background:var(--accent)"></i>Precio mensual${a.clase==='cripto'?' (escala logarítmica)':' (10 años)'}</span>${a.valor_justo?'<span><i style="background:var(--ok)"></i>Valor justo hoy</span>':a.ma200s?'<span><i style="background:var(--ok)"></i>Promedio de 200 semanas</span>':''}</div></div>
-    <div class="card"><h2 style="padding:14px 16px 0;font-size:16px">¿Por qué ${EST[a.estado].toLowerCase()}?</h2><ul class="checks">${(a.checks||[]).map(c=>`<li>${c.ok?'✅':'▫️'} ${esc(c.t)}</li>`).join('')||'<li>Faltan datos para evaluarla.</li>'}
-      ${a.recorte?'<li>⚠️ El último dividendo fue más bajo que los anteriores.</li>':''}</ul>
-      <p class="note" style="padding:0 16px 14px;margin:0">${a.clase==='cripto'?'Acumulación: cumple al menos 2 condiciones. Euforia: múltiplo de Mayer mayor a 2,4 o RSI mayor a 80.':`Zona de compra: cumple al menos ${D.reglas.min_condiciones} condiciones. Cara: cotiza más de ${D.reglas.margen_cara||20} % arriba de su valor justo.`}</p></div></div>
-  ${a.divs_anuales&&a.divs_anuales.length?`<div class="card"><h2 style="padding:14px 16px 0;font-size:16px">Dividendos por año</h2><div class="chart" style="max-width:680px">${chartDivs(a)}</div><div class="legend"><span><i style="background:var(--gold)"></i>Dividendo por acción, por año (US$). El año en curso, más claro, está incompleto.</span>${a.ultimo_div?`<span>Último pago: US$ ${nf(a.ultimo_div.monto,4)} el ${esc(a.ultimo_div.fecha)}</span>`:''}</div></div>`:''}
-  ${metodo()}`;
+function lista(){
+  const act=Object.values(D.activos),f=D.miedo_codicia,act2=act.filter(a=>a.estado!=='sin_datos');
+  const nC=act2.filter(a=>COMPRA.has(a.estado)).length,nJ=act2.filter(a=>a.estado==='justa'||a.estado==='neutral').length,nK=act2.filter(a=>CARA.has(a.estado)).length;
+  const fecha=new Date(D.actualizado),hoy=new Date().toDateString()===fecha.toDateString();
+  let h=`<header><div><h1>Radar de Inversiones</h1><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} a las ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</small></div>
+    <div class="chips">${D.mep?`<span class="chip">Dólar MEP <b>${ars(D.mep)}</b></span>`:''}</div></header>`;
+  const msg=!f?'':f.valor<=25?'Hay mucho miedo en el mercado. Históricamente, fue buen momento para comprar de a poco.':f.valor<=45?'El mercado está con miedo. Buenas oportunidades, con paciencia.':f.valor<=55?'El mercado está tranquilo.':f.valor<=75?'Hay optimismo. Comprá sin apuro.':'Hay euforia. Momento de cuidado: no persigas precios.';
+  h+=`<section><div class="card mood">${f?gauge(f.valor):''}<div><h3>${f?esc(f.texto):'Ánimo del mercado'}</h3><p>${msg}</p>
+    <div class="counts"><div class="c-ok"><b>${nC}</b><small>para comprar</small></div><div class="c-j"><b>${nJ}</b><small>precio justo</small></div><div class="c-bad"><b>${nK}</b><small>caras</small></div></div></div></div></section>`;
+  const top=act2.filter(a=>COMPRA.has(a.estado)).sort((a,b)=>(a.clase==='cripto')-(b.clase==='cripto')||(b.margen??-99)-(a.margen??-99)||(a.rank??99)-(b.rank??99));
+  h+=`<section><h2>💡 Lo que conviene mirar hoy</h2><div class="card list">${top.length?top.slice(0,8).map(a=>fila(a)).join(''):'<div class="empty">Hoy nada está en zona de compra. Seguí con tu aporte normal.</div>'}</div>
+    ${top.length>8?`<small>Y ${top.length-8} más en la lista de abajo.</small>`:''}</section>`;
+  const ult=(D.senales||[]).filter(s=>s.fecha===(D.senales[0]||{}).fecha&&s.tipo!=='compra');
+  if(ult.length)h+=`<section><h2>🔔 Avisos</h2><div class="card list">${ult.map(s=>`<a class="news" href="#${esc(s.tk)}"><span class="ic">${s.tipo==='venta'?'🔴':s.tipo==='alerta'?'⚠️':'ℹ️'}</span><div><b>${esc(s.titulo)}</b><span class="say">${esc(s.detalle)}</span></div></a>`).join('')}</div></section>`;
+  const grupos={acc:a=>a.clase==='div',etf:a=>a.clase==='global'||a.clase==='oro'||a.tipo==='ETF',cri:a=>a.clase==='cripto'};
+  let v=act.filter(a=>tab==='acc'?(a.clase==='div'&&a.tipo!=='ETF'):grupos[tab](a));
+  if(q){const s=q.toLowerCase();v=act.filter(a=>(a.tk+' '+a.nombre).toLowerCase().includes(s))}
+  const ord={barata:0,acumulacion:0,justa:1,neutral:1,alerta:2,cara:3,euforia:3,sin_datos:4};
+  v.sort((a,b)=>ord[a.estado]-ord[b.estado]||(a.rank??0)-(b.rank??0)||(b.margen??-99)-(a.margen??-99));
+  h+=`<section><h2>📋 Todo el radar</h2>
+    <div class="seg">${[['acc','Acciones'],['etf','ETFs y oro'],['cri','Cripto']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k&&!q}">${l}</button>`).join('')}</div>
+    <input class="search" id="q" type="search" placeholder="🔎 Buscar por nombre o ticker" value="${esc(q)}" aria-label="Buscar">
+    <div class="card list">${v.map(a=>fila(a,false)).join('')||'<div class="empty">No se encontró nada.</div>'}</div></section>`;
+  h+=metodo();
   app.innerHTML=h;
 }
-const m=(t,v,s,c)=>`<div class="card metric"><small>${t}</small><span class="num" ${c?`style="color:${c}"`:''}>${v}</span>${s?`<br><small>${esc(s)}</small>`:''}</div>`;
-function metCripto(a){
-  return `${m('Ranking',a.rank?'#'+a.rank:'—',a.mcap?'Capitalización '+big(a.mcap):'')}
-    ${m('Múltiplo de Mayer',a.mayer==null?'—':nf(a.mayer,2),'Menos de 1: acumulación · más de 2,4: euforia',a.mayer==null?'':a.mayer<1?'var(--ok)':a.mayer>2.4?'var(--bad)':'')}
-    ${m('Promedio 200 días',usd(a.ma200),a.ma200&&a.precio?(a.precio<a.ma200?'Precio debajo':'Precio arriba'):'')}
-    ${m('Promedio 200 semanas',usd(a.ma200s),a.ma200s?'Fue piso en ciclos anteriores':'Historia insuficiente')}
-    ${m('Desde el máximo',a.caida_ath==null?'—':nf(a.caida_ath,0)+' %',a.ath?'Máximo '+usd(a.ath):'')}
-    ${m('RSI (14 días)',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'')}
-    ${m('Variación',chg(a.ch7),'7 días · 24 h '+chg(a.ch24)+' · 1 año '+chg(a.ch1y))}`;
+function chartPrecio(a){
+  const s=a.serie||[];if(s.length<3)return '';
+  const ref=a.valor_justo||a.ma200s,lg=a.clase==='cripto',tf=v=>lg?Math.log10(v):v,inv=v=>lg?Math.pow(10,v):v;
+  const W=560,H=210,L=50,R=10,T=12,B=26,vals=s.map(x=>tf(x[1])).concat(ref?[tf(ref)]:[]);
+  const mn=Math.min(...vals),mx=Math.max(...vals),pd=(mx-mn)*.06||1,x=i=>L+i/(s.length-1)*(W-L-R),y=v=>T+(1-(tf(v)-mn+pd)/(mx-mn+2*pd))*(H-T-B);
+  const ticks=[0,1,2,3].map(k=>inv(mn+(mx-mn)*k/3)),yrs=s.map((p,i)=>[p[0],i]).filter(([d],i)=>d.endsWith('-01')&&i>0),st=Math.ceil(yrs.length/6)||1;
+  const pts=s.map((p,i)=>x(i).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ');
+  return `<div class="card"><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio de ${esc(a.tk)}">
+    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(t,t>=100?0:t<1?3:1)}</text>`).join('')}
+    ${yrs.filter((_,k)=>k%st===0).map(([d,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${d.slice(0,4)}</text>`).join('')}
+    <polygon points="${x(0)},${H-B} ${pts} ${x(s.length-1)},${H-B}" fill="var(--accent)" opacity=".1"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>
+    ${ref?`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/>`:''}</svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Precio${lg?' (escala logarítmica)':' de los últimos 10 años'}</span>${a.valor_justo?'<span><i style="background:var(--ok)"></i>Valor justo hoy</span>':a.ma200s?'<span><i style="background:var(--ok)"></i>Promedio de 200 semanas</span>':''}</div></div>`;
+}
+function chartDivs(a){
+  const d=(a.divs_anuales||[]).slice(-10);if(d.length<2)return '';
+  const W=560,H=160,L=40,R=8,T=12,B=24,mx=Math.max(...d.map(x=>x[1]))*1.1||1,bw=(W-L-R)/d.length,y=v=>T+(1-v/mx)*(H-T-B),yr=new Date().getFullYear();
+  return `<div class="card"><h2 style="padding:14px 16px 0;font-size:16px">Dividendo por año (US$ por acción)</h2><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dividendos por año">
+    ${d.map(([yy,v],i)=>`<rect x="${L+i*bw+bw*.2}" y="${y(v)}" width="${bw*.6}" height="${H-B-y(v)}" rx="5" fill="var(--ok)" opacity="${yy===yr?.45:.9}"><title>${yy}: US$ ${nf(v,2)}</title></rect><text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${String(yy).slice(2)}</text>`).join('')}
+    <text x="${L-6}" y="${y(mx/1.1)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(mx/1.1,2)}</text></svg></div>
+    <div class="legend"><span>${a.anios_suba?`Lo subió ${a.anios_suba} años seguidos`:'Dividendo anual'} · el año en curso, más claro, está incompleto</span></div></div>`;
+}
+const tile=(t,v,s,c)=>`<div class="card tile"><small>${t}</small><b class="num" ${c?`style="color:${c}"`:''}>${v}</b>${s?`<span>${esc(s)}</span>`:''}</div>`;
+function ficha(a){
+  const c=a.clase==='cripto';
+  let th='';
+  if(!c&&a.margen!=null){const pos=Math.max(0,Math.min(100,50+a.margen*1.25));
+    th=`<div class="thermo"><div class="bar"><i style="left:calc(${pos}% - 3px)"></i></div><div class="lbl"><span>Cara</span><span>Valor justo ${usd(a.valor_justo)}</span><span>Barata</span></div></div>`}
+  else if(c&&a.mayer!=null){const pos=Math.max(0,Math.min(100,(2.5-a.mayer)/2*100));
+    th=`<div class="thermo"><div class="bar"><i style="left:calc(${pos}% - 3px)"></i></div><div class="lbl"><span>Euforia</span><span>Promedio 200 días ${usd(a.ma200)}</span><span>Acumulación</span></div></div>`}
+  let h=`<button class="back" onclick="location.hash=''">← Volver</button>
+    <div class="fhead">${av(a)}<div class="mid"><h2>${esc(nombre(a))}</h2><small>${esc(a.tk)}${a.sector?' · '+esc(a.sector):''}${c&&a.rank?' · puesto #'+a.rank:''}</small></div></div>
+    <div class="card verdict"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="big num">${usd(a.precio)}</span><span class="tag t-${a.estado}" style="font-size:14px;padding:5px 14px">${EST[a.estado]}</span></div>
+      <p class="say">${frase(a)}</p>${th}</div>`;
+  h+=c?`<div class="tiles">${tile('Desde su máximo',a.caida_ath==null?'—':nf(a.caida_ath,0)+' %',a.ath?'Máximo '+usd(a.ath):'')}${tile('Últimos 7 días',chg(a.ch7),'24 h '+chg(a.ch24))}${tile('Último año',chg(a.ch1y),'')}${tile('RSI',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'Normal')}</div>`
+    :`<div class="tiles">${tile('Dividendo',a.yield?nf(a.yield,1)+' %':'—',a.yield5?'Su promedio: '+nf(a.yield5,1)+' %':'')}${tile('Objetivo analistas',usd(a.target),a.consenso||'')}${tile('RSI',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'Normal')}${tile('CEDEAR',a.precio_cedear_ars?ars(a.precio_cedear_ars):'—',a.ratio?'Ratio '+a.ratio+':1':'Ratio a confirmar')}</div>`;
+  h+=chartPrecio(a)+chartDivs(a);
+  h+=`<div class="card"><h2 style="padding:14px 16px 0;font-size:16px">Por qué dice "${EST[a.estado].toLowerCase()}"</h2><ul class="checks">${(a.checks||[]).map(k=>`<li>${k.ok?'✅':'▫️'} ${esc(k.t)}</li>`).join('')||'<li>Faltan datos para evaluarla.</li>'}</ul></div>`;
+  if(!c&&(a.graham||a.dcf||a.dy_fair))h+=`<details class="card"><summary>Cómo se calculó el valor justo</summary><div class="body">${[a.dy_fair?'Por dividendo: '+usd(a.dy_fair):'',a.graham?'Graham: '+usd(a.graham):'',a.dcf?'Flujo de caja: '+usd(a.dcf):''].filter(Boolean).join(' · ')}. ${a.clase==='div'?'En acciones de dividendos pesa la mitad el método del dividendo.':''}</div></details>`;
+  h+=metodo();
+  app.innerHTML=h;
 }
 function metodo(){
-  return `<details class="card"><summary>Cómo se calcula</summary><div class="body">
-    <p><b>Valor justo:</b> en acciones de dividendos, mitad por el método del dividendo (dividendo actual ÷ su rendimiento promedio de 5 años) y mitad por el promedio de la fórmula de Graham, ganancia por acción × (8,5 + 2 × crecimiento) × 4,4 ÷ rendimiento del bono AAA, y un flujo de caja descontado a 5 años (tasa ${nf(D.tasa,0)} %, crecimiento final ${nf(D.terminal,1)} %). El crecimiento sale de las estimaciones de analistas, limitado a 15 %.</p>
-    <p><b>Zona de compra:</b> al menos ${D.reglas.min_condiciones} de estas condiciones: margen de seguridad de ${D.reglas.margen_min} % o más, RSI menor a ${D.reglas.rsi_compra}, dividendo por encima de su promedio de 5 años, precio debajo de su promedio de 200 días.</p>
-    <p><b>Cripto:</b> el top 10 por capitalización se arma cada día (sin stablecoins ni versiones envueltas), más las que agregues en config.json. Acumulación: al menos 2 de estas: múltiplo de Mayer menor a 1, precio cerca o debajo del promedio de 200 semanas, RSI menor a 40, más de 50 % debajo del máximo histórico. Euforia: Mayer mayor a 2,4, RSI mayor a 80, o Mayer mayor a 2 con RSI mayor a 70.</p>
-    <p><b>Datos:</b> CoinGecko y alternative.me para cripto; Yahoo Finance (vía yfinance, uso personal), FRED para el bono AAA y DolarApi para el dólar MEP. Se actualizan los días hábiles antes de la apertura. Si un dato falla o es absurdo, se muestra el anterior marcado.</p>
-    ${(D.errores||[]).length?`<p><b>Problemas en la última lectura:</b> ${esc(D.errores.join(' · '))}</p>`:''}
-  </div></details>
-  <div class="disc"><b>Herramienta de análisis para uso personal, no asesoramiento financiero.</b> Los cálculos son automáticos y pueden contener errores o datos atrasados. Ninguna regla garantiza resultados. Verificá en tu broker antes de operar.</div>`;
+  return `<details class="card"><summary>¿Cómo funciona el radar?</summary><div class="body">
+    <p><b>Acciones:</b> "para comprar" si cotiza cerca o debajo de su valor justo y cumple al menos 2 de estas: margen de ${D.reglas.margen_min} % o más, RSI menor a ${D.reglas.rsi_compra}, dividendo por encima de su promedio de 5 años, precio debajo de su promedio de 200 días. "Cara" si cotiza más de ${D.reglas.margen_cara||20} % arriba de su valor justo.</p>
+    <p><b>Cripto:</b> el top 10 se arma solo cada día (sin stablecoins) más NEXO. "Para acumular" si cumple 2 de: múltiplo de Mayer menor a 1, cerca de su promedio de 200 semanas, RSI menor a 40, más de 50 % debajo de su máximo.</p>
+    <p><b>Datos:</b> Yahoo Finance, CoinGecko, alternative.me y DolarApi. Se actualiza los días hábiles a las 10:07.</p></div></details>
+    <p class="disc">Herramienta de análisis para uso personal, no asesoramiento financiero. Verificá el precio en tu broker antes de operar.</p>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;lista()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;q='';lista()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;lista();const i=document.getElementById('q');i.focus();try{i.setSelectionRange(p,p)}catch(_){}}});
-document.addEventListener('change',e=>{if(e.target.id==='ord'){orden=e.target.value;lista()}});
 })();
 </script>
 </body>

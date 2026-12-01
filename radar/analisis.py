@@ -130,7 +130,7 @@ def evaluar(a: dict, reglas: dict) -> dict:
     m = a["margen"]
     if m is not None:
         checks.append({"ok": m >= reglas["margen_min"],
-                       "t": f"Cotiza {m:.0f} % debajo de su valor justo" if m >= 0 else f"Cotiza {-m:.0f} % arriba de su valor justo"})
+                       "t": "Cotiza en su valor justo" if abs(m) < 1 else f"Cotiza {m:.0f} % debajo de su valor justo" if m >= 0 else f"Cotiza {-m:.0f} % arriba de su valor justo"})
     if a.get("rsi") is not None:
         r = a["rsi"]
         extra = ": sobrevendida" if r < 30 else ": sobrecomprada" if r > 70 else ""
@@ -152,7 +152,7 @@ def evaluar(a: dict, reglas: dict) -> dict:
         a["estado"] = "alerta"
     elif m is not None and m < -reglas.get("margen_cara", 20):
         a["estado"] = "cara"
-    elif a["puntos"] >= reglas["min_condiciones"]:
+    elif a["puntos"] >= reglas["min_condiciones"] and (m is None or m >= -10):
         a["estado"] = "barata"
     else:
         a["estado"] = "justa"
