@@ -152,7 +152,7 @@ def evaluar(a: dict, reglas: dict) -> dict:
 
     if not p or len(checks) < 2:
         a["estado"] = "sin_datos"
-    elif a.get("recorte"):
+    elif a.get("recorte") and a.get("clase") == "div" and a.get("tipo") == "EQUITY":
         a["estado"] = "alerta"
     elif m is not None and m < -reglas.get("margen_cara", 20):
         a["estado"] = "cara"

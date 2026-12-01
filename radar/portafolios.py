@@ -13,9 +13,13 @@ def _score(a):
             a.get("mayer") or 9, a.get("rank") or 999)
 
 
-def _mejores(activos, clase, n, excluir=(), tipo=None):
+CALIDAD = {"AAPL", "MSFT", "GOOGL", "AMZN", "BRK-B", "JPM", "V", "MA", "AVGO", "COST", "LLY", "UNH", "ASML", "TSM", "META", "NVDA", "ORCL", "ADBE"}
+
+
+def _mejores(activos, clase, n, excluir=(), tipo=None, solo=None, rank_max=None):
     pool = [a for a in activos.values() if a.get("clase") == clase and a["tk"] not in excluir
-            and a.get("estado") not in ("sin_datos", "alerta") and (tipo is None or a.get("tipo") == tipo)]
+            and a.get("estado") not in ("sin_datos", "alerta") and (tipo is None or a.get("tipo") == tipo)
+            and (solo is None or a["tk"] in solo) and (rank_max is None or (a.get("rank") or 999) <= rank_max)]
     return sorted(pool, key=_score)[:n]
 
 
@@ -39,10 +43,10 @@ def _reparto(activos, lista, pct_total, rol):
 def armar(activos: dict) -> list[dict]:
     div3 = _mejores(activos, "div", 3, tipo="EQUITY")
     div4 = _mejores(activos, "div", 4, tipo="EQUITY")
-    cal5 = _mejores(activos, "accion", 5)
+    cal5 = _mejores(activos, "accion", 5, solo=CALIDAD)
     crec7 = _mejores(activos, "accion", 7)
     arg3 = _mejores(activos, "arg", 3)
-    cri2 = _mejores(activos, "cripto", 2, excluir=("BTC", "ETH", "LEO"))
+    cri2 = _mejores(activos, "cripto", 2, excluir=("BTC", "ETH", "LEO"), rank_max=15)
 
     p = []
     p.append({"id": "corto", "nombre": "Corto plazo", "para": "Plata que vas a usar en menos de un año",
