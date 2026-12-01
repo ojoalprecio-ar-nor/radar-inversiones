@@ -35,7 +35,8 @@ def _get(url, params=None, intentos=3):
 
 
 def es_estable(m: dict) -> bool:
-    if (m.get("symbol") or "").lower() in NO_CUENTAN:
+    sym = (m.get("symbol") or "").lower()
+    if sym in NO_CUENTAN or "_" in sym or "heloc" in (m.get("id") or ""):
         return True
     p = num(m.get("current_price"))
     ch = num(m.get("price_change_percentage_30d_in_currency"))
