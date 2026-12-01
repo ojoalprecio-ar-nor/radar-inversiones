@@ -1,83 +1,578 @@
 {
-  "titulo": "Radar de Inversiones",
-  "aaa_respaldo": 5.3,
-  "tasa_descuento": 9,
-  "crecimiento_terminal": 2.5,
-  "reglas": {
-    "margen_min": 15,
-    "rsi_compra": 40,
-    "min_condiciones": 2,
-    "rebalanceo_puntos": 5,
-    "max_posicion": 8,
-    "margen_cara": 20
+ "titulo": "Radar de Inversiones",
+ "aaa_respaldo": 5.3,
+ "tasa_descuento": 9,
+ "crecimiento_terminal": 2.5,
+ "reglas": {
+  "margen_min": 15,
+  "rsi_compra": 40,
+  "min_condiciones": 2,
+  "rebalanceo_puntos": 5,
+  "max_posicion": 8,
+  "margen_cara": 20
+ },
+ "activos": [
+  {
+   "tk": "KO",
+   "clase": "div",
+   "ratio": null
   },
-  "activos": [
-    {
-      "tk": "KO",
-      "clase": "div",
-      "ratio": null
-    },
-    {
-      "tk": "PG",
-      "clase": "div",
-      "ratio": 15
-    },
-    {
-      "tk": "PEP",
-      "clase": "div",
-      "ratio": null
-    },
-    {
-      "tk": "JNJ",
-      "clase": "div",
-      "ratio": null
-    },
-    {
-      "tk": "ABBV",
-      "clase": "div",
-      "ratio": 10
-    },
-    {
-      "tk": "MCD",
-      "clase": "div",
-      "ratio": null
-    },
-    {
-      "tk": "CVX",
-      "clase": "div",
-      "ratio": null
-    },
-    {
-      "tk": "TXN",
-      "clase": "div",
-      "ratio": 5
-    },
-    {
-      "tk": "VIG",
-      "clase": "div",
-      "ratio": null
-    },
-    {
-      "tk": "SPY",
-      "clase": "global",
-      "ratio": null
-    },
-    {
-      "tk": "QQQ",
-      "clase": "global",
-      "ratio": null
-    },
-    {
-      "tk": "GLD",
-      "clase": "oro",
-      "ratio": null
-    }
-  ],
-  "cripto": {
-    "top": 10,
-    "extra": [
-      "nexo"
-    ],
-    "_nota": "El top se arma solo cada día por capitalización, sin stablecoins. En extra van los id de CoinGecko que quieras sumar (ej. nexo)."
+  {
+   "tk": "PEP",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "PG",
+   "clase": "div",
+   "ratio": 15
+  },
+  {
+   "tk": "JNJ",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "ABBV",
+   "clase": "div",
+   "ratio": 10
+  },
+  {
+   "tk": "MCD",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "CVX",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "XOM",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "TXN",
+   "clase": "div",
+   "ratio": 5
+  },
+  {
+   "tk": "MRK",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "PFE",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "T",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "VZ",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "MO",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "PM",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "IBM",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "CSCO",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "WMT",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "HD",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "MMM",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "KMB",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "CL",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "O",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "UPS",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "BMY",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "GIS",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "SBUX",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "TGT",
+   "clase": "div",
+   "ratio": null
+  },
+  {
+   "tk": "AAPL",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "MSFT",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "GOOGL",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "AMZN",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "NVDA",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "META",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "TSLA",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "BRK-B",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "JPM",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "V",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "MA",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "AVGO",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "ORCL",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "AMD",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "ADBE",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "CRM",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "NFLX",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "COST",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "LLY",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "UNH",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "DIS",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "NKE",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "INTC",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "QCOM",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "PYPL",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "UBER",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "SHOP",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "BABA",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "MELI",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "BA",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "CAT",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "DE",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "GE",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "GS",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "BAC",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "C",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "WFC",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "SPOT",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "PLTR",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "COIN",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "ABNB",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "MU",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "TSM",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "ASML",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "SONY",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "NU",
+   "clase": "accion",
+   "ratio": null
+  },
+  {
+   "tk": "YPF",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "GGAL",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "BMA",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "PAM",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "TGS",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "CEPU",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "LOMA",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "CRESY",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "TEO",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "SUPV",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "EDN",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "BBAR",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "VIST",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "IRS",
+   "clase": "arg",
+   "ratio": null
+  },
+  {
+   "tk": "SPY",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "QQQ",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "DIA",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "IWM",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "VIG",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "SCHD",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "VEA",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "VWO",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "EEM",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "EWZ",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "XLE",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "XLF",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "XLK",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "XLV",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "XLP",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "SMH",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "ARKK",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "TLT",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "IBIT",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "ETHA",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "GLD",
+   "clase": "oro",
+   "ratio": null
+  },
+  {
+   "tk": "SLV",
+   "clase": "oro",
+   "ratio": null
+  },
+  {
+   "tk": "GDX",
+   "clase": "oro",
+   "ratio": null
   }
+ ],
+ "cripto": {
+  "top": 30,
+  "extra": [
+   "nexo"
+  ],
+  "_nota": "El top se arma solo cada día por capitalización, sin stablecoins. En extra van los id de CoinGecko que quieras sumar (ej. nexo)."
+ }
 }

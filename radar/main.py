@@ -17,6 +17,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
 from analisis import control_calidad, evaluar  # noqa: E402
+from portafolios import armar as armar_portafolios  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATA = RAIZ / "docs" / "data.json"
@@ -230,6 +231,7 @@ def main():
         "errores": errores,
         "activos": activos,
         "miedo_codicia": fng,
+        "portafolios": armar_portafolios(activos),
         "senales": historial,
     }
     DATA.parent.mkdir(parents=True, exist_ok=True)

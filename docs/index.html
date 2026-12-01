@@ -6,95 +6,105 @@
 <title>Radar de Inversiones</title>
 <meta name="description" content="Qué conviene mirar hoy: acciones, ETFs y cripto con su valor justo, dividendos y el ánimo del mercado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: una columna clara. Arriba el ánimo del mercado; después "lo que conviene mirar hoy"; abajo la lista completa por pestañas. La ficha de cada activo abre en #TICKER. */
+/* Layout: banda azul con el ánimo del mercado; debajo "para mirar hoy", portafolios por perfil y el radar completo por pestañas. La ficha de cada activo abre en #TICKER. */
 :root{
-  --bg:#F5F6FA; --surface:#FFFFFF; --surface-2:#EFF1F7; --ink:#1B2033; --muted:#646B82; --line:#E2E5EE;
-  --accent:#4F46E5; --accent-soft:#ECEBFD; --ok:#16935A; --ok-soft:#E3F5EC; --warn:#C27C0E; --warn-soft:#FBF0DC; --bad:#D9483B; --bad-soft:#FBE7E4;
-  --f:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --r:20px; color-scheme:light;
+  --bg:#F3F5F8; --surface:#FFFFFF; --surface-2:#EEF1F5; --ink:#152033; --muted:#5A6577; --line:#DCE1E8;
+  --brand:#13315C; --brand-ink:#FFFFFF; --brand-muted:#B9C7DC; --accent:#1F5FA8; --accent-soft:#E6EEF8;
+  --ok:#1E7A4F; --ok-soft:#E3F1E9; --warn:#A86B12; --warn-soft:#F7EEDC; --bad:#B23A30; --bad-soft:#F6E4E1;
+  --f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --r:14px; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0F1220; --surface:#171B2C; --surface-2:#20263B; --ink:#E9ECF5; --muted:#9AA1B9; --line:#283049;
-  --accent:#8F8AFF; --accent-soft:#272A55; --ok:#4FD08F; --ok-soft:#173A2A; --warn:#F0B44E; --warn-soft:#3A2E17; --bad:#F47C70; --bad-soft:#41211E; color-scheme:dark}}
+  --bg:#0D131C; --surface:#141C28; --surface-2:#1B2533; --ink:#E5EAF1; --muted:#97A2B3; --line:#263142;
+  --brand:#16294A; --brand-ink:#FFFFFF; --brand-muted:#A9B8CF; --accent:#7FB0EE; --accent-soft:#1D2D45;
+  --ok:#5CC48D; --ok-soft:#16301F; --warn:#E2AE55; --warn-soft:#33281A; --bad:#EE8177; --bad-soft:#3A1F1C; color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15.5px;line-height:1.5;
   padding:0 max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 small,.muted{color:var(--muted)}
-header{padding-top:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.01em}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;color:var(--muted)}
-.chip b{color:var(--ink)}
-h2{margin:0;font-size:19px;font-weight:900}
+h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.005em}
+h2 small{font-weight:500;font-size:14px}
 section{display:flex;flex-direction:column;gap:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-/* Ánimo del mercado */
-.mood{padding:20px;display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center}
+.band{background:var(--brand);color:var(--brand-ink);border-radius:0 0 18px 18px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.band .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.band h1{margin:0;font-size:22px;font-weight:700}
+.band small{color:var(--brand-muted)}
+.mood{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center}
 @media (max-width:560px){.mood{grid-template-columns:1fr;justify-items:center;text-align:center}}
-.mood svg{width:190px;height:auto}
-.mood h3{margin:0 0 4px;font-size:21px;font-weight:900}
-.mood p{margin:0;color:var(--muted)}
-.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.counts div{border-radius:14px;padding:9px 10px;text-align:center}
-.counts b{display:block;font-size:24px;font-weight:900;line-height:1.1}
-.counts small{font-size:12.5px;font-weight:700;color:inherit}
-.c-ok{background:var(--ok-soft);color:var(--ok)}.c-j{background:var(--accent-soft);color:var(--accent)}.c-bad{background:var(--bad-soft);color:var(--bad)}
-/* Filas */
+.mood svg{width:170px;height:auto}
+.mood h3{margin:0 0 4px;font-size:20px;font-weight:700}
+.mood p{margin:0;color:var(--brand-muted)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.counts div{border-radius:10px;padding:8px;text-align:center;background:rgba(255,255,255,.09)}
+.counts b{display:block;font-size:22px;font-weight:700;line-height:1.15}
+.counts small{font-size:12.5px;color:var(--brand-muted)}
 .list>*+*{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;row-gap:6px;align-items:center;padding:14px 16px}
-.row .say{grid-column:2/-1}
+.row{display:grid;grid-template-columns:42px 1fr auto;column-gap:12px;row-gap:6px;align-items:center;padding:13px 16px}
 .row:hover{background:var(--surface-2)}
-.av{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:-.02em}
-.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.t1{font-weight:800;font-size:16px;display:flex;gap:6px;align-items:baseline;min-width:0}
+.row .say{grid-column:2/-1}
+.av{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:700;font-size:12.5px;background:var(--surface-2);color:var(--muted)}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.t1{font-weight:600;font-size:15.5px;display:flex;gap:6px;align-items:baseline;min-width:0}
 .t1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t1 small{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.say{margin:0;font-size:14.5px;color:var(--muted);line-height:1.4}
-.say b{color:var(--ink);font-weight:800}
+.say{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.say b{color:var(--ink);font-weight:600}
 .right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;text-align:right}
-.price{font-weight:900;font-size:16px}
-.tag{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.price{font-weight:600;font-size:15.5px}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .t-barata,.t-acumulacion{background:var(--ok-soft);color:var(--ok)}
 .t-justa,.t-neutral{background:var(--accent-soft);color:var(--accent)}
 .t-cara,.t-euforia,.t-alerta{background:var(--bad-soft);color:var(--bad)}
 .t-sin_datos{background:var(--surface-2);color:var(--muted)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border-radius:14px;padding:4px}
-.seg button{border:0;background:none;border-radius:11px;padding:9px 4px;font-weight:800;color:var(--muted);font-size:14.5px}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px}
-.news{padding:14px 16px;display:flex;gap:12px}
-.news .ic{font-size:20px;flex:none}
-.news b{display:block}
+.seg{display:flex;gap:4px;background:var(--surface-2);border-radius:10px;padding:4px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;border-radius:7px;padding:8px 10px;font-weight:600;color:var(--muted);font-size:14px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 13px}
+.news{padding:13px 16px;display:flex;gap:12px}
+.news .ic{width:8px;border-radius:4px;flex:none}
+.news b{display:block;font-weight:600}
 .empty{padding:20px;color:var(--muted)}
-details>summary{cursor:pointer;font-weight:800;padding:14px 16px;list-style:none}
-details>summary::after{content:" ＋";color:var(--muted)}
-details[open]>summary::after{content:" －"}
+details>summary{cursor:pointer;font-weight:600;padding:14px 16px}
 details .body{padding:0 16px 16px;color:var(--muted);font-size:14.5px}
 .disc{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
+/* Portafolios */
+.pf{padding:18px;display:flex;flex-direction:column;gap:14px}
+.pf h3{margin:0;font-size:19px;font-weight:700}
+.pf .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.pf .meta b{color:var(--ink);font-weight:600}
+.risk{display:inline-flex;gap:3px;vertical-align:-1px}
+.risk i{width:14px;height:8px;border-radius:2px;background:var(--line)}
+.risk i.on{background:var(--warn)}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.stack i{display:block;height:100%}
+.pfrow{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pfrow .pc{font-weight:700;font-size:15px}
+.pfrow .nm{font-weight:600}
+.pfrow small{display:block}
 /* Ficha */
-.back{border:0;background:none;color:var(--accent);font-weight:800;padding:0;align-self:flex-start;font-size:15px}
+.back{border:0;background:none;color:var(--accent);font-weight:600;padding:16px 0 0;align-self:flex-start;font-size:15px}
 .fhead{display:flex;gap:14px;align-items:center}
-.fhead .av{width:56px;height:56px;font-size:15px;border-radius:16px}
-.fhead h2{font-size:23px}
+.fhead .av{width:52px;height:52px;font-size:14px}
+.fhead h2{font-size:22px}
 .verdict{padding:18px;display:flex;flex-direction:column;gap:12px}
-.verdict .big{font-size:32px;font-weight:900;line-height:1}
-.verdict .say{font-size:16px;color:var(--ink)}
+.verdict .big{font-size:30px;font-weight:700;line-height:1}
+.verdict .say{font-size:15.5px;color:var(--ink)}
 .thermo{display:flex;flex-direction:column;gap:6px}
-.thermo .bar{position:relative;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--bad),var(--warn) 42%,var(--ok) 62%,var(--ok))}
-.thermo .bar i{position:absolute;top:-6px;width:6px;height:24px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 3px var(--surface)}
-.thermo .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:700}
+.thermo .bar{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--bad),var(--warn) 42%,var(--ok) 62%,var(--ok))}
+.thermo .bar i{position:absolute;top:-6px;width:6px;height:22px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 3px var(--surface)}
+.thermo .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:500}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
 .tile{padding:12px 14px}
-.tile small{display:block;font-size:12.5px;font-weight:700}
-.tile b{font-size:19px;font-weight:900}
+.tile small{display:block;font-size:12.5px;font-weight:500}
+.tile b{font-size:18px;font-weight:700}
 .tile span{display:block;font-size:12.5px;color:var(--muted)}
 .checks{margin:0;padding:14px 16px;list-style:none;display:flex;flex-direction:column;gap:8px}
 .chart{padding:14px}
@@ -117,10 +127,12 @@ const big=v=>v==null?'—':v>=1e12?'US$ '+nf(v/1e12,2)+' billones':v>=1e9?'US$ '
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EST={barata:'Para comprar',justa:'Precio justo',cara:'Cara',alerta:'Revisar',sin_datos:'Sin datos',acumulacion:'Para acumular',neutral:'Neutral',euforia:'Euforia'};
 const COMPRA=new Set(['barata','acumulacion']),CARA=new Set(['cara','euforia','alerta']);
-const AVC={div:['#E3F5EC','#16935A'],global:['#E6EEFD','#2F5BD8'],oro:['#FBF0DC','#B07A0B'],cripto:['#FDEBDD','#C8611E']};
+const AVC={div:'var(--ok)',accion:'var(--accent)',arg:'#5B7FB5',global:'var(--brand)',oro:'var(--warn)',cripto:'#C0712B'};
+const ROLC=['#13315C','#1F5FA8','#5B8BC9','#1E7A4F','#7FB08F','#A86B12','#C0712B','#8A94A6'];
+let pf='largo';
 let D=null,tab='acc',q='';
 function nombre(a){const n=(a.nombre||a.tk).replace(/,? Inc\.?$|,? Corporation$| Comp.*$/,'');return n.length>26?n.slice(0,25)+'…':n}
-function av(a){const c=AVC[a.clase]||AVC.global;return `<span class="av" style="background:${c[0]};color:${c[1]}">${esc(a.tk.replace(/-.*/,'').slice(0,4))}</span>`}
+function av(a){const c=AVC[a.clase]||'var(--muted)';return `<span class="av" style="color:${c};box-shadow:inset 0 0 0 1.5px ${c}">${esc(a.tk.replace(/-.*/,'').slice(0,4))}</span>`}
 
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route()}).catch(()=>{app.innerHTML='<header><h1>Radar de Inversiones</h1></header><div class="card empty"><b>Todavía no hay datos.</b> La primera corrida automática los genera.</div>'});
 window.addEventListener('hashchange',route);
@@ -152,31 +164,48 @@ function fila(a,corta){
 function gauge(v){
   const cx=95,cy=95,r=78,ang=Math.PI*(1-v/100),nx=cx+(r-18)*Math.cos(ang),ny=cy-(r-18)*Math.sin(ang);
   const seg=(a1,a2,c)=>{const p=t=>[cx+r*Math.cos(Math.PI*(1-t/100)),cy-r*Math.sin(Math.PI*(1-t/100))];const[x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="16" fill="none"/>`};
-  return `<svg viewBox="0 0 190 112" role="img" aria-label="Índice de Miedo y Codicia: ${v}">${seg(0,25,'#D9483B')}${seg(25.5,45,'#E58A3A')}${seg(45.5,55,'#A3A9BD')}${seg(55.5,75,'#7CC48F')}${seg(75.5,100,'#16935A')}
-    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/>
-    <text x="${cx}" y="${cy-28}" text-anchor="middle" font-size="26" font-weight="900" fill="var(--ink)" font-family="Nunito,system-ui,sans-serif">${v}</text></svg>`;
+  return `<svg viewBox="0 0 190 112" role="img" aria-label="Índice de Miedo y Codicia: ${v}">${seg(0,25,'#D2685E')}${seg(25.5,45,'#E0A15A')}${seg(45.5,55,'#B9C7DC')}${seg(55.5,75,'#8CC5A3')}${seg(75.5,100,'#4FAE7C')}
+    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="#FFFFFF"/>
+    <text x="${cx}" y="${cy-28}" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF" font-family="IBM Plex Sans,system-ui,sans-serif">${v}</text></svg>`;
+}
+function vPortafolios(){
+  const P=D.portafolios||[];if(!P.length)return '';
+  const x=P.find(p=>p.id===pf)||P[0];
+  const roles=[...new Set(x.items.map(i=>i.rol))],rc=r=>ROLC[roles.indexOf(r)%ROLC.length];
+  const porRol=roles.map(r=>[r,x.items.filter(i=>i.rol===r).reduce((s2,i)=>s2+i.pct,0)]);
+  return `<section><h2>Portafolios sugeridos <small>· elegí tu perfil</small></h2>
+    <div class="seg">${P.map(p=>`<button data-pf="${p.id}" aria-pressed="${p.id===x.id}">${esc(p.nombre)}</button>`).join('')}</div>
+    <div class="card pf"><div><h3>${esc(x.nombre)}</h3><span class="say">${esc(x.para)}</span></div>
+      <div class="meta"><span>Riesgo <span class="risk">${[1,2,3,4,5].map(k=>`<i class="${k<=x.riesgo?'on':''}"></i>`).join('')}</span></span><span>Horizonte <b>${esc(x.horizonte)}</b></span></div>
+      <p class="say" style="color:var(--ink)">${esc(x.idea)}</p>
+      <div class="stack">${porRol.map(([r,v])=>`<i style="width:${v}%;background:${rc(r)}" title="${esc(r)} ${v} %"></i>`).join('')}</div>
+      <div class="legend" style="padding:0">${porRol.map(([r,v])=>`<span><i style="background:${rc(r)}"></i>${esc(r)} ${nf(v,0)} %</span>`).join('')}</div>
+      <div>${x.items.map(i=>`<${i.tk&&D.activos[i.tk]?`a href="#${esc(i.tk)}"`:'div'} class="pfrow"><span class="pc num" style="color:${rc(i.rol)}">${nf(i.pct,i.pct%1?1:0)} %</span>
+        <span><span class="nm">${i.tk?esc(i.tk)+' · '+esc(nombre({tk:i.tk,nombre:i.nombre})):esc(i.rol)}</span><small>${i.tk?esc(i.rol):esc(i.detalle||'')}</small></span>
+        ${i.estado?`<span class="tag t-${i.estado}">${EST[i.estado]}</span>`:'<span></span>'}</${i.tk&&D.activos[i.tk]?'a':'div'}>`).join('')}</div>
+      <p class="say" style="font-size:13px">Ejemplo educativo. La mezcla por tipo de activo es fija; los nombres se eligen entre los que hoy están mejor ubicados en el radar y pueden cambiar. Comprá de a poco y revisalo cada 6 meses.</p></div></section>`;
 }
 function lista(){
   const act=Object.values(D.activos),f=D.miedo_codicia,act2=act.filter(a=>a.estado!=='sin_datos');
   const nC=act2.filter(a=>COMPRA.has(a.estado)).length,nJ=act2.filter(a=>a.estado==='justa'||a.estado==='neutral').length,nK=act2.filter(a=>CARA.has(a.estado)).length;
   const fecha=new Date(D.actualizado),hoy=new Date().toDateString()===fecha.toDateString();
-  let h=`<header><div><h1>Radar de Inversiones</h1><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} a las ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</small></div>
-    <div class="chips">${D.mep?`<span class="chip">Dólar MEP <b>${ars(D.mep)}</b></span>`:''}</div></header>`;
-  const msg=!f?'':f.valor<=25?'Hay mucho miedo en el mercado. Históricamente, fue buen momento para comprar de a poco.':f.valor<=45?'El mercado está con miedo. Buenas oportunidades, con paciencia.':f.valor<=55?'El mercado está tranquilo.':f.valor<=75?'Hay optimismo. Comprá sin apuro.':'Hay euforia. Momento de cuidado: no persigas precios.';
-  h+=`<section><div class="card mood">${f?gauge(f.valor):''}<div><h3>${f?esc(f.texto):'Ánimo del mercado'}</h3><p>${msg}</p>
-    <div class="counts"><div class="c-ok"><b>${nC}</b><small>para comprar</small></div><div class="c-j"><b>${nJ}</b><small>precio justo</small></div><div class="c-bad"><b>${nK}</b><small>caras</small></div></div></div></div></section>`;
+  const msg=!f?'':f.valor<=25?'Hay mucho miedo en el mercado. Históricamente, fue buen momento para comprar de a poco.':f.valor<=45?'El mercado está con miedo: buenas oportunidades, con paciencia.':f.valor<=55?'El mercado está tranquilo.':f.valor<=75?'Hay optimismo. Comprá sin apuro.':'Hay euforia: momento de cuidado, no persigas precios.';
+  let h=`<div class="band"><div class="top"><h1>Radar de Inversiones</h1><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} a las ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${D.mep?' · Dólar MEP '+ars(D.mep):''}</small></div>
+    <div class="mood">${f?gauge(f.valor):''}<div><h3>${f?esc(f.texto):'Ánimo del mercado'}</h3><p>${msg}</p>
+    <div class="counts"><div><b>${nC}</b><small>para comprar</small></div><div><b>${nJ}</b><small>precio justo</small></div><div><b>${nK}</b><small>caras</small></div></div></div></div></div>`;
   const top=act2.filter(a=>COMPRA.has(a.estado)).sort((a,b)=>(a.clase==='cripto')-(b.clase==='cripto')||(b.margen??-99)-(a.margen??-99)||(a.rank??99)-(b.rank??99));
-  h+=`<section><h2>💡 Lo que conviene mirar hoy</h2><div class="card list">${top.length?top.slice(0,8).map(a=>fila(a)).join(''):'<div class="empty">Hoy nada está en zona de compra. Seguí con tu aporte normal.</div>'}</div>
-    ${top.length>8?`<small>Y ${top.length-8} más en la lista de abajo.</small>`:''}</section>`;
+  h+=`<section><h2>Para mirar hoy <small>· lo que está para comprar o acumular</small></h2><div class="card list">${top.length?top.slice(0,8).map(a=>fila(a)).join(''):'<div class="empty">Hoy nada está en zona de compra. Seguí con tu aporte normal.</div>'}</div>
+    ${top.length>8?`<small>Y ${top.length-8} más en el radar completo.</small>`:''}</section>`;
+  h+=vPortafolios();
   const ult=(D.senales||[]).filter(s=>s.fecha===(D.senales[0]||{}).fecha&&s.tipo!=='compra');
-  if(ult.length)h+=`<section><h2>🔔 Avisos</h2><div class="card list">${ult.map(s=>`<a class="news" href="#${esc(s.tk)}"><span class="ic">${s.tipo==='venta'?'🔴':s.tipo==='alerta'?'⚠️':'ℹ️'}</span><div><b>${esc(s.titulo)}</b><span class="say">${esc(s.detalle)}</span></div></a>`).join('')}</div></section>`;
-  const grupos={acc:a=>a.clase==='div',etf:a=>a.clase==='global'||a.clase==='oro'||a.tipo==='ETF',cri:a=>a.clase==='cripto'};
-  let v=act.filter(a=>tab==='acc'?(a.clase==='div'&&a.tipo!=='ETF'):grupos[tab](a));
+  if(ult.length)h+=`<section><h2>Avisos</h2><div class="card list">${ult.map(s=>`<a class="news" href="#${esc(s.tk)}"><span class="ic" style="background:${s.tipo==='venta'||s.tipo==='alerta'?'var(--bad)':'var(--accent)'}"></span><div><b>${esc(s.titulo)}</b><span class="say">${esc(s.detalle)}</span></div></a>`).join('')}</div></section>`;
+  const grupos={acc:a=>a.clase==='accion',div:a=>a.clase==='div'&&a.tipo!=='ETF',arg:a=>a.clase==='arg',etf:a=>a.clase==='global'||a.clase==='oro'||a.tipo==='ETF',cri:a=>a.clase==='cripto'};
+  let v=act.filter(grupos[tab]);
   if(q){const s=q.toLowerCase();v=act.filter(a=>(a.tk+' '+a.nombre).toLowerCase().includes(s))}
   const ord={barata:0,acumulacion:0,justa:1,neutral:1,alerta:2,cara:3,euforia:3,sin_datos:4};
   v.sort((a,b)=>ord[a.estado]-ord[b.estado]||(a.rank??0)-(b.rank??0)||(b.margen??-99)-(a.margen??-99));
-  h+=`<section><h2>📋 Todo el radar</h2>
-    <div class="seg">${[['acc','Acciones'],['etf','ETFs y oro'],['cri','Cripto']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k&&!q}">${l}</button>`).join('')}</div>
+  h+=`<section><h2>Radar completo <small>· ${act.length} activos</small></h2>
+    <div class="seg">${[['acc','Acciones'],['div','Dividendos'],['arg','Argentinas'],['etf','ETFs y oro'],['cri','Cripto']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k&&!q}">${l}</button>`).join('')}</div>
     <input class="search" id="q" type="search" placeholder="🔎 Buscar por nombre o ticker" value="${esc(q)}" aria-label="Buscar">
     <div class="card list">${v.map(a=>fila(a,false)).join('')||'<div class="empty">No se encontró nada.</div>'}</div></section>`;
   h+=metodo();
@@ -190,8 +219,8 @@ function chartPrecio(a){
   const ticks=[0,1,2,3].map(k=>inv(mn+(mx-mn)*k/3)),yrs=s.map((p,i)=>[p[0],i]).filter(([d],i)=>d.endsWith('-01')&&i>0),st=Math.ceil(yrs.length/6)||1;
   const pts=s.map((p,i)=>x(i).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ');
   return `<div class="card"><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio de ${esc(a.tk)}">
-    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(t,t>=100?0:t<1?3:1)}</text>`).join('')}
-    ${yrs.filter((_,k)=>k%st===0).map(([d,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${d.slice(0,4)}</text>`).join('')}
+    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans,system-ui,sans-serif">${nf(t,t>=100?0:t<1?3:1)}</text>`).join('')}
+    ${yrs.filter((_,k)=>k%st===0).map(([d,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans,system-ui,sans-serif">${d.slice(0,4)}</text>`).join('')}
     <polygon points="${x(0)},${H-B} ${pts} ${x(s.length-1)},${H-B}" fill="var(--accent)" opacity=".1"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>
     ${ref?`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/>`:''}</svg></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Precio${lg?' (escala logarítmica)':' de los últimos 10 años'}</span>${a.valor_justo?'<span><i style="background:var(--ok)"></i>Valor justo hoy</span>':a.ma200s?'<span><i style="background:var(--ok)"></i>Promedio de 200 semanas</span>':''}</div></div>`;
@@ -200,8 +229,8 @@ function chartDivs(a){
   const d=(a.divs_anuales||[]).slice(-10);if(d.length<2)return '';
   const W=560,H=160,L=40,R=8,T=12,B=24,mx=Math.max(...d.map(x=>x[1]))*1.1||1,bw=(W-L-R)/d.length,y=v=>T+(1-v/mx)*(H-T-B),yr=new Date().getFullYear();
   return `<div class="card"><h2 style="padding:14px 16px 0;font-size:16px">Dividendo por año (US$ por acción)</h2><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dividendos por año">
-    ${d.map(([yy,v],i)=>`<rect x="${L+i*bw+bw*.2}" y="${y(v)}" width="${bw*.6}" height="${H-B-y(v)}" rx="5" fill="var(--ok)" opacity="${yy===yr?.45:.9}"><title>${yy}: US$ ${nf(v,2)}</title></rect><text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${String(yy).slice(2)}</text>`).join('')}
-    <text x="${L-6}" y="${y(mx/1.1)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Nunito,system-ui,sans-serif">${nf(mx/1.1,2)}</text></svg></div>
+    ${d.map(([yy,v],i)=>`<rect x="${L+i*bw+bw*.2}" y="${y(v)}" width="${bw*.6}" height="${H-B-y(v)}" rx="5" fill="var(--ok)" opacity="${yy===yr?.45:.9}"><title>${yy}: US$ ${nf(v,2)}</title></rect><text x="${L+i*bw+bw/2}" y="${H-7}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans,system-ui,sans-serif">${String(yy).slice(2)}</text>`).join('')}
+    <text x="${L-6}" y="${y(mx/1.1)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans,system-ui,sans-serif">${nf(mx/1.1,2)}</text></svg></div>
     <div class="legend"><span>${a.anios_suba?`Lo subió ${a.anios_suba} años seguidos`:'Dividendo anual'} · el año en curso, más claro, está incompleto</span></div></div>`;
 }
 const tile=(t,v,s,c)=>`<div class="card tile"><small>${t}</small><b class="num" ${c?`style="color:${c}"`:''}>${v}</b>${s?`<span>${esc(s)}</span>`:''}</div>`;
@@ -231,7 +260,7 @@ function metodo(){
     <p><b>Datos:</b> Yahoo Finance, CoinGecko, alternative.me y DolarApi. Se actualiza los días hábiles a las 10:07.</p></div></details>
     <p class="disc">Herramienta de análisis para uso personal, no asesoramiento financiero. Verificá el precio en tu broker antes de operar.</p>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;q='';lista()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;q='';lista();return}const c=e.target.closest('[data-pf]');if(c){pf=c.dataset.pf;const y=window.scrollY;lista();window.scrollTo(0,y)}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;lista();const i=document.getElementById('q');i.focus();try{i.setSelectionRange(p,p)}catch(_){}}});
 })();
 </script>

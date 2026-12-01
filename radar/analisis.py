@@ -119,7 +119,11 @@ def evaluar(a: dict, reglas: dict) -> dict:
         a["dy_fair"] = round(a["div_ttm"] / (a["yield5"] / 100), 2)
     clasicos = [v for v in (a.get("graham"), a.get("dcf")) if v]
     base = sum(clasicos) / len(clasicos) if clasicos else None
-    if a["dy_fair"] and a.get("clase") == "div":
+    if a.get("clase") in ("accion", "arg") and a.get("target") and a.get("precio"):
+        # Empresas de crecimiento: Graham y el flujo de caja quedan muy cortos, así que suma el precio objetivo de los analistas.
+        refs = clasicos + [a["target"]]
+        a["valor_justo"] = round(sum(refs) / len(refs), 2)
+    elif a["dy_fair"] and a.get("clase") == "div":
         a["valor_justo"] = round((a["dy_fair"] + base) / 2, 2) if base else a["dy_fair"]
     else:
         a["valor_justo"] = round(base, 2) if base else None
