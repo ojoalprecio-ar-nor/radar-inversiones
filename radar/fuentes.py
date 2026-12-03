@@ -93,6 +93,7 @@ def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
         "tipo": tipo,
         "precio": round(precio, 4) if precio else None,
         "fecha_precio": closes.index[-1].strftime("%Y-%m-%d"),
+        "ch24": round((float(closes.iloc[-1]) / float(closes.iloc[-2]) - 1) * 100, 2) if len(closes) > 1 else None,
         "max52": round(float(closes.iloc[-252:].max()), 2),
         "min52": round(float(closes.iloc[-252:].min()), 2),
         "ma200": round(float(closes.iloc[-200:].mean()), 2) if len(closes) >= 200 else None,

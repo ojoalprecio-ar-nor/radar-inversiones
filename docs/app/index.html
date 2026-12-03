@@ -268,8 +268,10 @@ async function cargar(){
   if(error){offlineNote=true;loaded=true;render();return}
   const months={};let cfg=null;
   (data||[]).forEach(d=>{if(d.id==='config')cfg=d.data.cfg;else if(d.id==='portafolio')P=Object.assign({pos:[],ops:[],perfil:'largo'},d.data);else if(d.id.startsWith('m-'))months[d.id.slice(2)]={movs:(d.data.movs||[]).slice()}});
-  S={cfg:fillCfg(cfg),months};loaded=true;render();
+  S={cfg:fillCfg(cfg),months};loaded=true;render();compraPorEnlace();
 }
+function abrirCompra(tk){const a=radarA(tk);const c=a&&a.clase==='cripto';openSheet({t:'a',cat:c?'Cripto':'Inversiones',tk,mon:c?'USDT':'ARS',unid:c?'und':'cedear',ratio:a&&a.ratio?String(a.ratio):'',desc:'Compra '+tk})}
+function compraPorEnlace(){const m=location.hash.match(/^#comprar=([^&]+)/);if(!m||!loaded||!session)return;history.replaceState(null,'',location.pathname);abrirCompra(decodeURIComponent(m[1]).toUpperCase())}
 async function cargarRadar(){try{const r=await fetch('../data.json',{cache:'no-store'});if(r.ok){R=await r.json();if(!F&&session)render()}}catch(e){}}
 async function boot(){
   const {data}=await sb.auth.getSession();session=data.session;
@@ -593,7 +595,7 @@ document.addEventListener('click',e=>{
   if(d.edit){const x=movsOf(d.m).find(y=>y.id===d.edit);if(!x)return;
     const op=(P.ops||[]).find(o=>o.mov_id===x.id)||{};
     openSheet({t:x.t,monto:String(x.monto).replace('.',','),mon:x.mon||'ARS',cat:x.t==='d'?x.deuda:x.cat,fecha:x.fecha,desc:x.desc||'',editId:x.id,editM:d.m,tk:op.tk||'',cant:op.cant?String(op.cant).replace('.',','):'',unid:op.unid||'und',ratio:op.ratio?String(op.ratio):'',app:op.app||'',venta:!!op.venta});return}
-  if(d.comprar){const a=radarA(d.comprar);const c=a&&a.clase==='cripto';openSheet({t:'a',cat:c?'Cripto':'Inversiones',tk:d.comprar,mon:c?'USDT':'ARS',unid:c?'und':'cedear',ratio:a&&a.ratio?String(a.ratio):'',desc:'Compra '+d.comprar});return}
+  if(d.comprar){abrirCompra(d.comprar);return}
   if(d.perfil){P.perfil=d.perfil;saveDoc('portafolio');render();return}
   if(d.registrar){const x=movsOf(d.m).find(y=>y.id===d.registrar);if(!x)return;
     const fecha=ymOf(todayStr())===d.m?todayStr():x.fecha;

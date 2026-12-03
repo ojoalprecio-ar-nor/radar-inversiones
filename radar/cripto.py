@@ -38,6 +38,10 @@ def es_estable(m: dict) -> bool:
     sym = (m.get("symbol") or "").lower()
     if sym in NO_CUENTAN or "_" in sym or "heloc" in (m.get("id") or ""):
         return True
+    # Fondos tokenizados (money market, letras del Tesoro): no son cripto, rinden como un plazo fijo.
+    nom = (m.get("name") or "").lower()
+    if any(w in nom for w in ("fund", "overnight", "treasury", "money market", "t-bill")):
+        return True
     p = num(m.get("current_price"))
     ch = num(m.get("price_change_percentage_30d_in_currency"))
     # Precio pegado a 1 dólar: stablecoin o token atado al dólar, aunque no figure en la lista.
