@@ -14,7 +14,8 @@ RES = {
     "Total Revenue": "ventas", "Cost Of Revenue": "costo", "Gross Profit": "bruta",
     "Research And Development": "id", "Operating Income": "operativa", "EBITDA": "ebitda",
     "Interest Expense": "intereses", "Pretax Income": "antes_imp", "Tax Provision": "impuestos",
-    "Net Income": "neta", "Diluted EPS": "bpa", "Diluted Average Shares": "acciones",
+    "Net Income": "neta", "Net Income Common Stockholders": "neta2", "Diluted EPS": "bpa", "Basic EPS": "bpa2",
+    "Diluted Average Shares": "acciones", "Basic Average Shares": "acciones2",
 }
 BAL = {
     "Total Assets": "activo", "Current Assets": "activo_corr",
@@ -49,9 +50,13 @@ def _tabla(df, mapa: dict, n: int):
             vals = [_f(df.loc[nombre, c], 4) for c in cols]
             if any(v is not None for v in vals):
                 out["filas"][k] = vals
-    if "caja" not in out["filas"] and "caja2" in out["filas"]:
-        out["filas"]["caja"] = out["filas"].pop("caja2")
-    out["filas"].pop("caja2", None)
+    for k in ("caja", "neta", "bpa", "acciones"):  # nombres alternativos de Yahoo
+        alt = out["filas"].pop(k + "2", None)
+        if alt and k not in out["filas"]:
+            out["filas"][k] = alt
+    f = out["filas"]
+    if "bpa" not in f and "neta" in f and "acciones" in f:  # ganancia por acción calculada
+        f["bpa"] = [round(n / a, 4) if n is not None and a else None for n, a in zip(f["neta"], f["acciones"])]
     return out if out["filas"] else None
 
 
@@ -225,6 +230,12 @@ def ficha(t, info: dict, a: dict) -> dict:
             trim[nombre] = _tabla(getattr(t, attr), mapa, 8)
         except Exception as e:  # noqa: BLE001
             print(f"    {attr}:", e)
+    # Si Yahoo no trae la ganancia por acción ni las acciones, se estima con las acciones actuales.
+    res = anual.get("resultados")
+    sh = num(info.get("sharesOutstanding"))
+    if res and "bpa" not in res["filas"] and "neta" in res["filas"] and sh:
+        res["filas"]["bpa"] = [round(n / sh, 4) if n is not None else None for n in res["filas"]["neta"]]
+        res["bpa_estimado"] = True
     out["anual"] = {k: v for k, v in anual.items() if v}
     out["trimestral"] = {k: v for k, v in trim.items() if v}
     out["ratios"] = _serie_ratios(anual.get("resultados"), anual.get("balance"), anual.get("flujo"))
