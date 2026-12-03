@@ -126,4 +126,18 @@ def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
         mens.index = mens.index.tz_localize(None)
     mens = mens.resample("ME").last().dropna().iloc[-120:]
     a["serie"] = [[ix.strftime("%Y-%m"), round(float(v), 2)] for ix, v in mens.items()]
+
+    # Ficha completa (estados contables, ratios, estimaciones): va a docs/fichas/<TK>.json
+    if tipo in ("EQUITY", "ETF"):
+        try:
+            from ficha import ficha
+            fc = ficha(t, info, a)
+            m = fc.get("metricas", {})
+            a["resumen"] = {k: m.get(k) for k in ("cap_mercado", "pe_futuro", "roe", "margen_neto",
+                                                   "deuda_neta_ebitda", "crec_ventas", "beta") if m.get(k) is not None}
+            if fc.get("calidad", {}).get("puntos") is not None:
+                a["calidad"] = fc["calidad"]["puntos"]
+            a["_ficha"] = fc
+        except Exception as e:  # noqa: BLE001
+            print(f"  {tk}: ficha incompleta ({e})")
     return a

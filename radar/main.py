@@ -21,6 +21,7 @@ from portafolios import armar as armar_portafolios  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATA = RAIZ / "docs" / "data.json"
+FICHAS = RAIZ / "docs" / "fichas"
 TZ_AR = timezone(timedelta(hours=-3))
 CLASES = {"global": "Índices globales", "div": "Acciones de dividendos", "bonusd": "Bonos en dólares",
           "cer": "Bonos en pesos (CER)", "oro": "Oro", "btc": "Bitcoin", "liq": "Liquidez en dólares"}
@@ -151,6 +152,10 @@ def main():
         viejo = prev_act.get(tk)
         try:
             a = leer_activo(tk, aaa, cfg, hoy)
+            fc = a.pop("_ficha", None)
+            if fc:
+                FICHAS.mkdir(parents=True, exist_ok=True)
+                (FICHAS / f"{tk}.json").write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             problemas = control_calidad(a, viejo)
             if problemas:
                 raise RuntimeError("; ".join(problemas))
