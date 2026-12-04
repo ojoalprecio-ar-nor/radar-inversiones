@@ -640,8 +640,8 @@ function drawSheet(focus){
     <h3>${F.t==='d'?'¿Qué deuda pagaste?':'Categoría'}</h3>
     <div class="chips">${cs.map(c=>`<button class="chip" data-cat="${esc(c.v)}" aria-pressed="${F.cat===c.v}">${c.e} ${esc(c.l)}</button>`).join('')||'<span class="muted">Primero agregá una deuda en la pestaña Deudas.</span>'}</div>
     ${F.t==='a'&&esInv(F.cat)&&!F.prev?`<div class="invbox"><b>¿Qué compraste?</b><small>Opcional: así se suma solo a tu portafolio.</small>
-      <div class="two"><label class="field">Activo<input id="s-tk" list="dl-tk" placeholder="Ej.: BTC, KO, SPY" value="${esc(F.tk)}" autocapitalize="characters"></label><label class="field">Cantidad<input id="s-cant" inputmode="decimal" placeholder="0" value="${esc(F.cant)}"></label></div>
-      <datalist id="dl-tk">${R?Object.values(R.activos).map(a=>`<option value="${esc(a.tk)}">${esc(a.nombre||'')}</option>`).join(''):''}</datalist>
+      <div class="two"><label class="field">Activo<input id="s-tk" list="dl-tk" placeholder="Ej.: BTC, USDT, KO" value="${esc(F.tk)}" autocapitalize="characters"></label><label class="field">Cantidad<input id="s-cant" inputmode="decimal" placeholder="0" value="${esc(F.cant)}"></label></div>
+      <datalist id="dl-tk">${Object.values(STABLE).map(a=>`<option value="${a.tk}">${a.nombre}</option>`).join('')}${R?Object.values(R.activos).map(a=>`<option value="${esc(a.tk)}">${esc(a.nombre||'')}</option>`).join(''):''}</datalist>
       <div class="chips">${[['und','Monedas o acciones'],['cedear','CEDEARs']].map(([k,l])=>`<button class="chip" data-unid="${k}" aria-pressed="${F.unid===k}">${l}</button>`).join('')}</div>
       ${F.unid==='cedear'?`<label class="field">CEDEARs por acción (ratio)<input id="s-ratio" inputmode="decimal" value="${esc(F.ratio)}" placeholder="Ej.: 5"></label>`:''}
       <div class="chips">${APPS.map(a=>`<button class="chip" data-app="${a}" aria-pressed="${F.app===a}">${a}</button>`).join('')}</div>
@@ -776,14 +776,15 @@ async function importar(file){
 const APPS=['Nexo','Binance','IOL','Balanz','Cocos','Otra'];
 const ESTX={barata:['Para comprar','tg-ok'],acumulacion:['Para acumular','tg-ok'],justa:['Precio justo','tg-j'],neutral:['Neutral','tg-j'],cara:['Cara','tg-bad'],euforia:['Euforia','tg-bad'],alerta:['Revisar','tg-bad']};
 const esInv=c=>/Cripto|Inversiones|Jubilaci/i.test(c||'');
-const radarA=tk=>R&&R.activos?R.activos[String(tk||'').toUpperCase()]:null;
+const STABLE={USDT:{tk:'USDT',nombre:'Tether (dólar digital)',clase:'liquidez',tipo:'STABLE',precio:1,ch24:0},USDC:{tk:'USDC',nombre:'USD Coin (dólar digital)',clase:'liquidez',tipo:'STABLE',precio:1,ch24:0}};
+const radarA=tk=>{const T=String(tk||'').toUpperCase();if(STABLE[T])return STABLE[T];return R&&R.activos?R.activos[T]:null};
 const tagE=e=>e&&ESTX[e]?`<span class="tagx ${ESTX[e][1]}">${ESTX[e][0]}</span>`:'';
 const usdF2=v=>(v<0?'−':'')+'US$ '+new Intl.NumberFormat('es-AR',{maximumFractionDigits:Math.abs(v)>=1000?0:2}).format(Math.abs(v||0));
 const nfx=(v,d=2)=>v==null||isNaN(v)?'—':new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
-const chgF=v=>v==null?'—':`<span style="color:${v>=0?'var(--ok)':'var(--bad)'};font-weight:700">${v>=0?'▲':'▼'} ${nfx(Math.abs(v),2)} %</span>`;
+const chgF=v=>v==null?'—':`<span style="color:${v>=0?'var(--ok)':'var(--bad)'};font-weight:700;white-space:nowrap">${v>=0?'▲':'▼'} ${nfx(Math.abs(v),2)} %</span>`;
 const VALORA='../';
-const CLASE_N=a=>!a?'Otros':a.clase==='cripto'?'Cripto':a.clase==='global'||a.clase==='oro'||a.tipo==='ETF'?'ETFs y oro':'Acciones';
-const CLASE_C={'Cripto':'#C98A3A','Acciones':'#3D5A80','ETFs y oro':'#2E8B57','Otros':'#8D99AE'};
+const CLASE_N=a=>!a?'Otros':a.clase==='liquidez'?'Dólares digitales':a.clase==='cripto'?'Cripto':a.clase==='global'||a.clase==='oro'||a.tipo==='ETF'?'ETFs y oro':'Acciones';
+const CLASE_C={'Dólares digitales':'#5C9EAD','Cripto':'#C98A3A','Acciones':'#3D5A80','ETFs y oro':'#2E8B57','Otros':'#8D99AE'};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,128px),1fr));gap:8px}.strip::-webkit-scrollbar{display:none}
@@ -804,6 +805,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cmp .tr b{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:var(--ink)}
 .invgrid{display:grid;gap:16px}@media (min-width:900px){.invgrid{grid-template-columns:1fr 1fr;align-items:start}}
 .ops{padding:6px 14px 12px;background:var(--surface-2);font-size:13px}
+.sig2 .t1,.pos .t1{white-space:normal;overflow:visible}
 .ops div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 </style>`);
 
@@ -822,8 +824,8 @@ async function preciosVivos(forzar){
   liveAt=Date.now();liveBusy=false;if(view==='inv'&&!F)render();
 }
 setInterval(()=>{if(view==='inv'&&!F&&!document.hidden)preciosVivos()},60000);
-const precioDe=tk=>{const l=LIVE[tk];if(l)return l.precio;const a=radarA(tk);return a?a.precio:null};
-const cambioDe=tk=>{const l=LIVE[tk];if(l)return l.ch24;const a=radarA(tk);return a?a.ch24:null};
+const precioDe=tk=>{if(STABLE[tk])return 1;const l=LIVE[tk];if(l)return l.precio;const a=radarA(tk);return a?a.precio:null};
+const cambioDe=tk=>{if(STABLE[tk])return 0;const l=LIVE[tk];if(l)return l.ch24;const a=radarA(tk);return a?a.ch24:null};
 
 function posiciones(sinPrecio){
   const m={};
@@ -857,7 +859,7 @@ async function cargarHist(ps){
     if(r.ok){const j=await r.json();(j.prices||[]).forEach(([t,v])=>{const d=new Date(t);HIST[p.tk][d.getFullYear()+'-'+pad(d.getMonth()+1)]=v})}}catch(e){}}
   if(view==='inv'&&!F)render();
 }
-function precioMes(tk,m){const a=radarA(tk);if(HIST[tk]&&HIST[tk][m])return HIST[tk][m];if(a&&a.serie){const s=a.serie.find(x=>x[0]===m);if(s)return s[1]}return null}
+function precioMes(tk,m){if(STABLE[tk])return 1;const a=radarA(tk);if(HIST[tk]&&HIST[tk][m])return HIST[tk][m];if(a&&a.serie){const s=a.serie.find(x=>x[0]===m);if(s)return s[1]}return null}
 function graficoEvol(ps){
   const ops=(P.ops||[]);if(!ops.length)return '';
   const hoy=ymOf(todayStr()),m0=ops.map(o=>ymOf(o.fecha||todayStr())).sort()[0];const meses=[];for(let m=m0;m<=hoy&&meses.length<60;m=addMonths(m,1))meses.push(m);
@@ -939,17 +941,17 @@ function vInv(){
   }
   // cargar existentes
   h+=`<details class="card" id="d-pos"><summary style="padding:13px 16px;font-weight:600;cursor:pointer">＋ Ya tenía estas inversiones (cargar sin que cuente como gasto del mes)</summary>
-    <form class="form-grid" id="f-pos"><label class="field">Activo<input id="ps-tk" list="dl-tk2" placeholder="BTC, SOL, KO…" required autocapitalize="characters"></label>
+    <form class="form-grid" id="f-pos"><label class="field">Activo<input id="ps-tk" list="dl-tk2" placeholder="BTC, SOL, USDT, KO…" required autocapitalize="characters"></label>
       <label class="field">Cantidad<input id="ps-cant" inputmode="decimal" placeholder="0" required></label>
-      <datalist id="dl-tk2">${R?Object.values(R.activos).map(a=>`<option value="${esc(a.tk)}">${esc(a.nombre||'')}</option>`).join(''):''}</datalist>
+      <datalist id="dl-tk2">${Object.values(STABLE).map(a=>`<option value="${a.tk}">${a.nombre}</option>`).join('')}${R?Object.values(R.activos).map(a=>`<option value="${esc(a.tk)}">${esc(a.nombre||'')}</option>`).join(''):''}</datalist>
       <label class="field">Unidad<select id="ps-u"><option value="und">Monedas o acciones</option><option value="cedear">CEDEARs</option></select></label>
       <label class="field">Ratio CEDEAR<input id="ps-r" inputmode="decimal" placeholder="Solo si son CEDEARs"></label>
       <label class="field">Precio promedio de compra (US$)<input id="ps-p" inputmode="decimal" placeholder="Por unidad"></label>
       <label class="field">Desde cuándo<input id="ps-f" type="date" value="${todayStr()}"></label>
       <label class="field full">App<select id="ps-app">${APPS.map(a=>`<option>${a}</option>`).join('')}</select></label>
       <button class="btn full" style="grid-column:1/-1">Agregar al portafolio</button></form></details>`;
-  const crM=S.cfg.activos.filter(a=>a.g==='Cripto'),tieneCr=ps.some(p=>p.a&&p.a.clase==='cripto');
-  if(crM.length&&tieneCr)h+=`<div class="banner"><span>Tus cripto ya están en el portafolio, pero también siguen cargadas a mano en el patrimonio (${crM.map(a=>esc(a.n)).join(', ')}). Así se cuentan dos veces.</span><button class="btn sm" data-limpiarcripto="1">Quitar las cargadas a mano</button></div>`;
+  const tks=ps.map(p=>p.tk.replace(/-.*/,'')),crM=S.cfg.activos.filter(a=>a.g==='Cripto'&&tks.some(t=>new RegExp('\\b'+t+'\\b','i').test(a.n))),tieneCr=crM.length>0;
+  if(crM.length&&tieneCr)h+=`<div class="banner"><span>Estas monedas ya están en el portafolio, pero también siguen cargadas a mano en el patrimonio (${crM.map(a=>esc(a.n)).join(', ')}). Así se cuentan dos veces.</span><button class="btn sm" data-limpiarcripto="1">Quitar las cargadas a mano</button></div>`;
   return h+vPat();
 }
 /* el patrimonio suma solo el portafolio */
@@ -960,7 +962,7 @@ patrimonio=function(){const p=_patrimonioBase();const ps=posiciones();if(!ps.len
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-ficha]');if(f&&!e.target.closest('button')){window.open(VALORA+'#'+encodeURIComponent(f.dataset.ficha),'_blank');return}
   const d=e.target.closest('[data-delop]');if(d){P.ops=(P.ops||[]).filter(o=>o.id!==d.dataset.delop);saveDoc('portafolio');render();toast('Operación borrada');return}
-  if(e.target.closest('[data-limpiarcripto]')){S.cfg.activos=S.cfg.activos.filter(a=>a.g!=='Cripto');saveDoc('config');render();toast('Listo: las cripto quedan solo en el portafolio');return}
+  if(e.target.closest('[data-limpiarcripto]')){const tks=posiciones(true).map(p=>p.tk.replace(/-.*/,''));S.cfg.activos=S.cfg.activos.filter(a=>!(a.g==='Cripto'&&tks.some(t=>new RegExp('\\b'+t+'\\b','i').test(a.n))));saveDoc('config');render();toast('Listo: las cripto quedan solo en el portafolio');return}
 });
 document.addEventListener('submit',e=>{
   if(e.target.id!=='f-pos')return;e.preventDefault();
@@ -974,7 +976,7 @@ document.addEventListener('submit',e=>{
 /* ---------- simulador de proyección ---------- */
 const RET={fija:[2,4,5],etf:[0,7,11],acciones:[-2,8,13],arg:[-10,8,25],oro:[-2,4,8],cripto:[-25,12,40]};
 const CLN={fija:'Bonos y liquidez',etf:'ETFs e índices',acciones:'Acciones',arg:'Argentinas',oro:'Oro',cripto:'Cripto'};
-const claseSim=(tk,a)=>!tk?'fija':/^(GLD|IAU|GC=F)$/.test(tk)?'oro':!a?'acciones':a.clase==='cripto'?'cripto':a.clase==='arg'?'arg':a.clase==='oro'?'oro':(a.clase==='global'||a.tipo==='ETF')?'etf':'acciones';
+const claseSim=(tk,a)=>!tk||(a&&a.clase==='liquidez')?'fija':/^(GLD|IAU|GC=F)$/.test(tk)?'oro':!a?'acciones':a.clase==='cripto'?'cripto':a.clase==='arg'?'arg':a.clase==='oro'?'oro':(a.clase==='global'||a.tipo==='ETF')?'etf':'acciones';
 let SIM={mix:null,ap:null,y:10,sen:true};
 function aporteSugerido(){let t=0,n=0;for(let k=0;k<6;k++){const m=addMonths(ymOf(todayStr()),-k),v=movsOf(m).filter(x=>x.t==='a'&&!x.prev&&esInv(x.cat)).reduce((s,x)=>s+x.ars,0);if(v){t+=v;n++}}return n?Math.round(t/n/S.cfg.tc.blue/10)*10:100}
 function mezcla(id){const w={};
