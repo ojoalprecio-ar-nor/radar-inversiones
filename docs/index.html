@@ -211,7 +211,14 @@ const tag=e=>`<span class="tag t-${e}">${EST[e]||e}</span>`;
 const qual=v=>v==null?'<span class="muted">—</span>':`<span class="q ${v>=70?'h':v>=45?'m':'l'}">${v}</span>`;
 const tile=(t,v,s,c)=>`<div class="card tile"><small>${t}</small><b class="num" ${c?`style="color:${c}"`:''}>${v}</b>${s?`<span>${s}</span>`:''}</div>`;
 
-fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route()})
+let PX=null;
+function mezclarPrecios(px){if(!D||!px||!px.precios)return;PX=px;
+  Object.entries(px.precios).forEach(([tk,v])=>{const a=D.activos[tk];if(!a||a.clase==='cripto')return;a.precio=v.p;a.ch24=v.ch;if(a.valor_justo)a.margen=Math.round((a.valor_justo-v.p)/a.valor_justo*1000)/10;if(a.ratio)a.precio_cedear_usd=v.p/a.ratio;if(a.precio_cedear_usd&&D.mep)a.precio_cedear_ars=a.precio_cedear_usd*D.mep});
+  if(px.mercados&&px.mercados.length)D.mercados=px.mercados}
+async function refrescarPrecios(){try{const r=await fetch('precios.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const px=await r.json();
+  if(PX&&PX.actualizado===px.actualizado)return;mezclarPrecios(px);if(!document.activeElement||document.activeElement.tagName!=='INPUT'){const y=scrollY;route();scrollTo(0,y)}}catch(e){}}
+setInterval(()=>{if(!document.hidden)refrescarPrecios()},120000);
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route();refrescarPrecios()})
   .catch(()=>{app.innerHTML='<div class="card empty"><b>Todavía no hay datos.</b> La primera corrida automática los genera.</div>'});
 window.addEventListener('hashchange',route);
 
@@ -273,7 +280,9 @@ function inicio(){
   let h=`<div class="hero"><div class="card pad mood">${f?gauge(f.valor):''}<div><small>Ánimo del mercado · Miedo y Codicia</small><h2 style="font-size:24px">${f?esc(f.texto):'—'}</h2><p>${msg}</p></div></div>
     <div class="card pad" style="display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="sub"><h3>Hoy en el radar</h3><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${D.mep?' · MEP '+ars(D.mep):''}</small></div>
       <div class="counts"><a href="#acciones"><b class="up">${nC}</b><small>para comprar</small></a><a href="#acciones"><b style="color:var(--mid)">${nJ}</b><small>precio justo</small></a><a href="#acciones"><b class="dn">${nK}</b><small>caras</small></a></div>
+      ${PX?`<small style="color:var(--ok);font-weight:600">● Precios de acciones de las ${new Date(PX.actualizado).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${new Date(PX.actualizado).toDateString()===new Date().toDateString()?'':' del '+new Date(PX.actualizado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})} · se actualizan cada 10 min con la rueda abierta</small>`:''}
       <small>${act.length} activos analizados: ${act.filter(a=>a.clase!=='cripto').length} acciones y ETFs, ${act.filter(a=>a.clase==='cripto').length} cripto.</small></div></div>`;
+  if(D.mercados&&D.mercados.length)h=`<div class="tools" style="gap:8px;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap">${D.mercados.map(m=>`<div class="card" style="padding:8px 12px;flex:none;min-width:120px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${m.tk==='^TNX'?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
   h+=`<section><div class="sub"><h2>Oportunidades de hoy</h2><a href="#acciones">Ver todas →</a></div>
     ${acc.length?`<div class="grid">${acc.slice(0,9).map(opp).join('')}</div>`:'<div class="card empty">Hoy ninguna acción ni ETF está en zona de compra. Seguí con tu aporte normal.</div>'}</section>`;
   if(cri.length)h+=`<section><div class="sub"><h2>Cripto para acumular</h2><a href="#cripto">Ver todas →</a></div><div class="grid">${cri.slice(0,6).map(opp).join('')}</div></section>`;

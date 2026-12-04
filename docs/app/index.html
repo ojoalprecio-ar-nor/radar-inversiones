@@ -804,7 +804,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 
 /* precios en vivo: cripto (CoinGecko) y dólar (DolarApi), directo desde el navegador */
-let LIVE={},DOL=null,liveAt=0,liveBusy=false;const HIST={};
+let LIVE={},DOL=null,liveAt=0,liveBusy=false,PXA=null;const HIST={};
 async function preciosVivos(forzar){
   if(liveBusy||(!forzar&&Date.now()-liveAt<55000)||!R)return;liveBusy=true;
   try{
@@ -812,6 +812,8 @@ async function preciosVivos(forzar){
     const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+[...ids].join(',')+'&vs_currencies=usd&include_24hr_change=true');
     if(r.ok){const j=await r.json();Object.values(R.activos).forEach(a=>{if(a.cg_id&&j[a.cg_id])LIVE[a.tk]={precio:j[a.cg_id].usd,ch24:j[a.cg_id].usd_24h_change}})}
   }catch(e){}
+  try{const r=await fetch('../precios.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const px=await r.json();PXA=px.actualizado;
+    Object.entries(px.precios||{}).forEach(([tk,v])=>{const a=R.activos[tk];if(a&&a.clase!=='cripto'){a.precio=v.p;a.ch24=v.ch}});if(px.mercados&&px.mercados.length)R.mercados=px.mercados}}catch(e){}
   try{const r=await fetch('https://dolarapi.com/v1/dolares');if(r.ok){const j=await r.json();DOL={};j.forEach(d=>DOL[d.casa]=d.venta)}}catch(e){}
   liveAt=Date.now();liveBusy=false;if(view==='inv'&&!F)render();
 }
@@ -883,7 +885,7 @@ function vInv(){
   if(DOL){if(DOL.bolsa)tk.push(['Dólar MEP','$ '+nfx(DOL.bolsa,0),null]);if(DOL.blue)tk.push(['Dólar blue','$ '+nfx(DOL.blue,0),null]);if(DOL.cripto)tk.push(['Dólar cripto','$ '+nfx(DOL.cripto,0),null])}
   if(tk.length)h+=`<div class="strip">${tk.map(([n,v,c])=>`<div class="tick"><small>${esc(n.toUpperCase())}</small><b>${v}</b><br>${c!=null?`<small>${chgF(c)}</small>`:'<small style="color:var(--muted)">venta</small>'}</div>`).join('')}</div>`;
   // héroe
-  h+=`<div class="hero"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="lbl">Valor de tu portafolio</div>${liveAt?`<span class="live"><i></i>Cripto y dólar en vivo · ${new Date(liveAt).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
+  h+=`<div class="hero"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="lbl">Valor de tu portafolio</div>${liveAt?`<span class="live"><i></i>Cripto y dólar en vivo · ${new Date(liveAt).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${PXA?' · acciones '+new Date(PXA).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):''}</span>`:''}</div>
     <div class="big num">${usdF2(tot)}</div><div class="lbl" style="font-weight:600">≈ ${money(tot*tc)} al dólar blue</div>
     <div class="kp3"><div><small>Ganancia total</small><b class="num" style="color:${gan>=0?'#9FE3BE':'#FFB4AB'}">${cost?(gan>=0?'+':'')+usdF2(gan):'—'}</b></div><div><small>Rendimiento</small><b class="num" style="color:${gan>=0?'#9FE3BE':'#FFB4AB'}">${cost?(gan>=0?'+':'')+nfx(gan/cost*100,1)+' %':'—'}</b></div><div><small>Hoy</small><b class="num" style="color:${dia>=0?'#9FE3BE':'#FFB4AB'}">${ps.length?(dia>=0?'+':'')+usdF2(dia):'—'}</b></div></div></div>`;
   if(!ps.length){h+=`<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px"><b>Cargá tus inversiones para empezar</b><span class="t2" style="white-space:normal">Si ya tenés cripto en Nexo o Binance, o CEDEARs en tu broker, cargalos abajo en "Ya tenía estas inversiones" con la cantidad y lo que pagaste. Las compras nuevas registralas con "Registrar compra" o al cargar un Ahorro en Cripto o Inversiones.</span></div>`}
