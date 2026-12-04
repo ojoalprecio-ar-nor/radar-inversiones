@@ -363,7 +363,7 @@ function patrimonio(){
   const ta=act.reduce((s,a)=>s+a.ars,0),tp=pas.reduce((s,d)=>s+d.saldo,0);
   return{act,pas,ta,tp,neto:ta-tp};
 }
-const metaAhorro=mt=>allMovs().filter(x=>x.t==='a'&&!x.prev&&(mt.cats||[]).includes(x.cat)).reduce((a,b)=>a+b.ars,0)+(+mt.base||0);
+const metaAhorro=mt=>mt.fuente==='usdt'?(typeof valorEstables==='function'?valorEstables()*S.cfg.tc.usdt:0)+(+mt.base||0):allMovs().filter(x=>x.t==='a'&&!x.prev&&(mt.cats||[]).includes(x.cat)).reduce((a,b)=>a+b.ars,0)+(+mt.base||0);
 const isEmpty=()=>!allMovs().length&&!S.cfg.deudas.length;
 
 /* ---------- íconos ---------- */
@@ -611,9 +611,10 @@ function vPat(){
   h+=`<section class="block"><h2>Metas de ahorro</h2><div class="card list">${S.cfg.metas.map(mt=>{const a=metaAhorro(mt),pp=mt.obj?Math.min(a/mt.obj,1):0;
     return `<div class="debt"><div class="l"><b>${esc(mt.n)}</b><span style="display:flex;gap:6px;align-items:center"><span class="pill ${mt.obj&&a>=mt.obj?'ok':'info'}">${mt.obj?(a>=mt.obj?'Cumplida':pct(pp)):'Sin objetivo'}</span><button class="iconbtn" data-delmeta="${mt.id}" aria-label="Borrar meta">×</button></span></div>
     ${mt.obj?`<div class="bar"><i style="width:${pp*100}%;background:var(--save)"></i></div>`:''}
-    <small><b class="num" style="color:var(--ink)">${money(a)}</b>${mt.obj?' de '+money(mt.obj):''}</small></div>`}).join('')||'<div class="empty">Sin metas.</div>'}
+    <small><b class="num" style="color:var(--ink)">${money(a)}</b>${mt.obj?' de '+money(mt.obj):''}${mt.fuente==='usdt'&&typeof valorEstables==='function'?` · <b class="num" style="color:var(--ink)">${valorEstables().toLocaleString('es-AR',{maximumFractionDigits:2})} USDT</b>${mt.obj?' de '+Math.round(mt.obj/S.cfg.tc.usdt).toLocaleString('es-AR')+' USDT':''}`:''}</small>
+    <label class="field" style="margin-top:6px;font-size:12.5px">Se completa con<select data-metafuente="${mt.id}"><option value="usdt" ${mt.fuente==='usdt'?'selected':''}>Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="cat:${esc(c)}" ${mt.fuente!=='usdt'&&(mt.cats||[]).includes(c)?'selected':''}>Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label></div>`}).join('')||'<div class="empty">Sin metas.</div>'}
     <form class="form-grid" id="f-meta" style="border-top:1px solid var(--line)"><label class="field full">Nueva meta<input id="mt-n" placeholder="Ej.: Terreno en San Lorenzo"></label>
-    <label class="field">Objetivo<input id="mt-o" inputmode="decimal" placeholder="$ 0"></label><label class="field">Suma lo ahorrado en<select id="mt-c">${S.cfg.cats.a.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+    <label class="field">Objetivo<input id="mt-o" inputmode="decimal" placeholder="$ 0"></label><label class="field">Se completa con<select id="mt-c"><option value="__usdt">Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="${esc(c)}">Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label>
     <button class="btn full" style="grid-column:1/-1">Crear meta</button></form></div></section>`;
   return h;
 }
@@ -747,6 +748,7 @@ document.addEventListener('change',e=>{
   const ds=e.target.dataset||{};
   if(ds.activo){const a=S.cfg.activos.find(x=>x.id===ds.activo);if(a){a.v=parseMonto(e.target.value);saveDoc('config');render();toast('Valor actualizado ✓')}}
   if(ds.tc){const v=parseMonto(e.target.value);if(v){S.cfg.tc[ds.tc]=v;S.cfg.tc.fecha=todayStr();saveDoc('config');toast('Cotización guardada ✓')}}
+  if(ds.metafuente){const mt=S.cfg.metas.find(x=>x.id===ds.metafuente);if(mt){const v=e.target.value;if(v==='usdt'){mt.fuente='usdt'}else{delete mt.fuente;mt.cats=[v.slice(4)]}saveDoc('config');render();toast('Meta actualizada ✓')}}
   if(ds.lim){const v=parseMonto(e.target.value);S.cfg.limites=Object.assign({},S.cfg.limites||{},{[ds.lim]:v||LIM()[ds.lim]});saveDoc('config');toast('Límite guardado ✓')}
   if(ds.presup!==undefined){const v=parseMonto(e.target.value);S.cfg.presup=Object.assign({},S.cfg.presup||{});if(v)S.cfg.presup[ds.presup]=v;else delete S.cfg.presup[ds.presup];saveDoc('config');render();toast('Presupuesto guardado ✓')}
   if(e.target.id==='aj-nombre'){S.cfg.nombre=e.target.value.trim();saveDoc('config');render()}
@@ -768,7 +770,7 @@ document.addEventListener('submit',e=>{
   if(id==='f-activo'){const n=document.getElementById('ac-n').value.trim();if(!n){toast('Poné un nombre');return}
     S.cfg.activos.push({id:uid(),n,g:document.getElementById('ac-g').value,mon:document.getElementById('ac-m').value,v:parseMonto(document.getElementById('ac-v').value)});saveDoc('config');render();toast('Activo agregado ✓')}
   if(id==='f-meta'){const n=document.getElementById('mt-n').value.trim();if(!n){toast('Poné un nombre');return}
-    S.cfg.metas.push({id:uid(),n,obj:parseMonto(document.getElementById('mt-o').value),cats:[document.getElementById('mt-c').value]});saveDoc('config');render();toast('Meta creada 🎯')}
+    {const fc=document.getElementById('mt-c').value;S.cfg.metas.push(fc==='__usdt'?{id:uid(),n,obj:parseMonto(document.getElementById('mt-o').value),cats:[],fuente:'usdt'}:{id:uid(),n,obj:parseMonto(document.getElementById('mt-o').value),cats:[fc]})}saveDoc('config');render();toast('Meta creada 🎯')}
   if(e.target.dataset.addcat){const t=e.target.dataset.addcat,inp=e.target.querySelector('input'),n=inp.value.trim();if(!n)return;
     if(S.cfg.cats[t].includes(n)){toast('Esa categoría ya existe');return}S.cfg.cats[t].push(n);saveDoc('config');render();toast('Categoría agregada ✓')}
 });
@@ -791,7 +793,7 @@ async function importar(file){
 /* ---------- inversiones: mercados y portafolio conectados con el radar ---------- */
 const APPS=['Nexo','Binance','IOL','Balanz','Cocos','Otra'];
 const ESTX={barata:['Para comprar','tg-ok'],acumulacion:['Para acumular','tg-ok'],justa:['Precio justo','tg-j'],neutral:['Neutral','tg-j'],cara:['Cara','tg-bad'],euforia:['Euforia','tg-bad'],alerta:['Revisar','tg-bad']};
-const esInv=c=>/Cripto|Inversiones|Jubilaci/i.test(c||'');
+const esInv=c=>/Cripto|Inversiones|Jubilaci|Emergencia/i.test(c||'');
 const STABLE={USDT:{tk:'USDT',nombre:'Tether (dólar digital)',clase:'liquidez',tipo:'STABLE',precio:1,ch24:0},USDC:{tk:'USDC',nombre:'USD Coin (dólar digital)',clase:'liquidez',tipo:'STABLE',precio:1,ch24:0}};
 const radarA=tk=>{const T=String(tk||'').toUpperCase();if(STABLE[T])return STABLE[T];return R&&R.activos?R.activos[T]:null};
 const tagE=e=>e&&ESTX[e]?`<span class="tagx ${ESTX[e][1]}">${ESTX[e][0]}</span>`:'';
@@ -799,8 +801,8 @@ const usdF2=v=>(v<0?'−':'')+'US$ '+new Intl.NumberFormat('es-AR',{maximumFract
 const nfx=(v,d=2)=>v==null||isNaN(v)?'—':new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const chgF=v=>v==null?'—':`<span style="color:${v>=0?'var(--ok)':'var(--bad)'};font-weight:700;white-space:nowrap">${v>=0?'▲':'▼'} ${nfx(Math.abs(v),2)} %</span>`;
 const VALORA='../';
-const CLASE_N=a=>!a?'Otros':a.clase==='liquidez'?'Dólares digitales':a.clase==='cripto'?'Cripto':a.clase==='global'||a.clase==='oro'||a.tipo==='ETF'?'ETFs y oro':'Acciones';
-const CLASE_C={'Dólares digitales':'#5C9EAD','Cripto':'#C98A3A','Acciones':'#3D5A80','ETFs y oro':'#2E8B57','Otros':'#8D99AE'};
+const CLASE_N=a=>!a?'Otros':a.clase==='liquidez'?(metaUsdt()?'Fondo de emergencia':'Dólares digitales'):a.clase==='cripto'?'Cripto':a.clase==='global'||a.clase==='oro'||a.tipo==='ETF'?'ETFs y oro':'Acciones';
+const CLASE_C={'Dólares digitales':'#5C9EAD','Fondo de emergencia':'#5C9EAD','Cripto':'#C98A3A','Acciones':'#3D5A80','ETFs y oro':'#2E8B57','Otros':'#8D99AE'};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,128px),1fr));gap:8px}.strip::-webkit-scrollbar{display:none}
@@ -825,6 +827,20 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ops div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 </style>`);
 
+function bloqueEmergencia(){
+  const mt=metaUsdt(),v=valorEstables();if(!mt&&!v)return '';
+  if(!mt)return `<div class="banner"><span>Tenés ${nfx(v,2)} USDT. ¿Son tu fondo de emergencia? Vinculalos a esa meta y se cuentan solos.</span><button class="btn sm" data-vincularfe="1">Vincular</button></div>`;
+  const tc=S.cfg.tc.usdt,ars=v*tc,obj=mt.obj||0,pp=obj?Math.min(ars/obj,1):0,pj=proyeccion(ymOf(todayStr()),1)[0],mes=(pj.sal||0)+(pj.deu||0),meses=mes?ars/mes:null;
+  const st=meses==null?'info':meses>=6?'ok':meses>=3?'warn':'bad';
+  return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3 style="margin:0;font-size:15px">🛟 ${esc(mt.n)}</h3><small>En USDT y USDC</small></div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap"><span><small>Tenés</small><br><b class="num" style="font-size:20px">${nfx(v,2)} USDT</b><br><small class="num">≈ ${money(ars)}</small></span>
+      ${obj?`<span><small>Objetivo</small><br><b class="num" style="font-size:20px">${nfx(obj/tc,0)} USDT</b><br><small class="num">${money(obj)}</small></span>`:''}
+      ${meses!=null?`<span><small>Te cubre</small><br><b class="num" style="font-size:20px;color:var(--${st==='ok'?'ok':st==='warn'?'warn':'bad'})">${nfx(meses,1)} ${meses>=0.95&&meses<1.05?'mes':'meses'}</b><br><small>de gastos y deudas</small></span>`:''}</div>
+    ${obj?`<div class="prog"><i style="width:${pp*100}%;background:var(--save)"></i></div><small>${pct(pp)} de la meta${pp<1?' · te faltan '+nfx((obj-ars)/tc,0)+' USDT':' · ¡cumplida!'}</small>`:''}
+    <small>Lo ideal es que cubra de 3 a 6 meses. Se actualiza solo con lo que cargues de USDT en el portafolio.</small></div>`;
+}
+function valorEstables(){return (posiciones(true)||[]).filter(p=>STABLE[p.tk]).reduce((s,p)=>s+p.und,0)}
+const metaUsdt=()=>(S.cfg.metas||[]).find(m=>m.fuente==='usdt');
 /* precios en vivo: cripto (CoinGecko) y dólar (DolarApi), directo desde el navegador */
 let LIVE={},DOL=null,liveAt=0,liveBusy=false,PXA=null;const HIST={};
 async function preciosVivos(forzar){
@@ -918,6 +934,7 @@ function vInv(){
       ${kpi('Mejor posición',mejor[0]?esc(mejor[0].tk):'—',mejor[0]&&mejor[0].gan>=0?'ok':'bad',mejor[0]?(mejor[0].gan>=0?'+':'')+nfx(mejor[0].gan*100,1)+' %':'')}
       ${kpi('Peor posición',mejor.length>1?esc(mejor[mejor.length-1].tk):'—',mejor.length>1&&mejor[mejor.length-1].gan<0?'bad':'ok',mejor.length>1?(mejor[mejor.length-1].gan>=0?'+':'')+nfx(mejor[mejor.length-1].gan*100,1)+' %':'')}
       ${kpi('Más pesada',esc(ps[0].tk),(ps[0].valor??ps[0].costo)/(tot||1)>.4?'warn':'ok',nfx((ps[0].valor??ps[0].costo)/(tot||1)*100,0)+' % del total'+((ps[0].valor??ps[0].costo)/(tot||1)>.4?' · muy concentrado':''))}</div>`;
+    h+=bloqueEmergencia();
     // distribución
     const cl={},ap={};ps.forEach(p=>{const v=p.valor??p.costo,c=CLASE_N(p.a);cl[c]=(cl[c]||0)+v;const as=p.apps.length?p.apps:['Sin app'];as.forEach(x=>ap[x]=(ap[x]||0)+v/as.length)});
     const clE=Object.entries(cl).sort((a,b)=>b[1]-a[1]),apE=Object.entries(ap).sort((a,b)=>b[1]-a[1]);
@@ -928,10 +945,10 @@ function vInv(){
     const av=p=>{const c=CLASE_C[CLASE_N(p.a)];return `<span class="av2" style="background:color-mix(in srgb,${c} 14%,transparent);color:${c}">${esc(p.tk.replace(/-.*/,'').slice(0,4))}</span>`};
     h+=`<section class="block"><h2>Mis posiciones <small style="font-size:13px;font-weight:600">Tocá una para ver el análisis</small></h2>
       <div class="card solo-pc"><div class="tbl"><table class="ptbl"><thead><tr><th>Activo</th><th>Cantidad</th><th>Precio prom.</th><th>Precio</th><th>Hoy</th><th>Valor</th><th>Ganancia</th><th>Peso</th><th>Radar</th></tr></thead><tbody>
-      ${ps.map(p=>`<tr data-ficha="${esc(p.tk)}"><td>${av(p)}<b>${esc(p.tk)}</b> <small>${esc(p.apps.join(', '))}</small></td><td>${nfx(p.und,p.und<1?4:2)}</td><td>${p.pm?usdF2(p.pm):'—'}</td><td>${p.precio!=null?usdF2(p.precio):'—'}</td><td>${chgF(p.ch)}</td><td><b>${usdF2(p.valor??p.costo)}</b></td>
+      ${ps.map(p=>`<tr ${STABLE[p.tk]?'':`data-ficha="${esc(p.tk)}"`}><td>${av(p)}<b>${esc(p.tk)}</b> <small>${STABLE[p.tk]&&metaUsdt()?'Fondo de emergencia · ':''}${esc(p.apps.join(', '))}</small></td><td>${nfx(p.und,p.und<1?4:2)}</td><td>${p.pm?usdF2(p.pm):'—'}</td><td>${p.precio!=null?usdF2(p.precio):'—'}</td><td>${chgF(p.ch)}</td><td><b>${usdF2(p.valor??p.costo)}</b></td>
         <td style="color:${(p.gan??0)>=0?'var(--ok)':'var(--bad)'};font-weight:700">${p.gan!=null?((p.gan>=0?'+':'')+usdF2(p.valor-p.costo)+' · '+(p.gan>=0?'+':'')+nfx(p.gan*100,1)+' %'):'—'}</td><td>${nfx((p.valor??p.costo)/(tot||1)*100,0)} %</td><td>${tagE(p.a&&p.a.estado)}</td></tr>`).join('')}</tbody></table></div></div>
-      <div class="card list solo-cel">${ps.map(p=>`<div class="pos" data-ficha="${esc(p.tk)}" style="cursor:pointer">${av(p)}
-        <span class="mid"><span class="t1">${esc(p.tk)} ${tagE(p.a&&p.a.estado)}</span><span class="t2">${nfx(p.und,p.und<1?4:2)} · ${p.precio!=null?usdF2(p.precio):'sin precio'} · ${chgF(p.ch)}</span></span>
+      <div class="card list solo-cel">${ps.map(p=>`<div class="pos" ${STABLE[p.tk]?'':`data-ficha="${esc(p.tk)}" style="cursor:pointer"`}>${av(p)}
+        <span class="mid"><span class="t1">${esc(p.tk)} ${STABLE[p.tk]&&metaUsdt()?'<span class="tagx tg-j">Fondo de emergencia</span>':tagE(p.a&&p.a.estado)}</span><span class="t2">${nfx(p.und,p.und<1?4:2)} · ${p.precio!=null?usdF2(p.precio):'sin precio'} · ${chgF(p.ch)}</span></span>
         <span class="amt"><b class="num">${usdF2(p.valor??p.costo)}</b><small style="color:${(p.gan??0)>=0?'var(--ok)':'var(--bad)'}">${p.gan!=null?(p.gan>=0?'+':'')+nfx(p.gan*100,1)+' %':'—'}</small></span></div>`).join('')}</div>
       <details class="card"><summary style="padding:12px 16px;font-weight:600;cursor:pointer">Ver y borrar operaciones cargadas</summary>${ps.map(p=>`<div class="ops"><b>${esc(p.tk)}</b>${p.ops.map(o=>`<div><span>${o.fecha?fechaCorta(o.fecha)+' '+o.fecha.slice(0,4):''} · ${o.venta?'Venta':'Compra'} ${nfx(o.cant,o.cant<1?4:2)}${o.unid==='cedear'?' CEDEARs':''} · ${usdF2(o.usd||0)}${o.app?' · '+esc(o.app):''}</span>${o.mov_id?'<small>se borra desde Movimientos</small>':`<button class="iconbtn" data-delop="${o.id}" aria-label="Borrar operación">×</button>`}</div>`).join('')}</div>`).join('')}</details></section>`;
   }
@@ -978,6 +995,7 @@ patrimonio=function(){const p=_patrimonioBase();const ps=posiciones();if(!ps.len
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-ficha]');if(f&&!e.target.closest('button')){window.open(VALORA+'#'+encodeURIComponent(f.dataset.ficha),'_blank');return}
   const d=e.target.closest('[data-delop]');if(d){P.ops=(P.ops||[]).filter(o=>o.id!==d.dataset.delop);saveDoc('portafolio');render();toast('Operación borrada');return}
+  if(e.target.closest('[data-vincularfe]')){let mt=(S.cfg.metas||[]).find(m=>/emergencia/i.test(m.n));if(!mt){mt={id:uid(),n:'Fondo de emergencia',obj:0,cats:[]};S.cfg.metas.push(mt)}mt.fuente='usdt';saveDoc('config');render();toast('Listo: tus USDT cuentan para el fondo de emergencia');return}
   if(e.target.closest('[data-limpiarcripto]')){const tks=posiciones(true).map(p=>p.tk.replace(/-.*/,''));S.cfg.activos=S.cfg.activos.filter(a=>!(a.g==='Cripto'&&tks.some(t=>new RegExp('\\b'+t+'\\b','i').test(a.n))));saveDoc('config');render();toast('Listo: las cripto quedan solo en el portafolio');return}
 });
 document.addEventListener('submit',e=>{
