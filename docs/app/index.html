@@ -275,8 +275,9 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let session=null,R=null,P={pos:[],ops:[],perfil:'largo'};const queues={};
 const fillCfg=c=>{const o=Object.assign(clone(DEF_CFG),c||{});delete o.jarras;o.cats=Object.assign(clone(DEF_CFG.cats),o.cats||{});o.tc=Object.assign({},DEF_CFG.tc,o.tc||{});return o};
 function docData(key){return key==='config'?{cfg:S.cfg}:key==='portafolio'?P:{m:key.slice(2),movs:(S.months[key.slice(2)]||{movs:[]}).movs}}
+let lastSave=0,lastSync=Date.now(),syncBusy=false;
 function saveDoc(key){
-  if(!session)return;
+  if(!session)return;lastSave=Date.now();
   queues[key]=(queues[key]||Promise.resolve()).then(async()=>{const {error}=await sb.from('docs').upsert({user_id:session.user.id,id:key,data:clone(docData(key)),updated_at:new Date().toISOString()});if(error)throw error})
     .catch(()=>toast('No se pudo guardar. Revisá la conexión y volvé a intentar.'));
 }
@@ -289,6 +290,21 @@ async function cargar(){
 }
 function abrirCompra(tk){const a=radarA(tk);const c=a&&a.clase==='cripto';openSheet({t:'a',cat:c?'Cripto':'Inversiones',tk,mon:c?'USDT':'ARS',unid:c?'und':'cedear',ratio:a&&a.ratio?String(a.ratio):'',desc:'Compra '+tk})}
 function compraPorEnlace(){const m=location.hash.match(/^#comprar=([^&]+)/);if(!m||!loaded||!session)return;history.replaceState(null,'',location.pathname);abrirCompra(decodeURIComponent(m[1]).toUpperCase())}
+/* sincronizar: si cargaste algo en otro dispositivo (o en otra pestaña), se trae solo */
+async function sincronizar(){
+  if(!session||!loaded||F||syncBusy||Date.now()-lastSave<8000||Date.now()-lastSync<20000)return;
+  if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  syncBusy=true;lastSync=Date.now();
+  try{await Promise.all(Object.values(queues));const {data,error}=await sb.from('docs').select('id,data');if(error||F||Date.now()-lastSave<8000)return;
+    const antes=JSON.stringify([S.cfg,S.months,P]);const months={};let cfg=null,p2=null;
+    (data||[]).forEach(d=>{if(d.id==='config')cfg=d.data.cfg;else if(d.id==='portafolio')p2=Object.assign({pos:[],ops:[],perfil:'largo'},d.data);else if(d.id.startsWith('m-'))months[d.id.slice(2)]={movs:(d.data.movs||[])}});
+    const S2={cfg:fillCfg(cfg),months};if(p2)P=p2;
+    if(JSON.stringify([S2.cfg,S2.months,P])!==antes){S=S2;const y=scrollY;render();scrollTo(0,y)}
+  }catch(e){}finally{syncBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastSync=0;sincronizar()}});
+addEventListener('focus',()=>{lastSync=0;sincronizar()});
+setInterval(()=>{if(!document.hidden)sincronizar()},60000);
 async function cargarRadar(){try{const r=await fetch('../data.json',{cache:'no-store'});if(r.ok){R=await r.json();if(!F&&session)render()}}catch(e){}}
 async function boot(){
   const {data}=await sb.auth.getSession();session=data.session;
