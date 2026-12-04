@@ -377,7 +377,7 @@ function render(){
   if(offlineNote)h+=`<div class="banner"><span>Todavía no se pudo leer tu cuenta. Lo que ves puede estar desactualizado.</span></div>`;
   if(!loaded)h+=`<div class="card empty">Cargando tus datos…</div>`;
   else h+=({inicio:vInicio,movs:vMovs,deudas:vDeudas,patrimonio:vPat,inv:vInv,ajustes:vAjustes,proy:()=>`<button class="btn ghost sm" data-view="inicio" style="align-self:flex-start">← Volver</button>`+vProy()}[view])();
-  const app=document.getElementById('app');app.className='wrap'+(view==='inicio'?' wide':'');document.getElementById('top').className='top wrap'+(view==='inicio'?' wide':'');app.innerHTML=h;
+  const app=document.getElementById('app');const wd=view==='inicio'||view==='inv';app.className='wrap'+(wd?' wide':'');document.getElementById('top').className='top wrap'+(wd?' wide':'');app.innerHTML=h;
 }
 function movRow(x,showDate){
   const sign=x.t==='i'?'+':'−';
@@ -582,8 +582,8 @@ function vPat(){
     <div class="pctrow" style="border-top:1px solid var(--line)"><span class="dot" style="background:var(--debt)"></span><span>Deudas sobre lo que tenés</span><small class="num">${short(p.tp)}</small><b class="num">${pct(p.tp/p.ta)}</b></div></div></section>`;
   h+=`<section class="block"><h2>Lo que tenés</h2><div class="card list">${Object.entries(grupos).map(([g,as])=>`<div class="dayhead"><span>${esc(g)}</span><span class="num">${short(as.reduce((s,a)=>s+a.ars,0))}</span></div>`+as.map(a=>`<div class="row-edit">
     <label for="ac-${a.id}">${esc(a.n)}<small>${a.mon==='ARS'?'En pesos':'En '+a.mon+' · '+money(a.ars)}</small></label>
-    <input class="money-in" id="ac-${a.id}" data-activo="${a.id}" inputmode="decimal" value="${a.v||''}" placeholder="0" aria-label="Valor de ${esc(a.n)}">
-    <button class="iconbtn" data-delactivo="${a.id}" aria-label="Borrar ${esc(a.n)}">×</button></div>`).join('')).join('')||'<div class="empty">Cargá tus cuentas, cripto y bienes.</div>'}
+    ${a.auto?`<b class="num" style="padding-right:8px">${usdF(a.v)}</b><small style="width:34px">auto</small>`:`<input class="money-in" id="ac-${a.id}" data-activo="${a.id}" inputmode="decimal" value="${a.v||''}" placeholder="0" aria-label="Valor de ${esc(a.n)}">
+    <button class="iconbtn" data-delactivo="${a.id}" aria-label="Borrar ${esc(a.n)}">×</button>`}</div>`).join('')).join('')||'<div class="empty">Cargá tus cuentas, cripto y bienes.</div>'}
     <form class="form-grid" id="f-activo" style="border-top:1px solid var(--line)"><label class="field full">Nuevo activo<input id="ac-n" placeholder="Ej.: Ethereum (ETH)"></label>
     <label class="field">Grupo<select id="ac-g"><option>Liquidez</option><option>Cripto</option><option>Inversiones</option><option>Bienes</option><option>Otros</option></select></label>
     <label class="field">Moneda<select id="ac-m"><option>ARS</option><option>USD</option><option>USDT</option></select></label>
@@ -769,22 +769,70 @@ async function importar(file){
     const {error}=await sb.from('docs').upsert(rows);if(error)throw error;render();toast('Datos importados ✓')}
   catch(e){toast('No se pudo importar: el archivo no es un respaldo válido')}
 }
-/* ---------- inversiones: portafolio conectado con el radar ---------- */
+/* ---------- inversiones: mercados y portafolio conectados con el radar ---------- */
 const APPS=['Nexo','Binance','IOL','Balanz','Cocos','Otra'];
 const ESTX={barata:['Para comprar','tg-ok'],acumulacion:['Para acumular','tg-ok'],justa:['Precio justo','tg-j'],neutral:['Neutral','tg-j'],cara:['Cara','tg-bad'],euforia:['Euforia','tg-bad'],alerta:['Revisar','tg-bad']};
 const esInv=c=>/Cripto|Inversiones|Jubilaci/i.test(c||'');
 const radarA=tk=>R&&R.activos?R.activos[String(tk||'').toUpperCase()]:null;
 const tagE=e=>e&&ESTX[e]?`<span class="tagx ${ESTX[e][1]}">${ESTX[e][0]}</span>`:'';
-const usdF2=v=>'US$ '+new Intl.NumberFormat('es-AR',{maximumFractionDigits:v>=1000?0:2}).format(v||0);
-function posiciones(){
+const usdF2=v=>(v<0?'−':'')+'US$ '+new Intl.NumberFormat('es-AR',{maximumFractionDigits:Math.abs(v)>=1000?0:2}).format(Math.abs(v||0));
+const nfx=(v,d=2)=>v==null||isNaN(v)?'—':new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const chgF=v=>v==null?'—':`<span style="color:${v>=0?'var(--ok)':'var(--bad)'};font-weight:700">${v>=0?'▲':'▼'} ${nfx(Math.abs(v),2)} %</span>`;
+const VALORA='../';
+const CLASE_N=a=>!a?'Otros':a.clase==='cripto'?'Cripto':a.clase==='global'||a.clase==='oro'||a.tipo==='ETF'?'ETFs y oro':'Acciones';
+const CLASE_C={'Cripto':'#C98A3A','Acciones':'#3D5A80','ETFs y oro':'#2E8B57','Otros':'#8D99AE'};
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.strip::-webkit-scrollbar{display:none}
+.tick{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:118px}
+.tick small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em}.tick b{font-size:15px;font-variant-numeric:tabular-nums}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#9FE3BE}
+.live i{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+.ptbl{border-collapse:collapse;width:100%;font-size:14px}
+.ptbl th{font-size:12px;color:var(--muted);font-weight:700;text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ptbl td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptbl th:first-child,.ptbl td:first-child{text-align:left}.ptbl tbody tr{cursor:pointer}.ptbl tbody tr:hover td{background:var(--surface-2)}
+.av2{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;font-weight:800;font-size:11px;vertical-align:middle;margin-right:10px}
+.solo-pc{display:none}@media (min-width:900px){.solo-pc{display:block}.solo-cel{display:none}}
+.cmp{display:grid;grid-template-columns:88px 1fr 46px;gap:10px;align-items:center;padding:7px 16px;font-size:13.5px}
+.cmp .tr{position:relative;height:10px;border-radius:99px;background:var(--surface-2)}
+.cmp .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.cmp .tr b{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:var(--ink)}
+.invgrid{display:grid;gap:16px}@media (min-width:900px){.invgrid{grid-template-columns:1fr 1fr;align-items:start}}
+.ops{padding:6px 14px 12px;background:var(--surface-2);font-size:13px}
+.ops div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+</style>`);
+
+/* precios en vivo: cripto (CoinGecko) y dólar (DolarApi), directo desde el navegador */
+let LIVE={},DOL=null,liveAt=0,liveBusy=false;const HIST={};
+async function preciosVivos(forzar){
+  if(liveBusy||(!forzar&&Date.now()-liveAt<55000)||!R)return;liveBusy=true;
+  try{
+    const ids=new Set(['bitcoin']);posiciones(true).forEach(p=>{if(p.a&&p.a.cg_id)ids.add(p.a.cg_id)});
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+[...ids].join(',')+'&vs_currencies=usd&include_24hr_change=true');
+    if(r.ok){const j=await r.json();Object.values(R.activos).forEach(a=>{if(a.cg_id&&j[a.cg_id])LIVE[a.tk]={precio:j[a.cg_id].usd,ch24:j[a.cg_id].usd_24h_change}})}
+  }catch(e){}
+  try{const r=await fetch('https://dolarapi.com/v1/dolares');if(r.ok){const j=await r.json();DOL={};j.forEach(d=>DOL[d.casa]=d.venta)}}catch(e){}
+  liveAt=Date.now();liveBusy=false;if(view==='inv'&&!F)render();
+}
+setInterval(()=>{if(view==='inv'&&!F&&!document.hidden)preciosVivos()},60000);
+const precioDe=tk=>{const l=LIVE[tk];if(l)return l.precio;const a=radarA(tk);return a?a.precio:null};
+const cambioDe=tk=>{const l=LIVE[tk];if(l)return l.ch24;const a=radarA(tk);return a?a.ch24:null};
+
+function posiciones(sinPrecio){
   const m={};
-  (P.ops||[]).forEach(o=>{const k=o.tk.toUpperCase();const x=m[k]=m[k]||{tk:k,und:0,costo:0,apps:new Set()};
-    const u=o.unid==='cedear'&&o.ratio?o.cant/o.ratio:o.cant;const s=o.venta?-1:1;x.und+=s*u;x.costo+=s*(o.usd||0);if(o.app)x.apps.add(o.app)});
-  return Object.values(m).filter(x=>x.und>1e-9).map(x=>{const a=radarA(x.tk),valor=a&&a.precio?x.und*a.precio:null;return {...x,apps:[...x.apps],a,valor,gan:valor!=null&&x.costo?(valor-x.costo)/x.costo:null}}).sort((p,q)=>(q.valor||q.costo)-(p.valor||p.costo));
+  (P.ops||[]).slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(o=>{const k=o.tk.toUpperCase();const x=m[k]=m[k]||{tk:k,und:0,costo:0,apps:new Set(),ops:[]};
+    const u=o.unid==='cedear'&&o.ratio?o.cant/o.ratio:o.cant;
+    if(o.venta){const pm=x.und?x.costo/x.und:0;x.und-=u;x.costo-=pm*u}else{x.und+=u;x.costo+=(o.usd||0)}
+    if(o.app)x.apps.add(o.app);x.ops.push(o)});
+  return Object.values(m).filter(x=>x.und>1e-9).map(x=>{const a=radarA(x.tk);if(sinPrecio)return {...x,a};
+    const pr=precioDe(x.tk),valor=pr!=null?x.und*pr:null,ch=cambioDe(x.tk);
+    return {...x,apps:[...x.apps],a,precio:pr,valor,ch,vdia:valor!=null&&ch!=null?valor-valor/(1+ch/100):0,pm:x.und?x.costo/x.und:null,gan:valor!=null&&x.costo?(valor-x.costo)/x.costo:null}})
+    .sort((p,q)=>(q.valor??q.costo)-(p.valor??p.costo));
 }
 function perfilActual(){return R&&R.portafolios?(R.portafolios.find(p=>p.id===P.perfil)||R.portafolios.find(p=>p.id==='largo')||R.portafolios[0]):null}
 function senalesParaVos(){
-  if(!R)return [];const mias=new Set(posiciones().map(p=>p.tk)),pf=perfilActual(),delPerfil=new Set(pf?pf.items.filter(i=>i.tk).map(i=>i.tk):[]);
+  if(!R)return [];const mias=new Set(posiciones(true).map(p=>p.tk)),pf=perfilActual(),delPerfil=new Set(pf?pf.items.filter(i=>i.tk).map(i=>i.tk):[]);
   const out=[];
   Object.values(R.activos||{}).forEach(a=>{
     if(mias.has(a.tk)&&(a.estado==='cara'||a.estado==='euforia'))out.push({a,tipo:'venta',txt:a.estado==='euforia'?'Está en euforia: si se pasó de tu objetivo, tomá una parte de ganancia.':'Cotiza bastante arriba de su valor justo: no sumes más por ahora.'});
@@ -795,21 +843,82 @@ function senalesParaVos(){
 }
 function avisoInv(){const n=senalesParaVos().length;if(!n)return '';
   return `<div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer" data-view="inv" role="button"><span><b>${n} ${n===1?'señal':'señales'} para tus inversiones</b><br><small>Según el radar de hoy</small></span><span class="btn sm">Ver</span></div>`}
+
+/* historial de precios para la evolución del portafolio */
+async function cargarHist(ps){
+  const falta=ps.filter(p=>p.a&&p.a.cg_id&&!HIST[p.tk]);if(!falta.length)return;
+  for(const p of falta){HIST[p.tk]={};try{const r=await fetch(`https://api.coingecko.com/api/v3/coins/${p.a.cg_id}/market_chart?vs_currency=usd&days=365&interval=daily`);
+    if(r.ok){const j=await r.json();(j.prices||[]).forEach(([t,v])=>{const d=new Date(t);HIST[p.tk][d.getFullYear()+'-'+pad(d.getMonth()+1)]=v})}}catch(e){}}
+  if(view==='inv'&&!F)render();
+}
+function precioMes(tk,m){const a=radarA(tk);if(HIST[tk]&&HIST[tk][m])return HIST[tk][m];if(a&&a.serie){const s=a.serie.find(x=>x[0]===m);if(s)return s[1]}return null}
+function graficoEvol(ps){
+  const ops=(P.ops||[]);if(!ops.length)return '';
+  const hoy=ymOf(todayStr()),m0=ops.map(o=>ymOf(o.fecha||todayStr())).sort()[0];const meses=[];for(let m=m0;m<=hoy&&meses.length<60;m=addMonths(m,1))meses.push(m);
+  if(meses.length<2)return `<div class="card" style="padding:16px"><h3 style="margin:0 0 4px;font-size:15px">Evolución de tu portafolio</h3><small>El gráfico aparece cuando tengas más de un mes de historia. Si ya tenías inversiones de antes, cargalas abajo con su fecha.</small></div>`;
+  cargarHist(ps);
+  const pts=meses.map(m=>{let val=0,inv=0;const q={};ops.filter(o=>ymOf(o.fecha||hoy)<=m).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(o=>{const u=o.unid==='cedear'&&o.ratio?o.cant/o.ratio:o.cant;const x=q[o.tk]=q[o.tk]||{u:0,c:0};
+      if(o.venta){const pm=x.u?x.c/x.u:0;x.u-=u;x.c-=pm*u}else{x.u+=u;x.c+=o.usd||0}});
+    Object.entries(q).forEach(([tk,x])=>{if(x.u<=0)return;inv+=x.c;const pr=m===hoy?precioDe(tk):precioMes(tk,m);val+=pr!=null?x.u*pr:x.c});return {m,val,inv}});
+  const W=560,H=190,Lm=52,T=12,B=24,ch=H-T-B,mx=Math.max(...pts.map(p=>Math.max(p.val,p.inv)))*1.08||1,xx=i=>Lm+i/(pts.length-1)*(W-Lm-8),yy=v=>T+ch-v/mx*ch;
+  const ln=k=>pts.map((p,i)=>xx(i).toFixed(1)+','+yy(p[k]).toFixed(1)).join(' ');
+  const st=Math.ceil(pts.length/7);
+  return `<div class="card"><div style="padding:14px 16px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0;font-size:15px">Evolución de tu portafolio</h3><small>Valor a fin de cada mes</small></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del portafolio">
+    ${[0,.5,1].map(k=>`<line x1="${Lm}" x2="${W}" y1="${yy(mx*k)}" y2="${yy(mx*k)}" stroke="var(--line)"/><text x="${Lm-6}" y="${yy(mx*k)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${usdF2(mx*k).replace('US$ ','')}</text>`).join('')}
+    <polygon points="${xx(0)},${T+ch} ${ln('val')} ${xx(pts.length-1)},${T+ch}" fill="var(--accent)" opacity=".1"/>
+    <polyline points="${ln('inv')}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
+    <polyline points="${ln('val')}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>i%st===0||i===pts.length-1?`<text x="${xx(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${mShort(p.m)}</text>`:'').join('')}</svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Valor</span><span><i style="background:var(--muted)"></i>Lo que pusiste</span></div></div>`;
+}
+
 function vInv(){
-  let h='';const ps=posiciones(),tot=ps.reduce((s,p)=>s+(p.valor??p.costo),0),cost=ps.reduce((s,p)=>s+p.costo,0);
-  h+=`<div class="hero"><div class="lbl">Tus inversiones</div><div class="big num">${usdF2(tot)}</div>
-    <div class="lbl" style="font-weight:600">${cost?`Invertiste ${usdF2(cost)} · ${tot>=cost?'ganás':'perdés'} <b style="color:#fff">${usdF2(Math.abs(tot-cost))} (${pct(Math.abs(tot-cost)/cost)})</b>`:'Registrá tus compras para seguir cuánto ganás'}</div>
-    ${R?`<div class="lbl" style="font-weight:600">Precios del radar: ${new Date(R.actualizado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}${R.miedo_codicia?' · Miedo y Codicia '+R.miedo_codicia.valor+' ('+esc(R.miedo_codicia.texto.toLowerCase())+')':''}</div>`:''}</div>
-    <div class="quick" style="grid-template-columns:1fr 1fr"><button data-act="compra"><span>＋</span>Registrar compra</button><button onclick="window.open('../','_blank')"><span>↗</span>Abrir el radar</button></div>`;
+  if(!liveAt||Date.now()-liveAt>55000)setTimeout(()=>preciosVivos(),0);
+  const ps=posiciones(),tot=ps.reduce((s,p)=>s+(p.valor??p.costo),0),cost=ps.reduce((s,p)=>s+p.costo,0),dia=ps.reduce((s,p)=>s+(p.vdia||0),0);
+  const tc=(DOL&&DOL.blue)||S.cfg.tc.blue,gan=tot-cost;
+  let h=`<div class="pagehead"><div><small>Hola${S.cfg.nombre?', '+esc(S.cfg.nombre):''}</small><h1>Mercados y portafolio</h1></div><div style="display:flex;gap:8px"><button class="btn ghost" onclick="window.open('${VALORA}','_blank')">Abrir Valora ↗</button><button class="btn" data-act="compra">＋ Registrar compra</button></div></div>`;
+  // cinta de mercados
+  const tk=[];(R&&R.mercados||[]).forEach(m=>tk.push([m.nombre,m.tk==='^TNX'?nfx(m.valor,2)+' %':nfx(m.valor,m.valor>1000?0:2),m.ch]));
+  const btc=LIVE.BTC||(radarA('BTC')&&{precio:radarA('BTC').precio,ch24:radarA('BTC').ch24});if(btc)tk.splice(Math.min(4,tk.length),0,['Bitcoin',nfx(btc.precio,0),btc.ch24]);
+  if(DOL){if(DOL.bolsa)tk.push(['Dólar MEP','$ '+nfx(DOL.bolsa,0),null]);if(DOL.blue)tk.push(['Dólar blue','$ '+nfx(DOL.blue,0),null]);if(DOL.cripto)tk.push(['Dólar cripto','$ '+nfx(DOL.cripto,0),null])}
+  if(tk.length)h+=`<div class="strip">${tk.map(([n,v,c])=>`<div class="tick"><small>${esc(n.toUpperCase())}</small><b>${v}</b><br>${c!=null?`<small>${chgF(c)}</small>`:'<small style="color:var(--muted)">venta</small>'}</div>`).join('')}</div>`;
+  // héroe
+  h+=`<div class="hero"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="lbl">Valor de tu portafolio</div>${liveAt?`<span class="live"><i></i>Cripto y dólar en vivo · ${new Date(liveAt).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
+    <div class="big num">${usdF2(tot)}</div><div class="lbl" style="font-weight:600">≈ ${money(tot*tc)} al dólar blue</div>
+    <div class="kp3"><div><small>Ganancia total</small><b class="num" style="color:${gan>=0?'#9FE3BE':'#FFB4AB'}">${cost?(gan>=0?'+':'')+usdF2(gan):'—'}</b></div><div><small>Rendimiento</small><b class="num" style="color:${gan>=0?'#9FE3BE':'#FFB4AB'}">${cost?(gan>=0?'+':'')+nfx(gan/cost*100,1)+' %':'—'}</b></div><div><small>Hoy</small><b class="num" style="color:${dia>=0?'#9FE3BE':'#FFB4AB'}">${ps.length?(dia>=0?'+':'')+usdF2(dia):'—'}</b></div></div></div>`;
+  if(!ps.length){h+=`<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px"><b>Cargá tus inversiones para empezar</b><span class="t2" style="white-space:normal">Si ya tenés cripto en Nexo o Binance, o CEDEARs en tu broker, cargalos abajo en "Ya tenía estas inversiones" con la cantidad y lo que pagaste. Las compras nuevas registralas con "Registrar compra" o al cargar un Ahorro en Cripto o Inversiones.</span></div>`}
+  else{
+    const mejor=ps.filter(p=>p.gan!=null).sort((a,b)=>b.gan-a.gan);
+    h+=`<div class="kpis">${kpi('Lo que pusiste',usdF2(cost),'info','En '+ps.length+(ps.length===1?' activo':' activos'))}
+      ${kpi('Ganancia',(gan>=0?'+':'')+usdF2(gan),gan>=0?'ok':'bad',(gan>=0?'▲ ':'▼ ')+nfx(Math.abs(cost?gan/cost*100:0),1)+' % sobre lo invertido')}
+      ${kpi('Mejor posición',mejor[0]?esc(mejor[0].tk):'—',mejor[0]&&mejor[0].gan>=0?'ok':'bad',mejor[0]?(mejor[0].gan>=0?'+':'')+nfx(mejor[0].gan*100,1)+' %':'')}
+      ${kpi('Peor posición',mejor.length>1?esc(mejor[mejor.length-1].tk):'—',mejor.length>1&&mejor[mejor.length-1].gan<0?'bad':'ok',mejor.length>1?(mejor[mejor.length-1].gan>=0?'+':'')+nfx(mejor[mejor.length-1].gan*100,1)+' %':'')}
+      ${kpi('Más pesada',esc(ps[0].tk),(ps[0].valor??ps[0].costo)/(tot||1)>.4?'warn':'ok',nfx((ps[0].valor??ps[0].costo)/(tot||1)*100,0)+' % del total'+((ps[0].valor??ps[0].costo)/(tot||1)>.4?' · muy concentrado':''))}</div>`;
+    // distribución
+    const cl={},ap={};ps.forEach(p=>{const v=p.valor??p.costo,c=CLASE_N(p.a);cl[c]=(cl[c]||0)+v;const as=p.apps.length?p.apps:['Sin app'];as.forEach(x=>ap[x]=(ap[x]||0)+v/as.length)});
+    const clE=Object.entries(cl).sort((a,b)=>b[1]-a[1]),apE=Object.entries(ap).sort((a,b)=>b[1]-a[1]);
+    h+=`<div class="invgrid">${graficoEvol(ps)}<div class="card"><div style="padding:14px 16px 0"><h3 style="margin:0;font-size:15px">Cómo está repartido</h3></div>
+      <div class="donut">${donut(clE.map(([c,v])=>[v,CLASE_C[c]]),tot||1,usdF2(tot).replace('US$ ',''),'US$')}<div style="display:flex;flex-direction:column;gap:7px">${clE.map(([c,v])=>`<span style="display:flex;gap:8px;align-items:center;font-size:13.5px"><i style="width:10px;height:10px;border-radius:3px;background:${CLASE_C[c]}"></i><span style="flex:1">${c}</span><b class="num">${nfx(v/tot*100,0)} %</b></span>`).join('')}</div></div>
+      <div style="border-top:1px solid var(--line);padding:10px 0 6px"><small style="padding:0 16px;font-weight:700">Por app</small>${apE.map(([a,v])=>`<div class="cmp"><span>${esc(a)}</span><span class="tr"><i style="width:${v/tot*100}%;background:var(--accent)"></i></span><b class="num" style="text-align:right">${nfx(v/tot*100,0)} %</b></div>`).join('')}</div></div></div>`;
+    // posiciones
+    const av=p=>{const c=CLASE_C[CLASE_N(p.a)];return `<span class="av2" style="background:color-mix(in srgb,${c} 14%,transparent);color:${c}">${esc(p.tk.replace(/-.*/,'').slice(0,4))}</span>`};
+    h+=`<section class="block"><h2>Mis posiciones <small style="font-size:13px;font-weight:600">Tocá una para ver el análisis</small></h2>
+      <div class="card solo-pc"><div class="tbl"><table class="ptbl"><thead><tr><th>Activo</th><th>Cantidad</th><th>Precio prom.</th><th>Precio</th><th>Hoy</th><th>Valor</th><th>Ganancia</th><th>Peso</th><th>Radar</th></tr></thead><tbody>
+      ${ps.map(p=>`<tr data-ficha="${esc(p.tk)}"><td>${av(p)}<b>${esc(p.tk)}</b> <small>${esc(p.apps.join(', '))}</small></td><td>${nfx(p.und,p.und<1?4:2)}</td><td>${p.pm?usdF2(p.pm):'—'}</td><td>${p.precio!=null?usdF2(p.precio):'—'}</td><td>${chgF(p.ch)}</td><td><b>${usdF2(p.valor??p.costo)}</b></td>
+        <td style="color:${(p.gan??0)>=0?'var(--ok)':'var(--bad)'};font-weight:700">${p.gan!=null?((p.gan>=0?'+':'')+usdF2(p.valor-p.costo)+' · '+(p.gan>=0?'+':'')+nfx(p.gan*100,1)+' %'):'—'}</td><td>${nfx((p.valor??p.costo)/(tot||1)*100,0)} %</td><td>${tagE(p.a&&p.a.estado)}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="card list solo-cel">${ps.map(p=>`<div class="pos" data-ficha="${esc(p.tk)}" style="cursor:pointer">${av(p)}
+        <span class="mid"><span class="t1">${esc(p.tk)} ${tagE(p.a&&p.a.estado)}</span><span class="t2">${nfx(p.und,p.und<1?4:2)} · ${p.precio!=null?usdF2(p.precio):'sin precio'} · ${chgF(p.ch)}</span></span>
+        <span class="amt"><b class="num">${usdF2(p.valor??p.costo)}</b><small style="color:${(p.gan??0)>=0?'var(--ok)':'var(--bad)'}">${p.gan!=null?(p.gan>=0?'+':'')+nfx(p.gan*100,1)+' %':'—'}</small></span></div>`).join('')}</div>
+      <details class="card"><summary style="padding:12px 16px;font-weight:600;cursor:pointer">Ver y borrar operaciones cargadas</summary>${ps.map(p=>`<div class="ops"><b>${esc(p.tk)}</b>${p.ops.map(o=>`<div><span>${o.fecha?fechaCorta(o.fecha)+' '+o.fecha.slice(0,4):''} · ${o.venta?'Venta':'Compra'} ${nfx(o.cant,o.cant<1?4:2)}${o.unid==='cedear'?' CEDEARs':''} · ${usdF2(o.usd||0)}${o.app?' · '+esc(o.app):''}</span>${o.mov_id?'<small>se borra desde Movimientos</small>':`<button class="iconbtn" data-delop="${o.id}" aria-label="Borrar operación">×</button>`}</div>`).join('')}</div>`).join('')}</details></section>`;
+  }
+  // señales
   const sg=senalesParaVos();
-  h+=`<section class="block"><h2>Señales para vos</h2><div class="card list">${sg.length?sg.slice(0,8).map(x=>`<div class="sig2"><span class="bar2" style="background:${x.tipo==='compra'?'var(--ok)':'var(--bad)'}"></span>
-      <span class="mid"><span class="t1">${esc(x.a.tk)} · ${esc((x.a.nombre||'').slice(0,28))} ${tagE(x.a.estado)}</span><span class="t2" style="white-space:normal">${esc(x.txt)} Precio ${usdF2(x.a.precio)}.</span></span>
+  h+=`<section class="block"><h2>Señales para vos <button onclick="window.open('${VALORA}','_blank')">Ver radar</button></h2><div class="card list">${sg.length?sg.slice(0,8).map(x=>`<div class="sig2"><span class="bar2" style="background:${x.tipo==='compra'?'var(--ok)':'var(--bad)'}"></span>
+      <span class="mid" data-ficha="${esc(x.a.tk)}" style="cursor:pointer"><span class="t1">${esc(x.a.tk)} · ${esc((x.a.nombre||'').slice(0,28))} ${tagE(x.a.estado)}</span><span class="t2" style="white-space:normal">${esc(x.txt)} Precio ${usdF2(precioDe(x.a.tk))}.</span></span>
       ${x.tipo==='compra'?`<button class="btn sm" data-comprar="${esc(x.a.tk)}">La compré</button>`:''}</div>`).join(''):`<div class="empty">${R?'Hoy no hay señales para lo que tenés ni para tu perfil.':'Cargando el radar…'}</div>`}</div>
     <p class="note">Comprás en tu app (Nexo, Binance, tu broker) y acá tocás "La compré" para registrarlo.</p></section>`;
-  h+=`<section class="block"><h2>Mi portafolio</h2><div class="card list">${ps.length?ps.map(p=>`<div class="pos"><span class="av">${esc(p.tk.slice(0,4))}</span>
-      <span class="mid"><span class="t1">${esc(p.tk)} ${tagE(p.a&&p.a.estado)}</span><span class="t2">${new Intl.NumberFormat('es-AR',{maximumFractionDigits:6}).format(p.und)} · ${esc(p.apps.join(', ')||'—')}</span></span>
-      <span class="amt"><b class="num">${p.valor!=null?usdF2(p.valor):usdF2(p.costo)}</b>${p.gan!=null?`<small style="color:${p.gan>=0?'var(--ok)':'var(--bad)'}">${p.gan>=0?'+':''}${(p.gan*100).toFixed(1).replace('.',',')} %</small>`:'<small>sin precio</small>'}</span></div>`).join('')
-    :'<div class="empty">Todavía no registraste inversiones. Tocá "Registrar compra", o cargá un Ahorro en Cripto o Inversiones con lo que compraste.</div>'}</div></section>`;
+  h+=vSim();
+  // perfil
   const pf=perfilActual();
   if(pf){const mia={};ps.forEach(p=>mia[p.tk]=(p.valor??p.costo)/(tot||1)*100);
     const gaps=pf.items.filter(i=>i.tk).map(i=>({...i,mio:mia[i.tk]||0,falta:i.pct-(mia[i.tk]||0)})).filter(i=>i.falta>0&&i.estado!=='cara'&&i.estado!=='euforia').sort((a,b)=>b.falta-a.falta).slice(0,3);
@@ -817,12 +926,97 @@ function vInv(){
       <div class="chips">${R.portafolios.map(p=>`<button class="chip" data-perfil="${p.id}" aria-pressed="${p.id===pf.id}">${esc(p.nombre)}</button>`).join('')}</div>
       <div class="card"><p class="note" style="text-align:left;padding:12px 16px 0;margin:0">${esc(pf.idea)}</p>
       ${gaps.length?`<div style="padding:10px 16px"><b>Para tu próximo aporte:</b> ${gaps.map(g=>`${esc(g.tk)} (te falta ${g.falta.toFixed(0)} %)`).join(', ')}.</div>`:''}
-      <div class="tbl"><table class="pj"><thead><tr><th>Activo</th><th>Objetivo</th><th>Vos</th><th>Estado</th></tr></thead><tbody>
-      ${pf.items.map(i=>`<tr><td style="text-transform:none">${i.tk?esc(i.tk):esc(i.rol)}</td><td>${i.pct.toFixed(i.pct%1?1:0)} %</td><td>${i.tk?(mia[i.tk]||0).toFixed(0)+' %':'—'}</td><td>${i.tk?tagE(i.estado):'<small>'+esc(i.detalle||'')+'</small>'}</td></tr>`).join('')}</tbody></table></div></div>
+      <div style="padding:6px 0 10px">${pf.items.map(i=>{const v=i.tk?(mia[i.tk]||0):null,c=v==null?'var(--muted)':Math.abs(v-i.pct)<=5?'var(--ok)':v>i.pct?'var(--warn)':'var(--bad)';
+        return `<div class="cmp"><span title="${esc(i.rol)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.tk?esc(i.tk):esc(i.rol)}</span><span class="tr"><i style="width:${Math.min(100,v||0)}%;background:${c}"></i><b style="left:calc(${Math.min(99,i.pct)}% - 1px)" title="Objetivo ${i.pct} %"></b></span><small class="num" style="text-align:right">${v==null?'':nfx(v,0)+' / '}${nfx(i.pct,0)} %</small></div>`}).join('')}</div>
+      <p class="note" style="padding:0 16px 12px;text-align:left">Barra: lo que tenés · marca negra: objetivo. Verde: en objetivo (±5 puntos) · rojo: te falta · amarillo: te pasaste.</p></div>
       <p class="note">Ejemplo educativo, no asesoramiento. Los nombres cambian según el radar.</p></section>`;
   }
+  // cargar existentes
+  h+=`<details class="card" id="d-pos"><summary style="padding:13px 16px;font-weight:600;cursor:pointer">＋ Ya tenía estas inversiones (cargar sin que cuente como gasto del mes)</summary>
+    <form class="form-grid" id="f-pos"><label class="field">Activo<input id="ps-tk" list="dl-tk2" placeholder="BTC, SOL, KO…" required autocapitalize="characters"></label>
+      <label class="field">Cantidad<input id="ps-cant" inputmode="decimal" placeholder="0" required></label>
+      <datalist id="dl-tk2">${R?Object.values(R.activos).map(a=>`<option value="${esc(a.tk)}">${esc(a.nombre||'')}</option>`).join(''):''}</datalist>
+      <label class="field">Unidad<select id="ps-u"><option value="und">Monedas o acciones</option><option value="cedear">CEDEARs</option></select></label>
+      <label class="field">Ratio CEDEAR<input id="ps-r" inputmode="decimal" placeholder="Solo si son CEDEARs"></label>
+      <label class="field">Precio promedio de compra (US$)<input id="ps-p" inputmode="decimal" placeholder="Por unidad"></label>
+      <label class="field">Desde cuándo<input id="ps-f" type="date" value="${todayStr()}"></label>
+      <label class="field full">App<select id="ps-app">${APPS.map(a=>`<option>${a}</option>`).join('')}</select></label>
+      <button class="btn full" style="grid-column:1/-1">Agregar al portafolio</button></form></details>`;
+  const crM=S.cfg.activos.filter(a=>a.g==='Cripto'),tieneCr=ps.some(p=>p.a&&p.a.clase==='cripto');
+  if(crM.length&&tieneCr)h+=`<div class="banner"><span>Tus cripto ya están en el portafolio, pero también siguen cargadas a mano en el patrimonio (${crM.map(a=>esc(a.n)).join(', ')}). Así se cuentan dos veces.</span><button class="btn sm" data-limpiarcripto="1">Quitar las cargadas a mano</button></div>`;
   return h+vPat();
 }
+/* el patrimonio suma solo el portafolio */
+const _patrimonioBase=patrimonio;
+patrimonio=function(){const p=_patrimonioBase();const ps=posiciones();if(!ps.length)return p;
+  const v=ps.reduce((s,x)=>s+(x.valor??x.costo),0),ars=v*S.cfg.tc.blue;
+  p.act.push({id:'portafolio',n:'Portafolio de inversiones',g:'Inversiones',mon:'USD',v:Math.round(v*100)/100,ars,auto:true});p.ta+=ars;p.neto+=ars;return p};
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-ficha]');if(f&&!e.target.closest('button')){window.open(VALORA+'#'+encodeURIComponent(f.dataset.ficha),'_blank');return}
+  const d=e.target.closest('[data-delop]');if(d){P.ops=(P.ops||[]).filter(o=>o.id!==d.dataset.delop);saveDoc('portafolio');render();toast('Operación borrada');return}
+  if(e.target.closest('[data-limpiarcripto]')){S.cfg.activos=S.cfg.activos.filter(a=>a.g!=='Cripto');saveDoc('config');render();toast('Listo: las cripto quedan solo en el portafolio');return}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='f-pos')return;e.preventDefault();
+  const tk=document.getElementById('ps-tk').value.trim().toUpperCase(),cant=parseMonto(document.getElementById('ps-cant').value);if(!tk||!cant){toast('Completá activo y cantidad');return}
+  const unid=document.getElementById('ps-u').value,ratio=parseMonto(document.getElementById('ps-r').value)||null,pp=parseMonto(document.getElementById('ps-p').value);
+  const und=unid==='cedear'&&ratio?cant/ratio:cant,pr=pp||precioDe(tk)||0;
+  P.ops=(P.ops||[]).concat([{id:uid(),fecha:document.getElementById('ps-f').value||todayStr(),tk,cant,unid,ratio,app:document.getElementById('ps-app').value,venta:false,usd:Math.round(und*pr*100)/100,inicial:true}]);
+  saveDoc('portafolio');render();toast(tk+' agregado al portafolio ✓');
+});
+
+/* ---------- simulador de proyección ---------- */
+const RET={fija:[2,4,5],etf:[0,7,11],acciones:[-2,8,13],arg:[-10,8,25],oro:[-2,4,8],cripto:[-25,12,40]};
+const CLN={fija:'Bonos y liquidez',etf:'ETFs e índices',acciones:'Acciones',arg:'Argentinas',oro:'Oro',cripto:'Cripto'};
+const claseSim=(tk,a)=>!tk?'fija':/^(GLD|IAU|GC=F)$/.test(tk)?'oro':!a?'acciones':a.clase==='cripto'?'cripto':a.clase==='arg'?'arg':a.clase==='oro'?'oro':(a.clase==='global'||a.tipo==='ETF')?'etf':'acciones';
+let SIM={mix:null,ap:null,y:10,sen:true};
+function aporteSugerido(){let t=0,n=0;for(let k=0;k<6;k++){const m=addMonths(ymOf(todayStr()),-k),v=movsOf(m).filter(x=>x.t==='a'&&!x.prev&&esInv(x.cat)).reduce((s,x)=>s+x.ars,0);if(v){t+=v;n++}}return n?Math.round(t/n/S.cfg.tc.blue/10)*10:100}
+function mezcla(id){const w={};
+  if(id==='mio'){const ps=posiciones(),tot=ps.reduce((s,p)=>s+(p.valor??p.costo),0);ps.forEach(p=>{const c=claseSim(p.tk,p.a);w[c]=(w[c]||0)+(p.valor??p.costo)/(tot||1)})}
+  else{const pf=(R&&R.portafolios||[]).find(p=>p.id===id);if(pf)pf.items.forEach(i=>{const c=claseSim(i.tk,radarA(i.tk));w[c]=(w[c]||0)+i.pct/100})}
+  return w}
+function simular(){
+  const ps=posiciones(),ini=ps.reduce((s,p)=>s+(p.valor??p.costo),0),w=mezcla(SIM.mix),ap=+SIM.ap||0,Y=+SIM.y;
+  const tasa=k=>Object.entries(w).reduce((s,[c,p])=>{let r=RET[c][k];if(SIM.sen&&c!=='fija'&&c!=='oro')r+=k===0?1.5:1;return s+p*r},0)/100;
+  const esc3=[0,1,2].map(k=>{const r=Math.pow(1+tasa(k),1/12)-1;let v=ini;const pts=[v];for(let m=1;m<=Y*12;m++){v=v*(1+r)+ap;if(m%12===0)pts.push(v)}return {r:tasa(k),pts}});
+  const apor=[...Array(Y+1)].map((_,i)=>ini+ap*12*i);
+  return {ini,ap,Y,w,esc3,apor};
+}
+function simOut(){
+  const s=simular();if(!Object.keys(s.w).length)return '<div class="empty">Elegí una mezcla: con tu portafolio vacío, probá con un perfil.</div>';
+  const W=560,H=210,Lm=56,T=12,B=24,ch=H-T-B,mx=Math.max(...s.esc3[2].pts,...s.apor)*1.05||1,xx=i=>Lm+i/s.Y*(W-Lm-10),yy=v=>T+ch-v/mx*ch;
+  const ln=a=>a.map((v,i)=>xx(i).toFixed(1)+','+yy(v).toFixed(1)).join(' '),C=['var(--bad)','var(--accent)','var(--ok)'],N=['Pesimista','Base','Optimista'];
+  const st=Math.ceil(s.Y/8),hitos=[1,3,5,10,15,20,30].filter(y=>y<=s.Y);if(!hitos.includes(s.Y))hitos.push(s.Y);
+  const fin=s.esc3.map(e=>e.pts[s.Y]),puesto=s.apor[s.Y];
+  return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${kpi('Ponés en total',usdF2(puesto),'info',`${usdF2(s.ini)} hoy + ${usdF2(s.ap)} por mes`)}
+    ${fin.map((v,k)=>kpi(N[k]+' · '+s.Y+(s.Y===1?' año':' años'),usdF2(v),v>=puesto?(k===0?'warn':'ok'):'bad',(v>=puesto?'+':'')+usdF2(v-puesto)+' · '+nfx(s.esc3[k].r*100,1)+' % anual')).join('')}</div>
+    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Proyección de tus inversiones">
+    ${[0,.5,1].map(k=>`<line x1="${Lm}" x2="${W}" y1="${yy(mx*k)}" y2="${yy(mx*k)}" stroke="var(--line)"/><text x="${Lm-6}" y="${yy(mx*k)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${usdF2(mx*k).replace('US$ ','')}</text>`).join('')}
+    <polygon points="${ln(s.esc3[2].pts)} ${[...s.esc3[0].pts].map((v,i)=>[xx(i),yy(v)]).reverse().map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="var(--accent)" opacity=".08"/>
+    <polyline points="${ln(s.apor)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
+    ${s.esc3.map((e,k)=>`<polyline points="${ln(e.pts)}" fill="none" stroke="${C[k]}" stroke-width="${k===1?3:2}" stroke-linejoin="round"/>`).join('')}
+    ${[...Array(s.Y+1)].map((_,i)=>i%st===0||i===s.Y?`<text x="${xx(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${i===0?'Hoy':'Año '+i}</text>`:'').join('')}</svg></div>
+    <div class="legend">${N.map((n,k)=>`<span><i style="background:${C[k]}"></i>${n}</span>`).join('')}<span><i style="background:var(--muted)"></i>Lo que ponés</span></div>
+    <div class="tbl" style="border-top:1px solid var(--line)"><table class="pj"><thead><tr><th>En</th><th>Ponés</th><th>Pesimista</th><th>Base</th><th>Optimista</th></tr></thead><tbody>
+    ${hitos.map(y=>`<tr><td>${y} ${y===1?'año':'años'}</td><td>${usdF2(s.apor[y])}</td>${s.esc3.map(e=>`<td style="color:${e.pts[y]>=s.apor[y]?'var(--ok)':'var(--bad)'};font-weight:600">${usdF2(e.pts[y])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div style="padding:12px 16px;font-size:13.5px;color:var(--muted)"><b style="color:var(--ink)">Mezcla usada:</b> ${Object.entries(s.w).sort((a,b)=>b[1]-a[1]).map(([c,p])=>`${CLN[c]} ${nfx(p*100,0)} % (${RET[c].join(' / ')} %)`).join(' · ')}</div>`;
+}
+function vSim(){
+  if(SIM.ap==null)SIM.ap=aporteSugerido();if(!SIM.mix)SIM.mix=posiciones(true).length?'mio':(P.perfil||'largo');
+  const ops=[['mio','Mi portafolio actual']].concat((R&&R.portafolios||[]).map(p=>[p.id,'Perfil '+p.nombre]));
+  return `<section class="block" id="sim"><h2>Simulador: ¿cómo irían tus inversiones?</h2><div class="card">
+    <div class="form-grid"><label class="field">Mezcla<select id="sim-mix">${ops.map(([k,l])=>`<option value="${k}" ${SIM.mix===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+      <label class="field">Aporte por mes (US$)<input id="sim-ap" inputmode="decimal" value="${SIM.ap}"></label>
+      <label class="field full">Plazo: <output id="sim-yo">${SIM.y} años</output><input type="range" id="sim-y" min="1" max="30" value="${SIM.y}" style="accent-color:var(--accent)"></label>
+      <label class="toggle full"><span>Seguir las señales del radar<small style="display:block;font-weight:500;color:var(--muted)">Comprar más cuando está barata y no sumar cuando está cara</small></span><input type="checkbox" id="sim-sen" ${SIM.sen?'checked':''}></label></div>
+    <div id="sim-out">${simOut()}</div>
+    <p class="note" style="padding:0 16px 14px;text-align:left">Rendimientos anuales en dólares supuestos por tipo de activo (pesimista / base / optimista), según promedios históricos de largo plazo. "Seguir las señales" suma 1 punto por año en acciones y cripto (1,5 en el pesimista) por comprar con descuento: es un supuesto, no una garantía. Cripto puede caer más del 70 % en un año. Es una simulación educativa, no una promesa de resultados.</p></div></section>`;
+}
+document.addEventListener('input',e=>{const id=e.target.id;if(!/^sim-/.test(id))return;
+  if(id==='sim-y'){SIM.y=+e.target.value;document.getElementById('sim-yo').textContent=SIM.y+(SIM.y===1?' año':' años')}
+  if(id==='sim-ap')SIM.ap=parseMonto(e.target.value);
+  document.getElementById('sim-out').innerHTML=simOut()});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='sim-mix'){SIM.mix=e.target.value;document.getElementById('sim-out').innerHTML=simOut()}if(id==='sim-sen'){SIM.sen=e.target.checked;document.getElementById('sim-out').innerHTML=simOut()}});
 
 boot();
 })();

@@ -127,7 +127,7 @@ def nombre_cripto(a):
 
 
 def main():
-    from fuentes import aaa_fred, dolar_mep, leer_activo  # importa yfinance solo al correr
+    from fuentes import aaa_fred, dolar_mep, leer_activo, mercados  # importa yfinance solo al correr
 
     cfg = cargar_json(RAIZ / "config.json", {})
     reglas = cfg["reglas"]
@@ -236,6 +236,7 @@ def main():
         "errores": errores,
         "activos": activos,
         "miedo_codicia": fng,
+        "mercados": mercados() or previo.get("mercados", []),
         "portafolios": armar_portafolios(activos),
         "senales": historial,
     }

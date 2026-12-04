@@ -55,6 +55,23 @@ def crecimiento(t: yf.Ticker, info: dict):
     return (round(v * 100, 2), "último año") if v is not None else (None, None)
 
 
+MERCADOS = [("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq"), ("^DJI", "Dow Jones"), ("GC=F", "Oro"), ("^MERV", "Merval"), ("^TNX", "Bono 10 años EE.UU.")]
+
+
+def mercados() -> list[dict]:
+    """Índices de referencia para la cinta de la app: valor y cambio del día."""
+    out = []
+    for tk, nom in MERCADOS:
+        try:
+            c = yf.Ticker(tk).history(period="7d")["Close"].dropna()
+            if len(c) >= 2:
+                out.append({"tk": tk, "nombre": nom, "valor": round(float(c.iloc[-1]), 2),
+                            "ch": round((float(c.iloc[-1]) / float(c.iloc[-2]) - 1) * 100, 2)})
+        except Exception as e:  # noqa: BLE001
+            print("mercado", tk, e)
+    return out
+
+
 CONSENSO = {"strong_buy": "Compra fuerte", "buy": "Compra", "hold": "Mantener",
             "underperform": "Debajo del mercado", "sell": "Venta", "none": None}
 
