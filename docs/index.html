@@ -87,14 +87,15 @@ nav.menu a[aria-current="page"]{color:var(--ink);border-color:var(--brand)}
 .counts a{border-radius:10px;padding:12px;background:var(--surface-2)}
 .counts b{display:block;font-size:26px;font-weight:750;line-height:1.1}
 .counts small{font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .opp{padding:14px 16px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s}
 .opp:hover{border-color:var(--brand)}
 .opp .h{display:flex;gap:10px;align-items:center}
 .opp .h div{min-width:0;flex:1}
 .opp .h b,.opp .h small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opp .k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12.5px;color:var(--muted)}
-.opp .k b{display:block;color:var(--ink);font-size:14px}
+.opp .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;font-size:12.5px;color:var(--muted)}
+.opp .k{gap:8px}.opp .k span{min-width:0}
+.opp .k b{display:block;color:var(--ink);font-size:13.5px;white-space:nowrap;letter-spacing:-.01em}
 .say{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
 .say b{color:var(--ink);font-weight:600}
 /* Listado */
@@ -124,6 +125,7 @@ tr:last-child td{border-bottom:0}
 @media (max-width:560px){.fhead .px{margin-left:0;text-align:left;flex-basis:100%}}
 .ftabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
 .ftabs::-webkit-scrollbar{display:none}
+@media (max-width:640px){nav.menu{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.ftabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.ftabs a{padding:10px 11px}}
 .ftabs a{padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .ftabs a[aria-current="page"]{color:var(--ink);border-color:var(--brand)}
 .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
@@ -137,6 +139,7 @@ tr:last-child td{border-bottom:0}
 .verdict{display:flex;flex-direction:column;gap:12px}
 .thermo .bar{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--bad),var(--warn) 42%,var(--ok) 62%,var(--ok))}
 .thermo .bar i{position:absolute;top:-6px;width:6px;height:22px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 3px var(--surface)}
+.thermo .lbl span:nth-child(2){text-align:center}
 .thermo .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:6px;gap:6px}
 .checks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14px}
 .checks li{display:flex;gap:9px;align-items:flex-start}
@@ -221,6 +224,7 @@ setInterval(()=>{if(!document.hidden)refrescarPrecios()},120000);
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route();refrescarPrecios()})
   .catch(()=>{app.innerHTML='<div class="card empty"><b>Todavía no hay datos.</b> La primera corrida automática los genera.</div>'});
 window.addEventListener('hashchange',route);
+let lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>40&&D){lastW=innerWidth;const y=scrollY;route();scrollTo(0,y)}},250)});
 
 function ruta(){const h=decodeURIComponent(location.hash.slice(1));const [a,b]=h.split('/');return {a:a||'',b:b||''}}
 let ultSec='';
@@ -282,7 +286,7 @@ function inicio(){
       <div class="counts"><a href="#acciones"><b class="up">${nC}</b><small>para comprar</small></a><a href="#acciones"><b style="color:var(--mid)">${nJ}</b><small>precio justo</small></a><a href="#acciones"><b class="dn">${nK}</b><small>caras</small></a></div>
       ${PX?`<small style="color:var(--ok);font-weight:600">● Precios de acciones de las ${new Date(PX.actualizado).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${new Date(PX.actualizado).toDateString()===new Date().toDateString()?'':' del '+new Date(PX.actualizado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})} · se actualizan cada 10 min con la rueda abierta</small>`:''}
       <small>${act.length} activos analizados: ${act.filter(a=>a.clase!=='cripto').length} acciones y ETFs, ${act.filter(a=>a.clase==='cripto').length} cripto.</small></div></div>`;
-  if(D.mercados&&D.mercados.length)h=`<div class="tools" style="gap:8px;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap">${D.mercados.map(m=>`<div class="card" style="padding:8px 12px;flex:none;min-width:120px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${m.tk==='^TNX'?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
+  if(D.mercados&&D.mercados.length)h=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px">${D.mercados.map(m=>`<div class="card" style="padding:8px 12px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${m.tk==='^TNX'?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
   h+=`<section><div class="sub"><h2>Oportunidades de hoy</h2><a href="#acciones">Ver todas →</a></div>
     ${acc.length?`<div class="grid">${acc.slice(0,9).map(opp).join('')}</div>`:'<div class="card empty">Hoy ninguna acción ni ETF está en zona de compra. Seguí con tu aporte normal.</div>'}</section>`;
   if(cri.length)h+=`<section><div class="sub"><h2>Cripto para acumular</h2><a href="#cripto">Ver todas →</a></div><div class="grid">${cri.slice(0,6).map(opp).join('')}</div></section>`;
@@ -372,9 +376,9 @@ async function fichaV(a,t){
   if(t==='valoracion')calcDCF();
 }
 function termo(a,c){
-  if(!c&&a.margen!=null){const pos=Math.max(0,Math.min(100,50+a.margen*1.25));
+  if(!c&&a.margen!=null){const pos=Math.max(2,Math.min(98,50+a.margen*1.25));
     return `<div class="thermo"><div class="bar"><i style="left:calc(${pos}% - 3px)"></i></div><div class="lbl"><span>Cara</span><span>Valor justo ${usd(a.valor_justo)}</span><span>Barata</span></div></div>`}
-  if(c&&a.mayer!=null){const pos=Math.max(0,Math.min(100,(2.5-a.mayer)/2*100));
+  if(c&&a.mayer!=null){const pos=Math.max(2,Math.min(98,(2.5-a.mayer)/2*100));
     return `<div class="thermo"><div class="bar"><i style="left:calc(${pos}% - 3px)"></i></div><div class="lbl"><span>Euforia</span><span>Promedio 200 días ${usd(a.ma200)}</span><span>Acumulación</span></div></div>`}
   return '';
 }
@@ -400,25 +404,25 @@ function resumen(a,fc,c,etf){
 function chartPrecio(a){
   const s=a.serie||[];if(s.length<3)return '';
   const ref=a.valor_justo||a.ma200s,lg=a.clase==='cripto',tf=v=>lg?Math.log10(v):v,inv=v=>lg?Math.pow(10,v):v;
-  const W=640,H=220,L=52,R=10,T=12,B=26,vals=s.map(x=>tf(x[1])).concat(ref?[tf(ref)]:[]);
+  const W=Math.round(Math.max(300,Math.min(640,innerWidth-68))),H=220,L=52,R=10,T=12,B=26,vals=s.map(x=>tf(x[1])).concat(ref?[tf(ref)]:[]);
   const mn=Math.min(...vals),mx=Math.max(...vals),pd=(mx-mn)*.06||1,x=i=>L+i/(s.length-1)*(W-L-R),y=v=>T+(1-(tf(v)-mn+pd)/(mx-mn+2*pd))*(H-T-B);
-  const ticks=[0,1,2,3].map(k=>inv(mn+(mx-mn)*k/3)),yrs=s.map((p,i)=>[p[0],i]).filter(([d],i)=>d.endsWith('-01')&&i>0),st=Math.ceil(yrs.length/6)||1;
+  const ticks=[0,1,2,3].map(k=>inv(mn+(mx-mn)*k/3)),yrs=s.map((p,i)=>[p[0],i]).filter(([d],i)=>d.endsWith('-01')&&i>0),st=Math.ceil(yrs.length/(W<450?4:6))||1;
   const pts=s.map((p,i)=>x(i).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ');
   const r1=s.length>12?(s[s.length-1][1]/s[s.length-13][1]-1)*100:null,r5=s.length>60?(Math.pow(s[s.length-1][1]/s[s.length-61][1],1/5)-1)*100:null;
   return `<div class="card pad"><div class="sub"><h3>Precio</h3><small>1 año ${chg(r1)}${r5!=null?' · 5 años '+chg(r5)+' por año':''}</small></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio de ${esc(a.tk)}">
     ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Inter,system-ui">${nf(t,t>=100?0:t<1?3:1)}</text>`).join('')}
-    ${yrs.filter((_,k)=>k%st===0).map(([d,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Inter,system-ui">${d.slice(0,4)}</text>`).join('')}
+    ${yrs.filter((_,k)=>k%st===0).map(([d,i])=>`<text x="${x(i)}" y="${H-8}" text-anchor="${x(i)<36?'start':x(i)>W-36?'end':'middle'}" font-size="11" fill="var(--muted)" font-family="Inter,system-ui">${d.slice(0,4)}</text>`).join('')}
     <polygon points="${x(0)},${H-B} ${pts} ${x(s.length-1)},${H-B}" fill="var(--brand)" opacity=".09"/><polyline points="${pts}" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linejoin="round"/>
     ${ref?`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--mid)" stroke-width="2" stroke-dasharray="6 4"/>`:''}</svg></div>
     <div class="legend"><span><i style="background:var(--brand)"></i>Precio mensual${lg?' (escala logarítmica)':''}</span>${a.valor_justo?'<span><i style="background:var(--mid)"></i>Valor justo hoy</span>':a.ma200s?'<span><i style="background:var(--mid)"></i>Promedio de 200 semanas</span>':''}</div></div>`;
 }
 /* Barras agrupadas genéricas: series=[[nombre,color,[vals]]] */
 function barras(per,series,fmt,alto=200){
-  const W=innerWidth>900?1000:640;alto=innerWidth>900?Math.round(alto*1.15):alto;const H=alto,L=58,R=8,T=14,B=26,all=series.flatMap(s=>s[2]).filter(v=>v!=null);if(!all.length)return '';
+  const W=innerWidth>900?1000:Math.round(Math.max(300,innerWidth-70));alto=innerWidth>900?Math.round(alto*1.15):alto;const H=alto,R=8,T=14,B=26,all=series.flatMap(s=>s[2]).filter(v=>v!=null);if(!all.length)return '';const L=Math.max(40,Math.max(fmt(Math.max(...all)).length,fmt(Math.min(0,...all)).length)*6.4+12);
   const mx=Math.max(0,...all),mn=Math.min(0,...all),rg=(mx-mn)||1,y=v=>T+(mx-v)/rg*(H-T-B),gw=(W-L-R)/per.length,bw=Math.min(34,gw*.75/series.length);
-  const ticks=[mn,mn+rg/2,mx].filter((v,i,a)=>a.indexOf(v)===i);
+  const ticks=[mn,mn+rg/2,mx].filter((v,i,a)=>a.indexOf(v)===i);const xs=Math.max(1,Math.ceil((Math.max(...per.map(p=>String(p).length))*6.6+6)/gw));
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Inter,system-ui">${fmt(t)}</text>`).join('')}
-    ${per.map((p,i)=>{const x0=L+i*gw+(gw-bw*series.length)/2;return series.map(([n,c,vs],j)=>{const v=vs[i];if(v==null)return '';const yy=Math.min(y(v),y(0)),h=Math.max(1,Math.abs(y(v)-y(0)));return `<rect x="${x0+j*bw}" y="${yy}" width="${bw-3}" height="${h}" rx="3" fill="${v<0?'var(--bad)':c}"><title>${esc(n)} ${p}: ${fmt(v)}</title></rect>`}).join('')+`<text x="${L+i*gw+gw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Inter,system-ui">${esc(p)}</text>`}).join('')}
+    ${per.map((p,i)=>{const x0=L+i*gw+(gw-bw*series.length)/2;return series.map(([n,c,vs],j)=>{const v=vs[i];if(v==null)return '';const yy=Math.min(y(v),y(0)),h=Math.max(1,Math.abs(y(v)-y(0)));return `<rect x="${x0+j*bw}" y="${yy}" width="${bw-3}" height="${h}" rx="3" fill="${v<0?'var(--bad)':c}"><title>${esc(n)} ${p}: ${fmt(v)}</title></rect>`}).join('')+(i%xs===0||i===per.length-1&&per.length%xs===1?`<text x="${L+i*gw+gw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Inter,system-ui">${esc(p)}</text>`:'')}).join('')}
     <line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/></svg></div>
     ${series.length>1?`<div class="legend">${series.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</div>`:''}`;
 }

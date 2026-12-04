@@ -77,7 +77,7 @@ section.block{display:flex;flex-direction:column;gap:10px}
 .mov:hover{background:var(--surface-2)}
 .mid{flex:1;min-width:0;display:flex;flex-direction:column}
 .t1{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t2{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .amt{white-space:nowrap;text-align:right}
 .amt.i{color:var(--income)}.amt.a{color:var(--save)}.amt.d{color:var(--debt)}
 .amt small{display:block;font-size:11.5px;font-weight:600}
@@ -153,8 +153,8 @@ table.pj{border-collapse:collapse;width:100%;font-size:13.5px;min-width:420px}
 .kpi{padding:14px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--line)}
 .kpi.ok{border-top-color:var(--ok)}.kpi.warn{border-top-color:var(--warn)}.kpi.bad{border-top-color:var(--bad)}.kpi.info{border-top-color:var(--accent)}
 .kpi small{font-size:12.5px;font-weight:600}
-.kpi .v{font-size:21px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .s{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px}
+.kpi .v{font-size:clamp(16px,4.4vw,21px);letter-spacing:-.01em;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12.5px;font-weight:600;line-height:1.4}
 .kpi .s.ok{color:var(--ok)}.kpi .s.warn{color:var(--warn)}.kpi .s.bad{color:var(--bad)}.kpi .s.info{color:var(--muted)}
 .gauge{position:relative;height:7px;border-radius:99px;background:var(--surface-2)}
 .gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
@@ -387,6 +387,9 @@ function movRow(x,showDate){
     <span class="amt num ${x.t}">${sign}${money(x.ars)}${x.mon!=='ARS'?`<small>${x.mon==='USD'?'US$':'USDT'} ${new Intl.NumberFormat('es-AR').format(x.monto)}</small>`:''}</span></button>`;
 }
 
+const CW=(mx)=>Math.round(Math.max(290,Math.min(mx,innerWidth-34)));
+const AX=(x,W)=>x<36?'start':x>W-36?'end':'middle';
+let lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>40&&typeof F!=='undefined'&&!F&&S){lastW=innerWidth;render()}},250)});
 const LIM=()=>Object.assign({g:30,d:40,a:10,l:10},S.cfg.limites||{});
 function presupuesto(cat){const p=(S.cfg.presup||{})[cat];if(p)return {v:p,auto:false};
   const ms=[1,2,3].map(k=>resumen(addMonths(cur,-k)).cats[cat]||0).filter(v=>v>0);return ms.length?{v:ms.reduce((a,b)=>a+b,0)/ms.length,auto:true}:null}
@@ -419,9 +422,9 @@ function vInicio(){
     const sg=estadoPct(pg,L_.g),sd=estadoPct(pd,L_.d),sa=estadoPct(pa,L_.a,true),sl=pj.libre<0?'bad':estadoPct(pl,L_.l,true);
     const ingOk=r.i>=(pj.ing||0)*.98;
     K=`<div class="kpis">${kpi('Ingresos del mes',short(pj.ing),ingOk?'ok':'warn',ingOk?'● Dentro del plan':'Falta cobrar '+short(r.pIn))}
-      ${kpi('Gastos del mes',short(pj.sal),sg,(sg==='bad'?'Te pasaste: ':'')+pct(pg/100)+' del ingreso · límite '+L_.g+' %',pg,L_.g)}
-      ${kpi('Pagos de deuda',short(pj.deu),sd,pct(pd/100)+' del ingreso · límite '+L_.d+' %',pd,L_.d)}
-      ${kpi('Ahorro e inversión',short(pj.aho),sa,pct(pa/100)+' del ingreso · meta '+L_.a+' %',pa,L_.a)}
+      ${kpi('Gastos del mes',short(pj.sal),sg,(sg==='bad'?'Te pasaste: ':'')+pct(pg/100)+' del ingreso<br><span style="color:var(--muted);font-weight:500">Límite '+L_.g+' %</span>',pg,L_.g)}
+      ${kpi('Pagos de deuda',short(pj.deu),sd,pct(pd/100)+' del ingreso<br><span style="color:var(--muted);font-weight:500">Límite '+L_.d+' %</span>',pd,L_.d)}
+      ${kpi('Ahorro e inversión',short(pj.aho),sa,pct(pa/100)+' del ingreso<br><span style="color:var(--muted);font-weight:500">Meta '+L_.a+' %</span>',pa,L_.a)}
       ${kpi('Flujo disponible',short(pj.libre),sl,pj.libre<0?'Te faltan '+short(-pj.libre):pct(pl/100)+' del ingreso',Math.max(0,pl),L_.l)}</div>`}
   L+=avisoPlace();
   if(r.prevCount){const hechos=r.prevCount-r.pend.length;
@@ -444,14 +447,14 @@ function vInicio(){
 function avisoPlace(){return ''}
 function graficoAnual(){
   const y=cur.slice(0,4),p=proyeccion(y+'-01',12);if(!p.some(x=>!x.vacio))return '';
-  const W=560,H=200,Lm=46,T=12,B=26,ch=H-T-B,gw=(W-Lm)/12,bw=Math.min(14,gw/2.6);
+  const W=CW(560),H=200,Lm=46,T=12,B=26,ch=H-T-B,gw=(W-Lm)/12,bw=Math.min(14,gw/2.6);
   const mx=Math.max(...p.map(x=>Math.max(x.ing,x.sal+x.deu+x.aho)))||1,yy=v=>T+ch-v/mx*ch;
   let g='';[0,.5,1].forEach(k=>{const v=mx*k;g+=`<line x1="${Lm}" x2="${W}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="${Lm-6}" y="${yy(v)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${short(v).replace('$ ','')}</text>`});
   p.forEach((x,k)=>{const cx=Lm+k*gw+gw/2,fut=x.m>ymOf(todayStr()),op=fut?'opacity=".45"':'';
     if(x.ing)g+=`<rect x="${cx-bw-1}" y="${yy(x.ing)}" width="${bw}" height="${x.ing/mx*ch}" rx="3" fill="var(--accent)" ${op}><title>${mShort(x.m)} · entró ${money(x.ing)}</title></rect>`;
     let b0=0;[['deu','var(--debt)'],['sal','var(--bad)'],['aho','var(--save)']].forEach(([k2,c])=>{const v=x[k2];if(!v)return;g+=`<rect x="${cx+1}" y="${yy(b0+v)}" width="${bw}" height="${v/mx*ch}" fill="${c}" ${op}><title>${mShort(x.m)} · ${money(v)}</title></rect>`;b0+=v});
     if(!x.vacio&&x.libre<0)g+=`<circle cx="${cx}" cy="${T+2}" r="3.5" fill="var(--bad)"><title>Salió más de lo que entró</title></circle>`;
-    g+=`<text x="${cx}" y="${H-7}" text-anchor="middle" font-size="11" fill="${x.m===cur?'var(--ink)':'var(--muted)'}" font-weight="${x.m===cur?800:500}" font-family="Inter,system-ui">${MES3[k][0].toUpperCase()+MES3[k].slice(1)}</text>`});
+    g+=`<text x="${cx}" y="${H-7}" text-anchor="middle" font-size="11" fill="${x.m===cur?'var(--ink)':'var(--muted)'}" font-weight="${x.m===cur?800:500}" font-family="Inter,system-ui">${gw<28?MES3[k][0].toUpperCase():MES3[k][0].toUpperCase()+MES3[k].slice(1)}</text>`});
   const tot=p.filter(x=>!x.vacio&&x.m<=ymOf(todayStr())),ti=tot.reduce((s,x)=>s+x.ing,0),ts=tot.reduce((s,x)=>s+x.sal+x.deu+x.aho,0);
   return `<section class="block"><h2>Flujo del año ${y}</h2><div class="card"><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos y salidas por mes">${g}</svg></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Ingresos</span><span><i style="background:var(--debt)"></i>Deudas</span><span><i style="background:var(--bad)"></i>Gastos</span><span><i style="background:var(--save)"></i>Ahorro</span><span>Más claro: previsto</span></div>
@@ -495,7 +498,7 @@ function bloquePct(r){
 }
 function vProy(){
   const p=proyeccion(cur,6);if(!p.some(x=>!x.vacio))return '';
-  const W=330,H=150,T=10,B=24,ch=H-T-B,gw=W/p.length,bw=15;
+  const W=CW(560),H=170,T=10,B=24,ch=H-T-B,gw=W/p.length,bw=Math.min(22,gw/4);
   const mx=Math.max(...p.map(x=>Math.max(x.ing,x.sal+x.deu+x.aho)))||1,y=v=>T+ch-v/mx*ch;
   let bars='';p.forEach((x,k)=>{const cx=k*gw+gw/2,op=x.m===cur?'':'opacity=".6"';
     bars+=`<rect x="${cx-bw-1}" y="${y(x.ing)}" width="${bw}" height="${x.ing/mx*ch}" rx="4" fill="var(--income)" ${op}><title>Ingresos ${money(x.ing)}</title></rect>`;
@@ -558,7 +561,7 @@ function evolDeuda(pres){
     if(m<=hoy)s=ini-pagos.filter(x=>ymOf(x.fecha)<=m).reduce((a,b)=>a+b.ars,0);
     else{s=pts[pts.length-1].s-pres.filter(x=>x.s.saldo>0).reduce((a,x)=>a+(x.d.cuota||0),0)}
     pts.push({m,s:Math.max(0,s),fut:m>hoy});if(s<=0)break}
-  const W=560,H=170,Lm=48,T=10,B=24,ch=H-T-B,mx=ini,xx=i=>Lm+i/(Math.max(1,pts.length-1))*(W-Lm-8),yy=v=>T+ch-v/mx*ch;
+  const W=CW(560),H=170,Lm=48,T=10,B=24,ch=H-T-B,mx=ini,xx=i=>Lm+i/(Math.max(1,pts.length-1))*(W-Lm-8),yy=v=>T+ch-v/mx*ch;
   const real=pts.filter(p=>!p.fut),fut=pts.filter((p,i)=>p.fut||i===real.length-1);
   const line=a=>a.map(p=>xx(pts.indexOf(p)).toFixed(1)+','+yy(p.s).toFixed(1)).join(' ');
   const fin=pts[pts.length-1];
@@ -567,7 +570,7 @@ function evolDeuda(pres){
     <polygon points="${xx(0)},${T+ch} ${line(real)} ${xx(real.length-1)},${T+ch}" fill="var(--debt)" opacity=".12"/>
     <polyline points="${line(real)}" fill="none" stroke="var(--debt)" stroke-width="2.6" stroke-linejoin="round"/>
     ${fut.length>1?`<polyline points="${line(fut)}" fill="none" stroke="var(--debt)" stroke-width="2.2" stroke-dasharray="5 5" opacity=".7"/>`:''}
-    ${pts.map((p,i)=>i%Math.ceil(pts.length/8)===0?`<text x="${xx(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${mShort(p.m)}</text>`:'').join('')}</svg></div>
+    ${pts.map((p,i)=>i%Math.ceil(pts.length/(W<450?5:8))===0?`<text x="${xx(i)}" y="${H-6}" text-anchor="${AX(xx(i),W)}" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${mShort(p.m)}</text>`:'').join('')}</svg></div>
     <div class="legend"><span><i style="background:var(--debt)"></i>Lo que debés</span><span>Punteado: proyección pagando las cuotas</span>${fin&&fin.s<=0?`<span style="color:var(--ok);font-weight:700">Libre de deudas en ${mLabel(fin.m)}</span>`:''}</div></div></section>`;
 }
 function vPat(){
@@ -783,8 +786,9 @@ const CLASE_N=a=>!a?'Otros':a.clase==='cripto'?'Cripto':a.clase==='global'||a.cl
 const CLASE_C={'Cripto':'#C98A3A','Acciones':'#3D5A80','ETFs y oro':'#2E8B57','Otros':'#8D99AE'};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
-.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.strip::-webkit-scrollbar{display:none}
-.tick{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:118px}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,128px),1fr));gap:8px}.strip::-webkit-scrollbar{display:none}
+.tick{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.tick b{white-space:nowrap}
 .tick small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em}.tick b{font-size:15px;font-variant-numeric:tabular-nums}
 .live{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#9FE3BE}
 .live i{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
@@ -862,15 +866,15 @@ function graficoEvol(ps){
   const pts=meses.map(m=>{let val=0,inv=0;const q={};ops.filter(o=>ymOf(o.fecha||hoy)<=m).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(o=>{const u=o.unid==='cedear'&&o.ratio?o.cant/o.ratio:o.cant;const x=q[o.tk]=q[o.tk]||{u:0,c:0};
       if(o.venta){const pm=x.u?x.c/x.u:0;x.u-=u;x.c-=pm*u}else{x.u+=u;x.c+=o.usd||0}});
     Object.entries(q).forEach(([tk,x])=>{if(x.u<=0)return;inv+=x.c;const pr=m===hoy?precioDe(tk):precioMes(tk,m);val+=pr!=null?x.u*pr:x.c});return {m,val,inv}});
-  const W=560,H=190,Lm=52,T=12,B=24,ch=H-T-B,mx=Math.max(...pts.map(p=>Math.max(p.val,p.inv)))*1.08||1,xx=i=>Lm+i/(pts.length-1)*(W-Lm-8),yy=v=>T+ch-v/mx*ch;
+  const W=CW(560),H=190,Lm=52,T=12,B=24,ch=H-T-B,mx=Math.max(...pts.map(p=>Math.max(p.val,p.inv)))*1.08||1,xx=i=>Lm+i/(pts.length-1)*(W-Lm-8),yy=v=>T+ch-v/mx*ch;
   const ln=k=>pts.map((p,i)=>xx(i).toFixed(1)+','+yy(p[k]).toFixed(1)).join(' ');
-  const st=Math.ceil(pts.length/7);
+  const st=Math.ceil(pts.length/(W<450?4:7));
   return `<div class="card"><div style="padding:14px 16px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0;font-size:15px">Evolución de tu portafolio</h3><small>Valor a fin de cada mes</small></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del portafolio">
     ${[0,.5,1].map(k=>`<line x1="${Lm}" x2="${W}" y1="${yy(mx*k)}" y2="${yy(mx*k)}" stroke="var(--line)"/><text x="${Lm-6}" y="${yy(mx*k)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${usdF2(mx*k).replace('US$ ','')}</text>`).join('')}
     <polygon points="${xx(0)},${T+ch} ${ln('val')} ${xx(pts.length-1)},${T+ch}" fill="var(--accent)" opacity=".1"/>
     <polyline points="${ln('inv')}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
     <polyline points="${ln('val')}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"/>
-    ${pts.map((p,i)=>i%st===0||i===pts.length-1?`<text x="${xx(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${mShort(p.m)}</text>`:'').join('')}</svg></div>
+    ${pts.map((p,i)=>i%st===0||i===pts.length-1?`<text x="${xx(i)}" y="${H-6}" text-anchor="${AX(xx(i),W)}" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${mShort(p.m)}</text>`:'').join('')}</svg></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Valor</span><span><i style="background:var(--muted)"></i>Lo que pusiste</span></div></div>`;
 }
 
@@ -986,9 +990,9 @@ function simular(){
 }
 function simOut(){
   const s=simular();if(!Object.keys(s.w).length)return '<div class="empty">Elegí una mezcla: con tu portafolio vacío, probá con un perfil.</div>';
-  const W=560,H=210,Lm=56,T=12,B=24,ch=H-T-B,mx=Math.max(...s.esc3[2].pts,...s.apor)*1.05||1,xx=i=>Lm+i/s.Y*(W-Lm-10),yy=v=>T+ch-v/mx*ch;
+  const W=CW(560),H=210,Lm=56,T=12,B=24,ch=H-T-B,mx=Math.max(...s.esc3[2].pts,...s.apor)*1.05||1,xx=i=>Lm+i/s.Y*(W-Lm-10),yy=v=>T+ch-v/mx*ch;
   const ln=a=>a.map((v,i)=>xx(i).toFixed(1)+','+yy(v).toFixed(1)).join(' '),C=['var(--bad)','var(--accent)','var(--ok)'],N=['Pesimista','Base','Optimista'];
-  const st=Math.ceil(s.Y/8),hitos=[1,3,5,10,15,20,30].filter(y=>y<=s.Y);if(!hitos.includes(s.Y))hitos.push(s.Y);
+  const st=Math.ceil(s.Y/(W<450?4:8)),hitos=[1,3,5,10,15,20,30].filter(y=>y<=s.Y);if(!hitos.includes(s.Y))hitos.push(s.Y);
   const fin=s.esc3.map(e=>e.pts[s.Y]),puesto=s.apor[s.Y];
   return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${kpi('Ponés en total',usdF2(puesto),'info',`${usdF2(s.ini)} hoy + ${usdF2(s.ap)} por mes`)}
     ${fin.map((v,k)=>kpi(N[k]+' · '+s.Y+(s.Y===1?' año':' años'),usdF2(v),v>=puesto?(k===0?'warn':'ok'):'bad',(v>=puesto?'+':'')+usdF2(v-puesto)+' · '+nfx(s.esc3[k].r*100,1)+' % anual')).join('')}</div>
@@ -997,7 +1001,7 @@ function simOut(){
     <polygon points="${ln(s.esc3[2].pts)} ${[...s.esc3[0].pts].map((v,i)=>[xx(i),yy(v)]).reverse().map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="var(--accent)" opacity=".08"/>
     <polyline points="${ln(s.apor)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
     ${s.esc3.map((e,k)=>`<polyline points="${ln(e.pts)}" fill="none" stroke="${C[k]}" stroke-width="${k===1?3:2}" stroke-linejoin="round"/>`).join('')}
-    ${[...Array(s.Y+1)].map((_,i)=>i%st===0||i===s.Y?`<text x="${xx(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${i===0?'Hoy':'Año '+i}</text>`:'').join('')}</svg></div>
+    ${[...Array(s.Y+1)].map((_,i)=>(i%st===0&&s.Y-i>=st/2)||i===s.Y?`<text x="${xx(i)}" y="${H-6}" text-anchor="${AX(xx(i),W)}" font-size="10.5" fill="var(--muted)" font-family="Inter,system-ui">${i===0?'Hoy':'Año '+i}</text>`:'').join('')}</svg></div>
     <div class="legend">${N.map((n,k)=>`<span><i style="background:${C[k]}"></i>${n}</span>`).join('')}<span><i style="background:var(--muted)"></i>Lo que ponés</span></div>
     <div class="tbl" style="border-top:1px solid var(--line)"><table class="pj"><thead><tr><th>En</th><th>Ponés</th><th>Pesimista</th><th>Base</th><th>Optimista</th></tr></thead><tbody>
     ${hitos.map(y=>`<tr><td>${y} ${y===1?'año':'años'}</td><td>${usdF2(s.apor[y])}</td>${s.esc3.map(e=>`<td style="color:${e.pts[y]>=s.apor[y]?'var(--ok)':'var(--bad)'};font-weight:600">${usdF2(e.pts[y])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
