@@ -40,7 +40,7 @@ def es_estable(m: dict) -> bool:
         return True
     # Fondos tokenizados (money market, letras del Tesoro): no son cripto, rinden como un plazo fijo.
     nom = (m.get("name") or "").lower()
-    if any(w in nom for w in ("fund", "overnight", "treasury", "money market", "t-bill")):
+    if any(w in nom for w in ("fund", "overnight", "treasury", "money market", "t-bill", "dollar yield", "usyc", "tether gold", "pax gold")):
         return True
     p = num(m.get("current_price"))
     ch = num(m.get("price_change_percentage_30d_in_currency"))
