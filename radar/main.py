@@ -153,6 +153,8 @@ def main():
         try:
             a = leer_activo(tk, aaa, cfg, hoy)
             fc = a.pop("_ficha", None)
+            if fc and a.get("serie"):  # la serie de precios va en la ficha: data.json queda liviano
+                fc["serie"] = a.pop("serie")
             if fc:
                 FICHAS.mkdir(parents=True, exist_ok=True)
                 (FICHAS / f"{tk}.json").write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

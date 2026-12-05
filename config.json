@@ -15,12 +15,12 @@
   {
    "tk": "KO",
    "clase": "div",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "PEP",
    "clase": "div",
-   "ratio": null
+   "ratio": 18.0
   },
   {
    "tk": "PG",
@@ -30,7 +30,7 @@
   {
    "tk": "JNJ",
    "clase": "div",
-   "ratio": null
+   "ratio": 15.0
   },
   {
    "tk": "ABBV",
@@ -40,17 +40,17 @@
   {
    "tk": "MCD",
    "clase": "div",
-   "ratio": null
+   "ratio": 24.0
   },
   {
    "tk": "CVX",
    "clase": "div",
-   "ratio": null
+   "ratio": 16.0
   },
   {
    "tk": "XOM",
    "clase": "div",
-   "ratio": null
+   "ratio": 10.0
   },
   {
    "tk": "TXN",
@@ -60,72 +60,72 @@
   {
    "tk": "MRK",
    "clase": "div",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "PFE",
    "clase": "div",
-   "ratio": null
+   "ratio": 4.0
   },
   {
    "tk": "T",
    "clase": "div",
-   "ratio": null
+   "ratio": 3.0
   },
   {
    "tk": "VZ",
    "clase": "div",
-   "ratio": null
+   "ratio": 4.0
   },
   {
    "tk": "MO",
    "clase": "div",
-   "ratio": null
+   "ratio": 4.0
   },
   {
    "tk": "PM",
    "clase": "div",
-   "ratio": null
+   "ratio": 18.0
   },
   {
    "tk": "IBM",
    "clase": "div",
-   "ratio": null
+   "ratio": 15.0
   },
   {
    "tk": "CSCO",
    "clase": "div",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "WMT",
    "clase": "div",
-   "ratio": null
+   "ratio": 18.0
   },
   {
    "tk": "HD",
    "clase": "div",
-   "ratio": null
+   "ratio": 32.0
   },
   {
    "tk": "MMM",
    "clase": "div",
-   "ratio": null
+   "ratio": 10.0
   },
   {
    "tk": "KMB",
    "clase": "div",
-   "ratio": null
+   "ratio": 6.0
   },
   {
    "tk": "CL",
    "clase": "div",
-   "ratio": null
+   "ratio": 3.0
   },
   {
    "tk": "O",
    "clase": "div",
-   "ratio": null
+   "ratio": 13.0
   },
   {
    "tk": "UPS",
@@ -135,7 +135,7 @@
   {
    "tk": "BMY",
    "clase": "div",
-   "ratio": null
+   "ratio": 3.0
   },
   {
    "tk": "GIS",
@@ -145,182 +145,182 @@
   {
    "tk": "SBUX",
    "clase": "div",
-   "ratio": null
+   "ratio": 12.0
   },
   {
    "tk": "TGT",
    "clase": "div",
-   "ratio": null
+   "ratio": 24.0
   },
   {
    "tk": "AAPL",
    "clase": "accion",
-   "ratio": null
+   "ratio": 20.0
   },
   {
    "tk": "MSFT",
    "clase": "accion",
-   "ratio": null
+   "ratio": 30.0
   },
   {
    "tk": "GOOGL",
    "clase": "accion",
-   "ratio": null
+   "ratio": 58.0
   },
   {
    "tk": "AMZN",
    "clase": "accion",
-   "ratio": null
+   "ratio": 144.0
   },
   {
    "tk": "NVDA",
    "clase": "accion",
-   "ratio": null
+   "ratio": 24.0
   },
   {
    "tk": "META",
    "clase": "accion",
-   "ratio": null
+   "ratio": 24.0
   },
   {
    "tk": "TSLA",
    "clase": "accion",
-   "ratio": null
+   "ratio": 15.0
   },
   {
    "tk": "BRK-B",
    "clase": "accion",
-   "ratio": null
+   "ratio": 22.0
   },
   {
    "tk": "JPM",
    "clase": "accion",
-   "ratio": null
+   "ratio": 15.0
   },
   {
    "tk": "V",
    "clase": "accion",
-   "ratio": null
+   "ratio": 18.0
   },
   {
    "tk": "MA",
    "clase": "accion",
-   "ratio": null
+   "ratio": 33.0
   },
   {
    "tk": "AVGO",
    "clase": "accion",
-   "ratio": null
+   "ratio": 39.0
   },
   {
    "tk": "ORCL",
    "clase": "accion",
-   "ratio": null
+   "ratio": 3.0
   },
   {
    "tk": "AMD",
    "clase": "accion",
-   "ratio": null
+   "ratio": 10.0
   },
   {
    "tk": "ADBE",
    "clase": "accion",
-   "ratio": null
+   "ratio": 44.0
   },
   {
    "tk": "CRM",
    "clase": "accion",
-   "ratio": null
+   "ratio": 18.0
   },
   {
    "tk": "NFLX",
    "clase": "accion",
-   "ratio": null
+   "ratio": 48.0
   },
   {
    "tk": "COST",
    "clase": "accion",
-   "ratio": null
+   "ratio": 48.0
   },
   {
    "tk": "LLY",
    "clase": "accion",
-   "ratio": null
+   "ratio": 56.0
   },
   {
    "tk": "UNH",
    "clase": "accion",
-   "ratio": null
+   "ratio": 33.0
   },
   {
    "tk": "DIS",
    "clase": "accion",
-   "ratio": null
+   "ratio": 12.0
   },
   {
    "tk": "NKE",
    "clase": "accion",
-   "ratio": null
+   "ratio": 12.0
   },
   {
    "tk": "INTC",
    "clase": "accion",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "QCOM",
    "clase": "accion",
-   "ratio": null
+   "ratio": 11.0
   },
   {
    "tk": "PYPL",
    "clase": "accion",
-   "ratio": null
+   "ratio": 8.0
   },
   {
    "tk": "UBER",
    "clase": "accion",
-   "ratio": null
+   "ratio": 2.0
   },
   {
    "tk": "SHOP",
    "clase": "accion",
-   "ratio": null
+   "ratio": 107.0
   },
   {
    "tk": "BABA",
    "clase": "accion",
-   "ratio": null
+   "ratio": 9.0
   },
   {
    "tk": "MELI",
    "clase": "accion",
-   "ratio": null
+   "ratio": 120.0
   },
   {
    "tk": "BA",
    "clase": "accion",
-   "ratio": null
+   "ratio": 24.0
   },
   {
    "tk": "CAT",
    "clase": "accion",
-   "ratio": null
+   "ratio": 20.0
   },
   {
    "tk": "DE",
    "clase": "accion",
-   "ratio": null
+   "ratio": 40.0
   },
   {
    "tk": "GE",
    "clase": "accion",
-   "ratio": null
+   "ratio": 8.0
   },
   {
    "tk": "GS",
    "clase": "accion",
-   "ratio": null
+   "ratio": 13.0
   },
   {
    "tk": "BAC",
@@ -330,57 +330,57 @@
   {
    "tk": "C",
    "clase": "accion",
-   "ratio": null
+   "ratio": 3.0
   },
   {
    "tk": "WFC",
    "clase": "accion",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "SPOT",
    "clase": "accion",
-   "ratio": null
+   "ratio": 28.0
   },
   {
    "tk": "PLTR",
    "clase": "accion",
-   "ratio": null
+   "ratio": 3.0
   },
   {
    "tk": "COIN",
    "clase": "accion",
-   "ratio": null
+   "ratio": 27.0
   },
   {
    "tk": "ABNB",
    "clase": "accion",
-   "ratio": null
+   "ratio": 15.0
   },
   {
    "tk": "MU",
    "clase": "accion",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "TSM",
    "clase": "accion",
-   "ratio": null
+   "ratio": 9.0
   },
   {
    "tk": "ASML",
    "clase": "accion",
-   "ratio": null
+   "ratio": 146.0
   },
   {
    "tk": "SONY",
    "clase": "accion",
-   "ratio": null
+   "ratio": 8.0
   },
   {
    "tk": "NU",
    "clase": "accion",
-   "ratio": null
+   "ratio": 2.0
   },
   {
    "tk": "YPF",
@@ -445,7 +445,7 @@
   {
    "tk": "VIST",
    "clase": "arg",
-   "ratio": null
+   "ratio": 3.0
   },
   {
    "tk": "IRS",
@@ -455,27 +455,27 @@
   {
    "tk": "SPY",
    "clase": "global",
-   "ratio": null
+   "ratio": 60.0
   },
   {
    "tk": "QQQ",
    "clase": "global",
-   "ratio": null
+   "ratio": 20.0
   },
   {
    "tk": "DIA",
    "clase": "global",
-   "ratio": null
+   "ratio": 20.0
   },
   {
    "tk": "IWM",
    "clase": "global",
-   "ratio": null
+   "ratio": 10.0
   },
   {
    "tk": "VIG",
    "clase": "global",
-   "ratio": null
+   "ratio": 39.0
   },
   {
    "tk": "SCHD",
@@ -485,7 +485,7 @@
   {
    "tk": "VEA",
    "clase": "global",
-   "ratio": null
+   "ratio": 10.0
   },
   {
    "tk": "VWO",
@@ -495,47 +495,47 @@
   {
    "tk": "EEM",
    "clase": "global",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "EWZ",
    "clase": "global",
-   "ratio": null
+   "ratio": 2.0
   },
   {
    "tk": "XLE",
    "clase": "global",
-   "ratio": null
+   "ratio": 2.0
   },
   {
    "tk": "XLF",
    "clase": "global",
-   "ratio": null
+   "ratio": 2.0
   },
   {
    "tk": "XLK",
    "clase": "global",
-   "ratio": null
+   "ratio": 46.0
   },
   {
    "tk": "XLV",
    "clase": "global",
-   "ratio": null
+   "ratio": 29.0
   },
   {
    "tk": "XLP",
    "clase": "global",
-   "ratio": null
+   "ratio": 16.0
   },
   {
    "tk": "SMH",
    "clase": "global",
-   "ratio": null
+   "ratio": 50.0
   },
   {
    "tk": "ARKK",
    "clase": "global",
-   "ratio": null
+   "ratio": 10.0
   },
   {
    "tk": "TLT",
@@ -545,31 +545,1661 @@
   {
    "tk": "IBIT",
    "clase": "global",
-   "ratio": null
+   "ratio": 10.0
   },
   {
    "tk": "ETHA",
    "clase": "global",
-   "ratio": null
+   "ratio": 5.0
   },
   {
    "tk": "GLD",
    "clase": "oro",
-   "ratio": null
+   "ratio": 50.0
   },
   {
    "tk": "SLV",
    "clase": "oro",
-   "ratio": null
+   "ratio": 6.0
   },
   {
    "tk": "GDX",
    "clase": "oro",
+   "ratio": 10.0
+  },
+  {
+   "tk": "AAL",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "AAP",
+   "clase": "accion",
+   "ratio": 14.0
+  },
+  {
+   "tk": "ABEV",
+   "clase": "accion",
+   "ratio": 0.3333
+  },
+  {
+   "tk": "ABT",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "ACN",
+   "clase": "accion",
+   "ratio": 75.0
+  },
+  {
+   "tk": "ACWI",
+   "clase": "global",
+   "ratio": 26.0
+  },
+  {
+   "tk": "AGRO",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ADI",
+   "clase": "accion",
+   "ratio": 15.0
+  },
+  {
+   "tk": "ADP",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "AEG",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "AEM",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "AI",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "AIG",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "AKO-B",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ALAB",
+   "clase": "accion",
+   "ratio": 44.0
+  },
+  {
+   "tk": "AMAT",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "AMGN",
+   "clase": "accion",
+   "ratio": 30.0
+  },
+  {
+   "tk": "AMX",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ANET",
+   "clase": "accion",
+   "ratio": 29.0
+  },
+  {
+   "tk": "ANF",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ARCO",
+   "clase": "accion",
+   "ratio": 0.5
+  },
+  {
+   "tk": "ARM",
+   "clase": "accion",
+   "ratio": 27.0
+  },
+  {
+   "tk": "ASR",
+   "clase": "accion",
+   "ratio": 20.0
+  },
+  {
+   "tk": "ASTS",
+   "clase": "accion",
+   "ratio": 15.0
+  },
+  {
+   "tk": "AVY",
+   "clase": "accion",
+   "ratio": 18.0
+  },
+  {
+   "tk": "AXP",
+   "clase": "accion",
+   "ratio": 15.0
+  },
+  {
+   "tk": "AZN",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "B",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "BB",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "BBD",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "BBV",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "BCS",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "BHP",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "BIDU",
+   "clase": "accion",
+   "ratio": 11.0
+  },
+  {
+   "tk": "BIOX",
+   "clase": "arg",
+   "ratio": 1.0
+  },
+  {
+   "tk": "BK",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "BKNG",
+   "clase": "accion",
+   "ratio": 700.0
+  },
+  {
+   "tk": "BKR",
+   "clase": "accion",
+   "ratio": 7.0
+  },
+  {
+   "tk": "BMNR",
+   "clase": "accion",
+   "ratio": 8.0
+  },
+  {
+   "tk": "BP",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "BRFS",
+   "clase": "accion",
+   "ratio": 0.3333
+  },
+  {
+   "tk": "BSBR",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "BX",
+   "clase": "accion",
+   "ratio": 30.0
+  },
+  {
+   "tk": "CAAP",
+   "clase": "arg",
+   "ratio": 0.25
+  },
+  {
+   "tk": "CAH",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "CAJ",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "CAR",
+   "clase": "accion",
+   "ratio": 26.0
+  },
+  {
+   "tk": "CCJ",
+   "clase": "accion",
+   "ratio": 23.0
+  },
+  {
+   "tk": "CCL",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "CDE",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "CEG",
+   "clase": "accion",
+   "ratio": 45.0
+  },
+  {
+   "tk": "CIBR",
+   "clase": "global",
+   "ratio": 10.0
+  },
+  {
+   "tk": "CLS",
+   "clase": "accion",
+   "ratio": 20.0
+  },
+  {
+   "tk": "COP",
+   "clase": "accion",
+   "ratio": 25.0
+  },
+  {
+   "tk": "COPX",
+   "clase": "global",
+   "ratio": 14.0
+  },
+  {
+   "tk": "CORN",
+   "clase": "global",
+   "ratio": 4.0
+  },
+  {
+   "tk": "CRWD",
+   "clase": "accion",
+   "ratio": 79.0
+  },
+  {
+   "tk": "CRWV",
+   "clase": "accion",
+   "ratio": 27.0
+  },
+  {
+   "tk": "CVS",
+   "clase": "accion",
+   "ratio": 15.0
+  },
+  {
+   "tk": "CX",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "DAL",
+   "clase": "accion",
+   "ratio": 8.0
+  },
+  {
+   "tk": "DD",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "DECK",
+   "clase": "accion",
+   "ratio": 25.0
+  },
+  {
+   "tk": "DELL",
+   "clase": "accion",
+   "ratio": 74.0
+  },
+  {
+   "tk": "DEO",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "DHR",
+   "clase": "accion",
+   "ratio": 54.0
+  },
+  {
+   "tk": "DOCU",
+   "clase": "accion",
+   "ratio": 22.0
+  },
+  {
+   "tk": "DOW",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "E",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "EA",
+   "clase": "accion",
+   "ratio": 14.0
+  },
+  {
+   "tk": "EBAY",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "EBR",
+   "clase": "accion",
+   "ratio": 0.25
+  },
+  {
+   "tk": "ECL",
+   "clase": "accion",
+   "ratio": 56.0
+  },
+  {
+   "tk": "EFA",
+   "clase": "global",
+   "ratio": 18.0
+  },
+  {
+   "tk": "EFX",
+   "clase": "accion",
+   "ratio": 16.0
+  },
+  {
+   "tk": "EQNR",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "ERIC",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "ERJ",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ESGU",
+   "clase": "global",
+   "ratio": 30.0
+  },
+  {
+   "tk": "ETSY",
+   "clase": "accion",
+   "ratio": 16.0
+  },
+  {
+   "tk": "EWJ",
+   "clase": "global",
+   "ratio": 14.0
+  },
+  {
+   "tk": "EWY",
+   "clase": "global",
+   "ratio": 50.0
+  },
+  {
+   "tk": "F",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "FCX",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "FDX",
+   "clase": "accion",
+   "ratio": 10.0
+  },
+  {
+   "tk": "FISV",
+   "clase": "accion",
+   "ratio": 11.0
+  },
+  {
+   "tk": "FMX",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "FSLR",
+   "clase": "accion",
+   "ratio": 18.0
+  },
+  {
+   "tk": "FXI",
+   "clase": "global",
+   "ratio": 5.0
+  },
+  {
+   "tk": "GEV",
+   "clase": "accion",
+   "ratio": 180.0
+  },
+  {
+   "tk": "GFI",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "GGB",
+   "clase": "accion",
+   "ratio": 0.25
+  },
+  {
+   "tk": "GILD",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "GLNG",
+   "clase": "accion",
+   "ratio": 10.0
+  },
+  {
+   "tk": "GLOB",
+   "clase": "arg",
+   "ratio": 18.0
+  },
+  {
+   "tk": "GLW",
+   "clase": "accion",
+   "ratio": 41.0
+  },
+  {
+   "tk": "GM",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "GPRK",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "GRMN",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "GSG",
+   "clase": "global",
+   "ratio": 6.0
+  },
+  {
+   "tk": "GSK",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "GT",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "HAL",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "HDB",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "HIMS",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "HL",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "HMC",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "HMY",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "HOG",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "HON",
+   "clase": "accion",
+   "ratio": 8.0
+  },
+  {
+   "tk": "HOOD",
+   "clase": "accion",
+   "ratio": 29.0
+  },
+  {
+   "tk": "HPQ",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "HSBC",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "HSY",
+   "clase": "accion",
+   "ratio": 21.0
+  },
+  {
+   "tk": "HUT",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "HWM",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "IBB",
+   "clase": "global",
+   "ratio": 27.0
+  },
+  {
+   "tk": "IBKR",
+   "clase": "accion",
+   "ratio": 17.0
+  },
+  {
+   "tk": "IBN",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ICLN",
+   "clase": "global",
+   "ratio": 5.0
+  },
+  {
+   "tk": "IEMG",
+   "clase": "global",
+   "ratio": 12.0
+  },
+  {
+   "tk": "IEUR",
+   "clase": "global",
+   "ratio": 11.0
+  },
+  {
+   "tk": "IFF",
+   "clase": "accion",
+   "ratio": 12.0
+  },
+  {
+   "tk": "IJH",
+   "clase": "global",
+   "ratio": 12.0
+  },
+  {
+   "tk": "ILF",
+   "clase": "global",
+   "ratio": 6.0
+  },
+  {
+   "tk": "INFY",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ING",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "IP",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "IREN",
+   "clase": "accion",
+   "ratio": 12.0
+  },
+  {
+   "tk": "ISRG",
+   "clase": "accion",
+   "ratio": 90.0
+  },
+  {
+   "tk": "ITA",
+   "clase": "global",
+   "ratio": 50.0
+  },
+  {
+   "tk": "ITUB",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "IVE",
+   "clase": "global",
+   "ratio": 40.0
+  },
+  {
+   "tk": "JCI",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "JD",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "JMIA",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "JOYY",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "KB",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "KEP",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "KGC",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "KLAC",
+   "clase": "accion",
+   "ratio": 34.0
+  },
+  {
+   "tk": "KOF",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "LAC",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "LAR",
+   "clase": "arg",
+   "ratio": 1.0
+  },
+  {
+   "tk": "LIN",
+   "clase": "accion",
+   "ratio": 102.0
+  },
+  {
+   "tk": "LMT",
+   "clase": "accion",
+   "ratio": 20.0
+  },
+  {
+   "tk": "LND",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "LRCX",
+   "clase": "accion",
+   "ratio": 56.0
+  },
+  {
+   "tk": "LVS",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "LYG",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "MBT",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "MDLZ",
+   "clase": "accion",
+   "ratio": 15.0
+  },
+  {
+   "tk": "MDT",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "MFG",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "MMC",
+   "clase": "accion",
+   "ratio": 16.0
+  },
+  {
+   "tk": "MOS",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "MP",
+   "clase": "accion",
+   "ratio": 10.0
+  },
+  {
+   "tk": "MRNA",
+   "clase": "accion",
+   "ratio": 19.0
+  },
+  {
+   "tk": "MRVL",
+   "clase": "accion",
+   "ratio": 14.0
+  },
+  {
+   "tk": "MS",
+   "clase": "accion",
+   "ratio": 41.0
+  },
+  {
+   "tk": "MSI",
+   "clase": "accion",
+   "ratio": 20.0
+  },
+  {
+   "tk": "MSTR",
+   "clase": "accion",
+   "ratio": 20.0
+  },
+  {
+   "tk": "MUFG",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "MUX",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "NBIS",
+   "clase": "accion",
+   "ratio": 27.0
+  },
+  {
+   "tk": "NEE",
+   "clase": "accion",
+   "ratio": 19.0
+  },
+  {
+   "tk": "NEM",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "NG",
+   "clase": "accion",
+   "ratio": 0.25
+  },
+  {
+   "tk": "NGG",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "NIO",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "NMR",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "NOK",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "NOW",
+   "clase": "accion",
+   "ratio": 172.0
+  },
+  {
+   "tk": "NTES",
+   "clase": "accion",
+   "ratio": 14.0
+  },
+  {
+   "tk": "NTRA",
+   "clase": "accion",
+   "ratio": 51.0
+  },
+  {
+   "tk": "NUE",
+   "clase": "accion",
+   "ratio": 16.0
+  },
+  {
+   "tk": "NVO",
+   "clase": "accion",
+   "ratio": 7.0
+  },
+  {
+   "tk": "NVS",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "NXE",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "OKLO",
+   "clase": "accion",
+   "ratio": 28.0
+  },
+  {
+   "tk": "ONDS",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "ORAN",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "ORLY",
+   "clase": "accion",
+   "ratio": 222.0
+  },
+  {
+   "tk": "OXY",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "PAAS",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "PAC",
+   "clase": "accion",
+   "ratio": 16.0
+  },
+  {
+   "tk": "PAGS",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "PANW",
+   "clase": "accion",
+   "ratio": 50.0
+  },
+  {
+   "tk": "PATH",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "PBI",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "PBR",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "PCAR",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "PDD",
+   "clase": "accion",
+   "ratio": 25.0
+  },
+  {
+   "tk": "PHG",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "PINS",
+   "clase": "accion",
+   "ratio": 7.0
+  },
+  {
+   "tk": "PLD",
+   "clase": "accion",
+   "ratio": 29.0
+  },
+  {
+   "tk": "PSO",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "PSX",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "RACE",
+   "clase": "accion",
+   "ratio": 83.0
+  },
+  {
+   "tk": "RBLX",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "RGTI",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "RIO",
+   "clase": "accion",
+   "ratio": 8.0
+  },
+  {
+   "tk": "RIOT",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "RKLB",
+   "clase": "accion",
+   "ratio": 12.0
+  },
+  {
+   "tk": "ROKU",
+   "clase": "accion",
+   "ratio": 13.0
+  },
+  {
+   "tk": "ROST",
+   "clase": "accion",
+   "ratio": 41.0
+  },
+  {
+   "tk": "RSP",
+   "clase": "global",
+   "ratio": 30.0
+  },
+  {
+   "tk": "RTX",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "SAN",
+   "clase": "accion",
+   "ratio": 0.25
+  },
+  {
+   "tk": "SAP",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "SATL",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "SBS",
+   "clase": "accion",
+   "ratio": 0.5
+  },
+  {
+   "tk": "SCCO",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "SCHW",
+   "clase": "accion",
+   "ratio": 13.0
+  },
+  {
+   "tk": "SE",
+   "clase": "accion",
+   "ratio": 32.0
+  },
+  {
+   "tk": "SHEL",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "SHW",
+   "clase": "accion",
+   "ratio": 69.0
+  },
+  {
+   "tk": "SID",
+   "clase": "accion",
+   "ratio": 0.125
+  },
+  {
+   "tk": "SLB",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "SNA",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "SNAP",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "SNDK",
+   "clase": "accion",
+   "ratio": 170.0
+  },
+  {
+   "tk": "SNOW",
+   "clase": "accion",
+   "ratio": 30.0
+  },
+  {
+   "tk": "SOYB",
+   "clase": "global",
+   "ratio": 5.0
+  },
+  {
+   "tk": "SPCE",
+   "clase": "accion",
+   "ratio": 0.5
+  },
+  {
+   "tk": "SPGI",
+   "clase": "accion",
+   "ratio": 45.0
+  },
+  {
+   "tk": "SPHQ",
+   "clase": "global",
+   "ratio": 14.0
+  },
+  {
+   "tk": "STLA",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "STNE",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "SUZ",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "SWKS",
+   "clase": "accion",
+   "ratio": 21.0
+  },
+  {
+   "tk": "SYY",
+   "clase": "accion",
+   "ratio": 8.0
+  },
+  {
+   "tk": "TCOM",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "TEAM",
+   "clase": "accion",
+   "ratio": 47.0
+  },
+  {
+   "tk": "TEM",
+   "clase": "accion",
+   "ratio": 12.0
+  },
+  {
+   "tk": "TEN",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "TIMB",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "TJX",
+   "clase": "accion",
+   "ratio": 22.0
+  },
+  {
+   "tk": "TLN",
+   "clase": "accion",
+   "ratio": 63.0
+  },
+  {
+   "tk": "TM",
+   "clase": "accion",
+   "ratio": 15.0
+  },
+  {
+   "tk": "TMO",
+   "clase": "accion",
+   "ratio": 22.0
+  },
+  {
+   "tk": "TMUS",
+   "clase": "accion",
+   "ratio": 33.0
+  },
+  {
+   "tk": "TRIP",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "TTE",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "TTM",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "TV",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "TWLO",
+   "clase": "accion",
+   "ratio": 36.0
+  },
+  {
+   "tk": "UAL",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "UGP",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "UL",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "UNP",
+   "clase": "accion",
+   "ratio": 20.0
+  },
+  {
+   "tk": "UPST",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "URA",
+   "clase": "global",
+   "ratio": 5.0
+  },
+  {
+   "tk": "URBN",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "USB",
+   "clase": "accion",
+   "ratio": 5.0
+  },
+  {
+   "tk": "USO",
+   "clase": "global",
+   "ratio": 15.0
+  },
+  {
+   "tk": "VALE",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "VIV",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "VOD",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "VRSN",
+   "clase": "accion",
+   "ratio": 6.0
+  },
+  {
+   "tk": "VRTX",
+   "clase": "accion",
+   "ratio": 101.0
+  },
+  {
+   "tk": "VST",
+   "clase": "accion",
+   "ratio": 26.0
+  },
+  {
+   "tk": "WBA",
+   "clase": "accion",
+   "ratio": 3.0
+  },
+  {
+   "tk": "WDC",
+   "clase": "accion",
+   "ratio": 92.0
+  },
+  {
+   "tk": "WELL",
+   "clase": "accion",
+   "ratio": 48.0
+  },
+  {
+   "tk": "XLB",
+   "clase": "global",
+   "ratio": 18.0
+  },
+  {
+   "tk": "XLC",
+   "clase": "global",
+   "ratio": 19.0
+  },
+  {
+   "tk": "XLI",
+   "clase": "global",
+   "ratio": 28.0
+  },
+  {
+   "tk": "XLRE",
+   "clase": "global",
+   "ratio": 9.0
+  },
+  {
+   "tk": "XLU",
+   "clase": "global",
+   "ratio": 15.0
+  },
+  {
+   "tk": "XLY",
+   "clase": "global",
+   "ratio": 43.0
+  },
+  {
+   "tk": "XME",
+   "clase": "global",
+   "ratio": 30.0
+  },
+  {
+   "tk": "XP",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "XPEV",
+   "clase": "accion",
+   "ratio": 4.0
+  },
+  {
+   "tk": "XRX",
+   "clase": "accion",
+   "ratio": 1.0
+  },
+  {
+   "tk": "XYZ",
+   "clase": "accion",
+   "ratio": 20.0
+  },
+  {
+   "tk": "YELP",
+   "clase": "accion",
+   "ratio": 2.0
+  },
+  {
+   "tk": "ZM",
+   "clase": "accion",
+   "ratio": 47.0
+  },
+  {
+   "tk": "CQQQ",
+   "clase": "global",
+   "ratio": 10.0
+  },
+  {
+   "tk": "XSMO",
+   "clase": "global",
+   "ratio": 15.0
+  },
+  {
+   "tk": "INDA",
+   "clase": "global",
+   "ratio": 10.0
+  },
+  {
+   "tk": "IGPT",
+   "clase": "global",
+   "ratio": 10.0
+  },
+  {
+   "tk": "VYM",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "DGRO",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "HDV",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "NOBL",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "IEF",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "SHY",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "SGOV",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "TIP",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "LQD",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "HYG",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "AGG",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "BND",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "KWEB",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "LIT",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "TAN",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "EWG",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "SOXX",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "VNQ",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "VTI",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "VOO",
+   "clase": "global",
+   "ratio": null
+  },
+  {
+   "tk": "ALUA.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "BBAR.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "BMA.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "BYMA.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "CEPU.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "COME.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "CRES.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "CVH.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "EDN.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "GGAL.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "HARG.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "IRSA.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "LOMA.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "METR.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "MIRG.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "PAMP.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "SUPV.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "TECO2.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "TGNO4.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "TGSU2.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "TRAN.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "TXAR.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "VALO.BA",
+   "clase": "merval",
+   "ratio": null
+  },
+  {
+   "tk": "YPFD.BA",
+   "clase": "merval",
    "ratio": null
   }
  ],
  "cripto": {
-  "top": 30,
+  "top": 100,
   "extra": [
    "nexo"
   ],

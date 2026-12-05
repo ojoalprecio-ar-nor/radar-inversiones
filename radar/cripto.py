@@ -50,7 +50,7 @@ def es_estable(m: dict) -> bool:
 
 def ranking(top: int, extra_ids: list[str]) -> list[dict]:
     base = {"vs_currency": "usd", "price_change_percentage": "24h,7d,30d,1y"}
-    mercado = _get(f"{CG}/coins/markets", {**base, "order": "market_cap_desc", "per_page": 40, "page": 1})
+    mercado = _get(f"{CG}/coins/markets", {**base, "order": "market_cap_desc", "per_page": min(250, top + 60), "page": 1})
     elegidas = [m for m in mercado if not es_estable(m)][:top]
     faltan = [i for i in extra_ids if i not in {m["id"] for m in elegidas}]
     if faltan:

@@ -108,6 +108,7 @@ def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
         "nombre": info.get("shortName") or info.get("longName") or tk,
         "sector": info.get("sector"),
         "tipo": tipo,
+        "moneda": "ARS" if tk.endswith(".BA") else (info.get("currency") or "USD"),
         "precio": round(precio, 4) if precio else None,
         "fecha_precio": closes.index[-1].strftime("%Y-%m-%d"),
         "ch24": round((float(closes.iloc[-1]) / float(closes.iloc[-2]) - 1) * 100, 2) if len(closes) > 1 else None,

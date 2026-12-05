@@ -801,7 +801,7 @@ const usdF2=v=>(v<0?'−':'')+'US$ '+new Intl.NumberFormat('es-AR',{maximumFract
 const nfx=(v,d=2)=>v==null||isNaN(v)?'—':new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const chgF=v=>v==null?'—':`<span style="color:${v>=0?'var(--ok)':'var(--bad)'};font-weight:700;white-space:nowrap">${v>=0?'▲':'▼'} ${nfx(Math.abs(v),2)} %</span>`;
 const VALORA='../';
-const CLASE_N=a=>!a?'Otros':a.clase==='liquidez'?(metaUsdt()?'Fondo de emergencia':'Dólares digitales'):a.clase==='cripto'?'Cripto':a.clase==='global'||a.clase==='oro'||a.tipo==='ETF'?'ETFs y oro':'Acciones';
+const CLASE_N=a=>!a?'Otros':a.clase==='merval'?'Acciones':a.clase==='liquidez'?(metaUsdt()?'Fondo de emergencia':'Dólares digitales'):a.clase==='cripto'?'Cripto':a.clase==='global'||a.clase==='oro'||a.tipo==='ETF'?'ETFs y oro':'Acciones';
 const CLASE_C={'Dólares digitales':'#5C9EAD','Fondo de emergencia':'#5C9EAD','Cripto':'#C98A3A','Acciones':'#3D5A80','ETFs y oro':'#2E8B57','Otros':'#8D99AE'};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -856,7 +856,8 @@ async function preciosVivos(forzar){
   liveAt=Date.now();liveBusy=false;if(view==='inv'&&!F)render();
 }
 setInterval(()=>{if(view==='inv'&&!F&&!document.hidden)preciosVivos()},60000);
-const precioDe=tk=>{if(STABLE[tk])return 1;const l=LIVE[tk];if(l)return l.precio;const a=radarA(tk);return a?a.precio:null};
+const MEP=()=>(DOL&&DOL.bolsa)||(R&&R.mep)||S.cfg.tc.blue;
+const precioDe=tk=>{if(STABLE[tk])return 1;const l=LIVE[tk];if(l)return l.precio;const a=radarA(tk);if(!a||a.precio==null)return null;return a.moneda==='ARS'?a.precio/MEP():a.precio};
 const cambioDe=tk=>{if(STABLE[tk])return 0;const l=LIVE[tk];if(l)return l.ch24;const a=radarA(tk);return a?a.ch24:null};
 
 function posiciones(sinPrecio){
@@ -886,12 +887,14 @@ function avisoInv(){const n=senalesParaVos().length;if(!n)return '';
 
 /* historial de precios para la evolución del portafolio */
 async function cargarHist(ps){
-  const falta=ps.filter(p=>p.a&&p.a.cg_id&&!HIST[p.tk]);if(!falta.length)return;
+  const fic=ps.filter(p=>p.a&&!p.a.cg_id&&!STABLE[p.tk]&&!HIST[p.tk]);
+  for(const p of fic){HIST[p.tk]={};try{const r=await fetch('../fichas/'+encodeURIComponent(p.tk)+'.json');if(r.ok){const j=await r.json();(j.serie||[]).forEach(([m,v])=>HIST[p.tk][m]=v)}}catch(e){}}
+  const falta=ps.filter(p=>p.a&&p.a.cg_id&&!HIST[p.tk]);if(!falta.length){if(fic.length&&view==='inv'&&!F)render();return}
   for(const p of falta){HIST[p.tk]={};try{const r=await fetch(`https://api.coingecko.com/api/v3/coins/${p.a.cg_id}/market_chart?vs_currency=usd&days=365&interval=daily`);
     if(r.ok){const j=await r.json();(j.prices||[]).forEach(([t,v])=>{const d=new Date(t);HIST[p.tk][d.getFullYear()+'-'+pad(d.getMonth()+1)]=v})}}catch(e){}}
   if(view==='inv'&&!F)render();
 }
-function precioMes(tk,m){if(STABLE[tk])return 1;const a=radarA(tk);if(HIST[tk]&&HIST[tk][m])return HIST[tk][m];if(a&&a.serie){const s=a.serie.find(x=>x[0]===m);if(s)return s[1]}return null}
+function precioMes(tk,m){if(STABLE[tk])return 1;const a=radarA(tk);let v=null;if(HIST[tk]&&HIST[tk][m])v=HIST[tk][m];else if(a&&a.serie){const s=a.serie.find(x=>x[0]===m);if(s)v=s[1]}return v!=null&&a&&a.moneda==='ARS'?v/MEP():v}
 function graficoEvol(ps){
   const ops=(P.ops||[]);if(!ops.length)return '';
   const hoy=ymOf(todayStr()),m0=ops.map(o=>ymOf(o.fecha||todayStr())).sort()[0];const meses=[];for(let m=m0;m<=hoy&&meses.length<60;m=addMonths(m,1))meses.push(m);
@@ -1010,7 +1013,7 @@ document.addEventListener('submit',e=>{
 /* ---------- simulador de proyección ---------- */
 const RET={fija:[2,4,5],etf:[0,7,11],acciones:[-2,8,13],arg:[-10,8,25],oro:[-2,4,8],cripto:[-25,12,40]};
 const CLN={fija:'Bonos y liquidez',etf:'ETFs e índices',acciones:'Acciones',arg:'Argentinas',oro:'Oro',cripto:'Cripto'};
-const claseSim=(tk,a)=>!tk||(a&&a.clase==='liquidez')?'fija':/^(GLD|IAU|GC=F)$/.test(tk)?'oro':!a?'acciones':a.clase==='cripto'?'cripto':a.clase==='arg'?'arg':a.clase==='oro'?'oro':(a.clase==='global'||a.tipo==='ETF')?'etf':'acciones';
+const claseSim=(tk,a)=>!tk||(a&&a.clase==='liquidez')?'fija':/^(GLD|IAU|GC=F)$/.test(tk)?'oro':!a?'acciones':a.clase==='cripto'?'cripto':a.clase==='arg'||a.clase==='merval'?'arg':a.clase==='oro'?'oro':(a.clase==='global'||a.tipo==='ETF')?'etf':'acciones';
 let SIM={mix:null,ap:null,y:10,sen:true};
 function aporteSugerido(){let t=0,n=0;for(let k=0;k<6;k++){const m=addMonths(ymOf(todayStr()),-k),v=movsOf(m).filter(x=>x.t==='a'&&!x.prev&&esInv(x.cat)).reduce((s,x)=>s+x.ars,0);if(v){t+=v;n++}}return n?Math.round(t/n/S.cfg.tc.blue/10)*10:100}
 function mezcla(id){const w={};
