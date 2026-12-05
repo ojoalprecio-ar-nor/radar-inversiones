@@ -718,7 +718,7 @@
    "ratio": 1.0
   },
   {
-   "tk": "BBV",
+   "tk": "BBVA",
    "clase": "accion",
    "ratio": 1.0
   },
@@ -791,11 +791,6 @@
    "tk": "CAH",
    "clase": "accion",
    "ratio": 3.0
-  },
-  {
-   "tk": "CAJ",
-   "clase": "accion",
-   "ratio": 2.0
   },
   {
    "tk": "CAR",
@@ -953,7 +948,7 @@
    "ratio": 2.0
   },
   {
-   "tk": "ERJ",
+   "tk": "EMBJ",
    "clase": "accion",
    "ratio": 1.0
   },
@@ -1318,11 +1313,6 @@
    "ratio": 2.0
   },
   {
-   "tk": "MBT",
-   "clase": "accion",
-   "ratio": 2.0
-  },
-  {
    "tk": "MDLZ",
    "clase": "accion",
    "ratio": 15.0
@@ -1471,11 +1461,6 @@
    "tk": "ONDS",
    "clase": "accion",
    "ratio": 2.0
-  },
-  {
-   "tk": "ORAN",
-   "clase": "accion",
-   "ratio": 1.0
   },
   {
    "tk": "ORLY",
@@ -1788,11 +1773,6 @@
    "ratio": 3.0
   },
   {
-   "tk": "TTM",
-   "clase": "accion",
-   "ratio": 1.0
-  },
-  {
    "tk": "TV",
    "clase": "accion",
    "ratio": 3.0
@@ -1876,11 +1856,6 @@
    "tk": "VST",
    "clase": "accion",
    "ratio": 26.0
-  },
-  {
-   "tk": "WBA",
-   "clase": "accion",
-   "ratio": 3.0
   },
   {
    "tk": "WDC",

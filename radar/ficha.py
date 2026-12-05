@@ -268,7 +268,7 @@ def puntaje(fc: dict) -> dict:
 
     def p(ok, txt, cat):
         if ok is not None:
-            pr.append({"ok": bool(ok), "t": txt, "cat": cat})
+            pr.append({"ok": bool(ok), "t": txt.replace(" -0 %", " 0 %"), "cat": cat})
 
     roe = m.get("roe", ult("roe"))
     p(roe > 0.15 if roe is not None else None, f"Rentabilidad sobre patrimonio (ROE) {roe*100:.0f} %, la meta es más de 15 %" if roe is not None else "", "Rentabilidad")
