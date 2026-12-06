@@ -77,9 +77,9 @@ nav.menu a[aria-current="page"]{color:var(--ink);border-color:var(--brand)}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 /* Inicio */
-.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
 @media (max-width:820px){.hero{grid-template-columns:1fr}}
-.mood{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center}
+.mood{display:grid;grid-template-columns:180px 1fr;gap:14px 18px;align-items:center}
 @media (max-width:480px){.mood{grid-template-columns:1fr;justify-items:center;text-align:center}}
 .mood svg{width:180px;height:auto}
 .mood p{margin:6px 0 0;color:var(--muted)}
@@ -147,6 +147,7 @@ tr:last-child td{border-bottom:0}
 .checks i.y{background:var(--ok-soft);color:var(--ok)}.checks i.n{background:var(--bad-soft);color:var(--bad)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:8px 14px;font-size:14px;margin:0}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;text-align:right}
+.hint{display:block;font-size:12px;font-weight:500;color:var(--muted)}.hint.ok{color:var(--ok)}.hint.bad{color:var(--bad)}.hint.mid{color:var(--warn)}
 .chart svg{width:100%;height:auto;display:block}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -260,6 +261,15 @@ function frase(a){
   if(a.estado==='justa')return m!=null?`Precio razonable: <b>${m>=0?nf(m,0)+' % debajo':nf(-m,0)+' % arriba'}</b> de su valor justo. Seguí con tu aporte normal.`:'Precio razonable según su tendencia. Seguí con tu aporte normal.';
   return 'Todavía no hay datos suficientes.';
 }
+function escalaFG(v){
+  const T=[[0,25,'Miedo extremo','#C0392B','Suele ser la mejor zona para comprar'],[25,45,'Miedo','#E08F4A','Aparecen oportunidades'],[45,55,'Neutral','#9AA5A0','Sin señal'],[55,75,'Codicia','#7FC3A0','Comprá sin apuro'],[75,101,'Codicia extrema','#0E7A4E','Cuidado: precios inflados']];
+  return `<div style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+    <b style="font-size:14px">¿Cómo se lee? Va de 0 a 100: <span style="color:var(--bad)">más bajo = más miedo</span> · <span style="color:var(--ok)">más alto = más codicia</span></b>
+    <div style="position:relative;display:flex;height:10px;border-radius:5px;overflow:hidden">${T.map(([a,b,,c])=>`<i style="flex:${Math.min(b,100)-a};background:${c}"></i>`).join('')}</div>
+    <div style="position:relative;height:0"><span style="position:absolute;left:calc(${Math.max(1,Math.min(99,v))}% - 7px);top:-22px;font-size:13px">▼</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px 10px;font-size:12.5px">${T.map(([a,b,l,c,d])=>`<span style="${v>=a&&v<b?'font-weight:700;color:var(--ink)':'color:var(--muted)'}"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${c};margin-right:5px"></i>${a}–${Math.min(b,100)-(b>100?0:1)} ${l}<br><span style="font-weight:400">${d}</span></span>`).join('')}</div>
+    <small>Mide si los inversores están asustados o eufóricos (volatilidad, tendencia, demanda de refugio). La idea es ir contra la corriente: comprar cuando otros tienen miedo y no apurarse cuando todos están eufóricos. No dice qué comprar, solo el clima general.</small></div>`;
+}
 function gauge(v){
   const cx=95,cy=95,r=78,ang=Math.PI*(1-v/100),nx=cx+(r-20)*Math.cos(ang),ny=cy-(r-20)*Math.sin(ang);
   const seg=(a1,a2,c)=>{const p=t=>[cx+r*Math.cos(Math.PI*(1-t/100)),cy-r*Math.sin(Math.PI*(1-t/100))];const[x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="15" fill="none"/>`};
@@ -283,7 +293,8 @@ function inicio(){
   const acc=ok.filter(a=>COMPRA.has(a.estado)&&a.clase!=='cripto').sort((a,b)=>(b.calidad??0)-(a.calidad??0)||(b.margen??-99)-(a.margen??-99));
   const cri=ok.filter(a=>COMPRA.has(a.estado)&&a.clase==='cripto').sort((a,b)=>(a.rank??99)-(b.rank??99));
   const top=ok.filter(a=>a.calidad!=null&&a.calidad>=75&&a.clase!=='cripto').sort((a,b)=>b.calidad-a.calidad||(b.margen??-99)-(a.margen??-99)).slice(0,8);
-  let h=`<div class="hero"><div class="card pad mood">${f?gauge(f.valor):''}<div><small>Ánimo del mercado · Miedo y Codicia</small><h2 style="font-size:24px">${f?esc(f.texto):'—'}</h2><p>${msg}</p></div></div>
+  let h=`<div class="hero"><div class="card pad mood">${f?gauge(f.valor):''}<div><small>Ánimo del mercado · Miedo y Codicia</small><h2 style="font-size:24px">${f?esc(f.texto):'—'}</h2><p>${msg}</p></div>
+    ${f?`<div style="grid-column:1/-1">${escalaFG(f.valor)}</div>`:''}</div>
     <div class="card pad" style="display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="sub"><h3>Hoy en el radar</h3><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${D.mep?' · MEP '+ars(D.mep):''}</small></div>
       <div class="counts"><a href="#acciones"><b class="up">${nC}</b><small>para comprar</small></a><a href="#acciones"><b style="color:var(--mid)">${nJ}</b><small>precio justo</small></a><a href="#acciones"><b class="dn">${nK}</b><small>caras</small></a></div>
       ${PX?`<small style="color:var(--ok);font-weight:600">● Precios de acciones de las ${new Date(PX.actualizado).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${new Date(PX.actualizado).toDateString()===new Date().toDateString()?'':' del '+new Date(PX.actualizado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})} · se actualizan cada 10 min con la rueda abierta</small>`:''}
@@ -311,7 +322,7 @@ function tablaAct(v,sortable=true){
   const cr=v.length&&v.every(a=>a.clase==='cripto'),cols=cr?COLS_CR:COLS;
   const th=cols.map(([k,l])=>`<th ${sortable&&sortK===k?`aria-sort="${sortD>0?'ascending':'descending'}"`:''}>${sortable?`<button data-sort="${k}">${l}${sortK===k?(sortD>0?' ↑':' ↓'):''}</button>`:l}</th>`).join('');
   const td=a=>cr?`<td>${nmCell(a)}</td><td class="num">${usd(a.precio)}</td><td class="num">${chg(a.ch24)}</td><td class="num">${chg(a.ch7)}</td><td class="num">${chg(a.ch1y)}</td><td class="num">${a.caida_ath==null?'—':nf(a.caida_ath,0)+' %'}</td><td class="num">${a.mayer==null?'—':nf(a.mayer,2)}</td><td class="num">${a.rsi==null?'—':nf(a.rsi,0)}</td><td>${tag(a.estado)}</td>`
-    :`<td>${nmCell(a)}</td><td class="num">${usd(a.precio)}</td><td class="num">${a.ch24!=null?chg(a.ch24):'—'}</td><td class="num">${usd(a.valor_justo)}</td><td class="num">${a.margen==null?'—':`<span class="${a.margen>=0?'up':'dn'}">${a.margen>0?'+':''}${nf(a.margen,0)} %</span>`}</td><td>${qual(a.calidad)}</td><td class="num">${a.pe?nf(a.pe,1):'—'}</td><td class="num">${P(a.resumen?.roe,0)}</td><td class="num">${a.yield?nf(a.yield,1)+' %':'—'}</td><td>${tag(a.estado)}</td>`;
+    :`<td>${nmCell(a)}</td><td class="num">${usd(a.precio)}</td><td class="num">${a.ch24!=null?chg(a.ch24):'—'}</td><td class="num">${usd(a.valor_justo)}</td><td class="num">${a.margen==null?'—':`<span class="${a.margen>=0?'up':'dn'}">${a.margen>0?'+':''}${nf(a.margen,0)} %</span>`}</td><td>${qual(a.calidad)}</td><td class="num ${a.pe?a.pe<15?'up':a.pe>30?'dn':'':''}">${a.pe?nf(a.pe,1):'—'}</td><td class="num">${P(a.resumen?.roe,0)}</td><td class="num">${a.yield?nf(a.yield,1)+' %':'—'}</td><td>${tag(a.estado)}</td>`;
   return `<table><thead><tr>${th}</tr></thead><tbody>${v.map(a=>{MON=a.moneda==='ARS'?'ARS':'USD';const h=`<tr data-go="${esc(a.tk)}">${td(a)}</tr>`;MON='USD';return h}).join('')}</tbody></table>`;
 }
 const nmCell=a=>`<a class="nm" href="#${esc(a.tk)}">${av(a)}<span><b>${esc(a.tk)}</b><small>${esc(nombre(a))}</small></span></a>`;
@@ -327,7 +338,12 @@ function listado(sec){
     <div class="tools"><div class="seg">${[['todas','Todas · '+total],['compra','Para comprar']].concat(cr?[]:[['calidad','Alta calidad'],['div','Dividendo 2,5 %+']]).map(([k,l])=>`<button data-filt="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div><small>${v.length} resultados</small></div>
     <div class="card tbl">${v.length?tablaAct(v.slice(0,LIM)):'<div class="empty">No hay activos con ese filtro hoy.</div>'}</div>
     ${v.length>LIM?`<p style="text-align:center;margin:0"><button class="btn" data-mas="1">Ver ${Math.min(80,v.length-LIM)} más (quedan ${v.length-LIM})</button></p>`:''}
-    <p class="note">Margen: cuánto debajo (+) o arriba (−) de su valor justo cotiza. Calidad: puntaje de 0 a 100 con 8 pruebas de rentabilidad, crecimiento y solidez. P/E: veces que paga sus ganancias.</p></section>`+pie();
+    <details class="card"><summary>¿Cómo leo estos números?</summary><div class="body"><ul class="checks">
+      <li><i class="y">•</i><span><b>Margen:</b> cuánto debajo (+, verde) o arriba (−, rojo) de su valor justo cotiza. +20 % o más es una buena oportunidad; −20 % o menos, está cara.</span></li>
+      <li><i class="y">•</i><span><b>Calidad (0 a 100):</b> qué tan buena es la empresa como negocio. <span class="up">70 o más: excelente</span> · 45 a 69: regular · <span class="dn">menos de 45: débil</span>. Lo ideal: calidad alta y margen positivo.</span></li>
+      <li><i class="y">•</i><span><b>P/E:</b> cuántos años de ganancias pagás por la acción. <span class="up">Menos de 15: barato</span> · 15 a 25: normal · <span class="dn">más de 30: caro</span>, salvo que la empresa crezca muy rápido. En la ficha, en Historia, ves si hoy está más barata o más cara que su propio promedio.</span></li>
+      <li><i class="y">•</i><span><b>ROE:</b> cuánto gana por cada peso de sus dueños. Más de 15 % es bueno.</span></li>
+      <li><i class="y">•</i><span><b>Dividendo:</b> lo que te paga por año sobre el precio. 2 a 5 % es lo normal en empresas que reparten; más de 7 % puede ser una trampa (revisá que lo pueda sostener).</span></li></ul></div></details></section>`+pie();
 }
 
 /* ---------- Portafolios ---------- */
@@ -350,8 +366,8 @@ function portafolios(){
 }
 
 /* ---------- Ficha ---------- */
-const TABS_ACC=[['resumen','Resumen'],['financieras','Financieras'],['ratios','Ratios'],['valoracion','Valoración'],['dividendos','Dividendos'],['estimaciones','Estimaciones']];
-const TABS_ETF=[['resumen','Resumen'],['composicion','Composición'],['dividendos','Dividendos']];
+const TABS_ACC=[['resumen','Resumen'],['historia','Historia'],['financieras','Financieras'],['ratios','Ratios'],['valoracion','Valoración'],['dividendos','Dividendos'],['estimaciones','Estimaciones']];
+const TABS_ETF=[['resumen','Resumen'],['historia','Historia'],['composicion','Composición'],['dividendos','Dividendos']];
 async function cargarFicha(tk){
   if(FC[tk]!==undefined)return FC[tk];
   try{const r=await fetch('fichas/'+encodeURIComponent(tk)+'.json',{cache:'no-store'});FC[tk]=r.ok?await r.json():null}catch(e){FC[tk]=null}
@@ -360,7 +376,7 @@ async function cargarFicha(tk){
 async function fichaV(a,t){
   MON=a.moneda==='ARS'?'ARS':'USD';
   const c=a.clase==='cripto',etf=!c&&(a.tipo==='ETF'||a.clase==='global'||a.clase==='oro');
-  const tabs=c?[['resumen','Resumen']]:etf?TABS_ETF:TABS_ACC;if(!tabs.find(x=>x[0]===t))t='resumen';
+  const tabs=c?[['resumen','Resumen'],['historia','Historia']]:etf?TABS_ETF:TABS_ACC;if(!tabs.find(x=>x[0]===t))t='resumen';
   const head=`<div class="fhead">${av(a)}<div style="min-width:0"><h1>${esc(nombre(a))}</h1><small>${esc(a.tk)}${a.sector?' · '+esc(a.sector):''}${c&&a.rank?' · puesto #'+a.rank+' por capitalización':''}${a.ratio&&!c?' · CEDEAR '+a.ratio+':1':''}</small></div>
     <div class="px"><b class="num">${usd(a.precio)}</b>${a.ch24!=null?chg(a.ch24)+' <small>24 h</small> ':''}${tag(a.estado)}</div></div>
     ${tabs.length>1?`<nav class="ftabs">${tabs.map(([k,l])=>`<a href="#${esc(a.tk)}/${k}" ${k===t?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:''}`;
@@ -370,6 +386,7 @@ async function fichaV(a,t){
   MON=a.moneda==='ARS'?'ARS':'USD';
   let body='';
   if(t==='resumen')body=resumen(a,fc,c,etf);
+  else if(t==='historia')body=historia(a,fc,c);
   else if(!fc)body=`<div class="card empty">La ficha completa de ${esc(a.tk)} se genera en la próxima corrida del radar (días hábiles, 10:07).</div>`;
   else if(t==='financieras')body=financieras(a,fc);
   else if(t==='ratios')body=ratios(a,fc);
@@ -387,6 +404,13 @@ function termo(a,c){
     return `<div class="thermo"><div class="bar"><i style="left:calc(${pos}% - 3px)"></i></div><div class="lbl"><span>Euforia</span><span>Promedio 200 días ${usd(a.ma200)}</span><span>Acumulación</span></div></div>`}
   return '';
 }
+const hint=(t,c)=>`<small class="hint ${c||''}">${esc(t)}</small>`;
+function peHist(a,fc){const s=(fc&&fc.serie)||[],R=fc&&fc.anual&&fc.anual.resultados;if(!R||!R.filas.bpa||!s.length)return null;
+  const out=R.periodos.map((p,i)=>{const e=R.filas.bpa[i],px=(s.find(x=>x[0]===p)||s.find(x=>x[0]>p)||[])[1];return e>0&&px?[p.slice(0,4),px/e]:null}).filter(Boolean).filter(x=>x[1]<150);
+  return out.length>=2?{años:out,prom:out.reduce((t,x)=>t+x[1],0)/out.length}:null}
+function hintPE(pe,a,fc){if(pe==null)return pe===null?'':hint('Sin ganancias','bad');const h=peHist(a,fc);
+  if(h){const d=pe/h.prom-1;return hint(d<-.15?`Más barata que su historia (promedio ${nf(h.prom,1)}x)`:d>.15?`Más cara que su historia (promedio ${nf(h.prom,1)}x)`:`Parecido a su historia (promedio ${nf(h.prom,1)}x)`,d<-.15?'ok':d>.15?'bad':'')}
+  return hint(pe<15?'Barato en general':pe<=25?'Normal':'Caro, salvo que crezca mucho',pe<15?'ok':pe<=25?'':'bad')}
 function resumen(a,fc,c,etf){
   const m=fc?.metricas||{},pf_=fc?.perfil||{},q=fc?.calidad;
   let L=`<div class="card pad verdict"><div class="sub"><h3>Qué dice el radar</h3>${tag(a.estado)}</div><p class="say" style="font-size:15px;color:var(--ink)">${frase(a)}</p>${termo(a,c)}
@@ -399,8 +423,16 @@ function resumen(a,fc,c,etf){
   if(c)R=`<div class="tiles">${tile('Capitalización',mil(a.mcap))}${tile('Desde su máximo',a.caida_ath==null?'—':nf(a.caida_ath,0)+' %',a.ath?'Máximo '+usd(a.ath):'')}${tile('7 días',chg(a.ch7))}${tile('1 año',chg(a.ch1y))}${tile('RSI',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'Normal')}${tile('Múltiplo de Mayer',a.mayer==null?'—':nf(a.mayer,2),'Menos de 1 = barata')}</div>`;
   else R=`<div class="card pad"><h3 style="margin-bottom:10px">Datos clave</h3><dl class="kv">
     ${etf?`<dt>Categoría</dt><dd>${esc(pf_.categoria||'—')}</dd><dt>Gastos anuales</dt><dd>${P(m.gastos_fondo??pf_.gastos_fondo,2)}</dd><dt>Patrimonio del fondo</dt><dd>${mil(pf_.activos_fondo)}</dd>`
-      :`<dt>Capitalización</dt><dd>${mil(m.cap_mercado)}</dd><dt>P/E (ganancias)</dt><dd>${x_(m.pe)}</dd><dt>P/E próximo año</dt><dd>${x_(m.pe_futuro)}</dd><dt>Margen neto</dt><dd>${P(m.margen_neto)}</dd><dt>ROE</dt><dd>${P(m.roe)}</dd><dt>Deuda neta / EBITDA</dt><dd>${x_(m.deuda_neta_ebitda)}</dd><dt>Beta (volatilidad)</dt><dd>${nf(m.beta,2)}</dd>`}
-    <dt>Dividendo</dt><dd>${a.yield?nf(a.yield,2)+' %':'—'}</dd><dt>Máx. / mín. 52 semanas</dt><dd>${usd(a.max52)} / ${usd(a.min52)}</dd><dt>Promedio 200 días</dt><dd>${usd(a.ma200)}</dd><dt>RSI</dt><dd>${a.rsi==null?'—':nf(a.rsi,0)}</dd>
+      :`<dt>Capitalización</dt><dd>${mil(m.cap_mercado)}${hint(m.cap_mercado>=2e11?'Gigante':m.cap_mercado>=1e10?'Grande':m.cap_mercado>=2e9?'Mediana':'Chica: más riesgo',m.cap_mercado>=1e10?'':'mid')}</dd>
+        <dt>P/E (precio / ganancia)</dt><dd>${x_(m.pe)}${hintPE(m.pe,a,fc)}</dd><dt>P/E próximo año</dt><dd>${x_(m.pe_futuro)}${m.pe&&m.pe_futuro?hint(m.pe_futuro<m.pe?'Se espera que gane más':'Se espera que gane menos',m.pe_futuro<m.pe?'ok':'bad'):''}</dd>
+        <dt>Margen neto</dt><dd>${P(m.margen_neto)}${m.margen_neto==null?'':hint(m.margen_neto>=.15?'Muy rentable':m.margen_neto>=.07?'Normal':m.margen_neto>0?'Poco rentable':'Pierde plata',m.margen_neto>=.15?'ok':m.margen_neto>=.07?'':'bad')}</dd>
+        <dt>ROE</dt><dd>${P(m.roe)}${m.roe==null?'':hint(m.roe>=.15?'Bueno (más de 15 %)':m.roe>=.08?'Regular':'Bajo',m.roe>=.15?'ok':m.roe>=.08?'':'bad')}</dd>
+        <dt>Deuda neta / EBITDA</dt><dd>${x_(m.deuda_neta_ebitda)}${m.deuda_neta_ebitda==null?'':hint(m.deuda_neta_ebitda<=1?'Poca deuda':m.deuda_neta_ebitda<=2.5?'Deuda razonable':m.deuda_neta_ebitda<=4?'Bastante deuda':'Mucha deuda',m.deuda_neta_ebitda<=2.5?'ok':m.deuda_neta_ebitda<=4?'':'bad')}</dd>
+        <dt>Beta (volatilidad)</dt><dd>${nf(m.beta,2)}${m.beta==null?'':hint(m.beta<.8?'Más tranquila que el mercado':m.beta<=1.2?'Se mueve como el mercado':'Más movida que el mercado',m.beta<=1.2?'':'mid')}</dd>`}
+    <dt>Dividendo</dt><dd>${a.yield?nf(a.yield,2)+' %':'—'}${a.yield&&a.yield5?hint(a.yield>a.yield5?'Más que su promedio ('+nf(a.yield5,1)+' %): precio atractivo':'Menos que su promedio ('+nf(a.yield5,1)+' %)',a.yield>a.yield5?'ok':''):''}</dd>
+    <dt>Máx. / mín. 52 semanas</dt><dd>${usd(a.max52)} / ${usd(a.min52)}${a.max52&&a.min52&&a.precio?hint('Está al '+nf((a.precio-a.min52)/((a.max52-a.min52)||1)*100,0)+' % del rango del año',''):''}</dd>
+    <dt>Promedio 200 días</dt><dd>${usd(a.ma200)}${a.ma200&&a.precio?hint(a.precio<a.ma200?'Precio debajo: viene bajando':'Precio arriba: tendencia alcista',a.precio<a.ma200?'mid':'ok'):''}</dd>
+    <dt>RSI (fuerza del precio)</dt><dd>${a.rsi==null?'—':nf(a.rsi,0)}${a.rsi==null?'':hint(a.rsi<30?'Sobrevendida: cayó mucho y rápido':a.rsi<=40?'Débil: zona de compra':a.rsi<70?'Normal':'Sobrecomprada: subió mucho',a.rsi<=40?'ok':a.rsi<70?'':'bad')}</dd>
     ${a.precio_cedear_ars&&a.moneda!=='ARS'?`<dt>CEDEAR en pesos</dt><dd>${ars(a.precio_cedear_ars)}</dd>`:''}</dl></div>
     ${!etf?`<div class="card pad"><h3 style="margin-bottom:10px">Analistas</h3><dl class="kv"><dt>Precio objetivo</dt><dd>${usd(a.target)}</dd><dt>Potencial</dt><dd>${a.target&&a.precio?chg((a.target/a.precio-1)*100):'—'}</dd><dt>Consenso</dt><dd>${esc(a.consenso||'—')}</dd><dt>Analistas</dt><dd>${a.n_analistas??'—'}</dd></dl></div>`:''}
     ${pf_.industria||pf_.pais?`<div class="card pad"><h3 style="margin-bottom:10px">Perfil</h3><dl class="kv">${pf_.industria?`<dt>Industria</dt><dd>${esc(pf_.industria)}</dd>`:''}${pf_.pais?`<dt>País</dt><dd>${esc(pf_.pais)}</dd>`:''}${pf_.empleados?`<dt>Empleados</dt><dd>${nf(pf_.empleados,0)}</dd>`:''}${pf_.moneda_balance&&pf_.moneda_balance!=='USD'?`<dt>Balances en</dt><dd>${esc(pf_.moneda_balance)}</dd>`:''}</dl>${pf_.web?`<p style="margin:10px 0 0"><a href="${esc(pf_.web)}" target="_blank" rel="noopener" style="color:var(--link);font-weight:600">${esc(pf_.web.replace(/^https?:\/\/(www\.)?/,''))} ↗</a></p>`:''}</div>`:''}`;
@@ -446,6 +478,33 @@ function finTabla(tb,filas,tr,cur){
 function spark(vs){const ok=vs.map((v,i)=>[i,v]).filter(x=>x[1]!=null);if(ok.length<2)return '';const mn=Math.min(...ok.map(x=>x[1])),mx=Math.max(...ok.map(x=>x[1])),rg=mx-mn||1;
   const pts=ok.map(([i,v])=>`${(i/(vs.length-1)*56+2).toFixed(1)},${(18-(v-mn)/rg*14).toFixed(1)}`).join(' ');const up=ok[ok.length-1][1]>=ok[0][1];
   return `<svg width="60" height="20" viewBox="0 0 60 20" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'var(--ok)':'var(--bad)'}" stroke-width="1.8" stroke-linejoin="round"/></svg>`}
+function historia(a,fc,c){
+  const s=(fc&&fc.serie)||a.serie||[];if(s.length<13)return '<div class="card empty">Todavía no hay suficiente historia de precios para este activo.</div>';
+  const ult=s[s.length-1][1],hoyY=+s[s.length-1][0].slice(0,4),porY={};s.forEach(([m,v])=>porY[m.slice(0,4)]=v);
+  const años=Object.keys(porY).sort(),rend=años.slice(1).map((y,i)=>[y,(porY[y]/porY[años[i]]-1)*100]);
+  const cagr=n=>{const i=s.length-1-n*12;return i>=0?(Math.pow(ult/s[i][1],1/n)-1)*100:null};
+  let pico=s[0][1],dd=0,ddIni=null,ddFin=null,tmp=s[0][0],rec=null;
+  s.forEach(([m,v])=>{if(v>pico){pico=v;tmp=m}const d=(v/pico-1)*100;if(d<dd){dd=d;ddIni=tmp;ddFin=m}});
+  if(ddFin){const pk=s.find(x=>x[0]===ddIni)[1],i0=s.findIndex(x=>x[0]===ddFin),ir=s.slice(i0).findIndex(x=>x[1]>=pk);rec=ir>=0?ir:null}
+  const n10=Math.min(10,Math.floor((s.length-1)/12)),ini=s[s.length-1-n10*12][1],mil1=1000*ult/ini;
+  const pos=rend.filter(x=>x[1]>0).length,mejor=[...rend].sort((x,y)=>y[1]-x[1])[0],peor=[...rend].sort((x,y)=>x[1]-y[1])[0];
+  const ars=a.moneda==='ARS',ytd=porY[hoyY-1]?(ult/porY[hoyY-1]-1)*100:null;
+  let h=`<div class="card pad stack" style="gap:8px"><h3>Si hubieras invertido hace ${n10} años</h3>
+    <p class="say" style="font-size:16px;color:var(--ink)">Con <b>${usd(1000)}</b> en ${s[s.length-1-n10*12][0].slice(0,4)}, hoy tendrías <b class="${mil1>=1000?'up':'dn'}" style="font-size:20px">${usd(mil1)}</b> (${mil1>=1000?'+':''}${nf((mil1/1000-1)*100,0)} %), sin contar dividendos.${ars?' En pesos: incluye la inflación.':''}</p>
+    <p class="say">Subió <b>${pos} de ${rend.length}</b> años. ${dd<-5?`Su peor caída fue de <b class="dn">${nf(dd,0)} %</b> (${mesTxt(ddIni)} a ${mesTxt(ddFin)})${rec!=null?` y tardó <b>${rec} ${rec===1?'mes':'meses'}</b> en recuperarse.`:', y todavía no volvió a ese máximo.'}`:''}</p></div>`;
+  h+=`<div class="tiles">${[1,3,5,10].map(n=>{const v=cagr(n);return tile(n===1?'Último año':`${n} años (por año)`,v==null?'—':chg(v),n===1?'':'Promedio anual compuesto')}).join('')}${ytd!=null?tile('En '+hoyY,chg(ytd),'En lo que va del año'):''}${mejor?tile('Mejor año',mejor[0],chg(mejor[1])):''}${peor?tile('Peor año',peor[0],chg(peor[1])):''}</div>`;
+  const rv=rend.slice(-12);
+  h+=`<div class="card pad"><h3>Rendimiento de cada año</h3>${barras(rv.map(x=>x[0]===String(hoyY)?x[0]+'*':x[0]),[['Rendimiento','var(--ok)',rv.map(x=>x[1])]],v=>nf(v,0)+' %',190)}<p class="note">Verde: subió · rojo: bajó. ${rv.length&&rv[rv.length-1][0]===String(hoyY)?'* Año en curso. ':''}Solo precio, sin dividendos.</p></div>`;
+  const ph=!c&&peHist(a,fc);
+  if(ph){const pe=(fc.metricas||{}).pe;
+    h+=`<div class="card pad stack" style="gap:8px"><h3>¿Está cara o barata frente a su propia historia?</h3>
+      <p class="say">El P/E dice cuántos años de ganancias pagás. Compararlo con el de la misma empresa en otros años es más justo que compararlo con otras empresas.</p>
+      ${barras(ph.años.map(x=>x[0]).concat(pe?['Hoy']:[]),[['P/E','var(--c3)',ph.años.map(x=>x[1]).concat(pe?[pe]:[])]],v=>nf(v,0)+'x',180)}
+      ${pe?`<p class="say" style="color:var(--ink)">Hoy: <b>${nf(pe,1)}x</b> · promedio de esos años: <b>${nf(ph.prom,1)}x</b> → ${pe<ph.prom*.85?'<b class="up">más barata que de costumbre</b>':pe>ph.prom*1.15?'<b class="dn">más cara que de costumbre</b>':'<b>en su rango normal</b>'}.</p>`:''}</div>`}
+  if(fc&&fc.perfil&&fc.perfil.descripcion)h+=`<div class="card pad"><h3>Qué hace</h3><p class="desc open" style="margin-top:6px">${esc(fc.perfil.descripcion)}</p><small>Descripción de Yahoo Finance, en inglés.</small></div>`;
+  return `<div class="stack">${h}</div>`;
+}
+const MESN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mesTxt=m=>m?MESN[+m.slice(5)-1]+' '+m.slice(0,4):'';
 function financieras(a,fc){
   const tr=per==='trim',src=tr?fc.trimestral:fc.anual,cur=fc.perfil?.moneda_balance;
   const R=src?.resultados,F=src?.flujo,B=fc.anual?.balance;
