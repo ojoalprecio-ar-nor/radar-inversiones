@@ -409,6 +409,13 @@ function portafolios(){
         <span><b>${i.tk?esc(i.tk)+' · '+esc(nombre(A||{tk:i.tk,nombre:i.nombre})):esc(i.rol)}</b><br><small>${i.tk?esc(i.rol):esc(i.detalle||'')}</small></span>${i.estado?tag(i.estado):'<span></span>'}</${A?'a':'div'}>`}).join('')}</div></div>
       <div class="stack"><div class="card pad"><dl class="kv"><dt>Riesgo</dt><dd>${'●'.repeat(x.riesgo)}${'○'.repeat(5-x.riesgo)}</dd><dt>Horizonte</dt><dd>${esc(x.horizonte)}</dd></dl></div>
         <div class="card pad"><b>Seguilo en tu app</b><p class="say">En Mis Finanzas → Inversiones elegís este perfil y te muestra cuánto te falta de cada activo y qué comprar con el próximo aporte.</p><p style="margin:10px 0 0"><a class="btn pri" href="app/">Abrir Mis Finanzas</a></p></div>
+        <details class="card"><summary>¿Cómo se eligen las empresas?</summary><div class="body"><ul class="checks">
+          <li><i class="y">•</i><span>La mezcla por tipo (índices, empresas, oro, cripto) es fija para cada perfil. Solo cambian los nombres.</span></li>
+          <li><i class="y">•</i><span><b>Primero la calidad</b> del negocio (puntaje 70 a 80 o más), después que el precio esté razonable. Nunca entra algo marcado "Cara" o con el dividendo recortado.</span></li>
+          <li><i class="y">•</i><span><b>Empresas de calidad</b> (largo plazo): gigantes de más de US$ 100.000 millones, sin mineras ni petroleras, una por sector.</span></li>
+          <li><i class="y">•</i><span><b>Dividendos crecientes:</b> lo subieron al menos 5 años seguidos, rinden entre 2 % y 6,5 % y no reparten más del 85 % de lo que ganan.</span></li>
+          <li><i class="y">•</i><span><b>Cripto:</b> Bitcoin y Ethereum, y en el agresivo alguna grande del top 20 con uso real. Nada de monedas "meme".</span></li>
+          <li><i class="y">•</i><span>Corto y mediano plazo no llevan acciones sueltas ni cripto: en poco tiempo pueden caer y no da para esperar.</span></li></ul></div></details>
         <p class="note">Ejemplo educativo, no asesoramiento. Comprá de a poco y revisalo cada 6 meses.</p></div></div></section>`+pie();
 }
 
