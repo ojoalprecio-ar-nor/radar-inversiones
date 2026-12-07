@@ -350,9 +350,9 @@ function listado(sec){
 
 /* ---------- Calendario de dividendos ---------- */
 const MESL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-let CAL={q:60,y:2,etf:false,meta:100,neto:true};
-const scoreDiv=a=>(a.calidad??45)+(a.yield||0)*6+(a.anios_suba||0)*.8+(COMPRA.has(a.estado)?15:CARA.has(a.estado)?-25:0);
-function poolDiv(){return Object.values(D.activos).filter(a=>a.clase!=='cripto'&&(a.div_pagos||[]).length&&(a.yield||0)>=CAL.y&&(CAL.etf||(a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)))&&(!CAL.q||(a.calidad??0)>=CAL.q||(a.tipo==='ETF'&&CAL.etf)))}
+let CAL={q:60,y:2,etf:false,meta:100,neto:true,pri:'equilibrado'};
+const scoreDiv=a=>{const W={calidad:[1,3],equilibrado:[.6,9],dividendo:[.25,15]}[CAL.pri];return (a.calidad??45)*W[0]+Math.min(a.yield||0,9)*W[1]+(a.anios_suba||0)*.6+(COMPRA.has(a.estado)?12:CARA.has(a.estado)?-25:0)};
+function poolDiv(o){const c=Object.assign({},CAL,o||{});return Object.values(D.activos).filter(a=>a.clase!=='cripto'&&(a.div_pagos||[]).length&&(a.yield||0)>=c.y&&(c.etf||(a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)))&&(!c.q||(a.calidad??0)>=c.q||(a.tipo==='ETF'&&c.etf)))}
 function carteraMensual(pool){
   const ok=pool.filter(a=>!CARA.has(a.estado)&&a.moneda!=='ARS'&&a.yield<=9).sort((x,y)=>scoreDiv(y)-scoreDiv(x)),ciclos=[[1,4,7,10],[2,5,8,11],[3,6,9,12]];
   const mens=ok.find(a=>(a.div_pagos||[]).length>=10);
@@ -363,13 +363,14 @@ function calendario(){
   const pool=poolDiv(),hay=Object.values(D.activos).some(a=>(a.div_pagos||[]).length);
   let h=`<section><div><h1 style="font-size:26px">Calendario de dividendos</h1><p class="say">Las empresas pagan dividendos en meses distintos. Si combinás varias, podés <b>cobrar todos los meses</b>. Acá ves quién paga en cada mes y te armo una combinación.</p></div>`;
   if(!hay){app.innerHTML=h+'<div class="card empty">Los meses de pago se completan en la próxima actualización del radar (días hábiles, 10:40).</div></section>'+pie();return}
-  h+=`<div class="tools"><div class="seg">${[[0,'Todas'],[45,'Calidad 45+'],[60,'Calidad 60+'],[70,'Calidad 70+']].map(([v,l])=>`<button data-calq="${v}" aria-pressed="${CAL.q===v}">${l}</button>`).join('')}</div>
-    <div class="seg">${[[0,'Cualquier dividendo'],[2,'2 %+'],[3,'3 %+'],[4,'4 %+']].map(([v,l])=>`<button data-caly="${v}" aria-pressed="${CAL.y===v}">${l}</button>`).join('')}</div>
-    <div class="seg"><button data-caletf="1" aria-pressed="${CAL.etf}">Incluir ETFs</button></div></div>`;
+  h+=`<div class="tools" style="justify-content:flex-start"><div style="min-width:0;max-width:100%"><small style="display:block;font-weight:600;margin-bottom:4px">Calidad mínima</small><div class="seg">${[[0,'Todas'],[45,'45+'],[60,'60+'],[70,'70+']].map(([v,l])=>`<button data-calq="${v}" aria-pressed="${CAL.q===v}">${l} <small>(${poolDiv({q:v}).length})</small></button>`).join('')}</div></div>
+    <div style="min-width:0;max-width:100%"><small style="display:block;font-weight:600;margin-bottom:4px">Dividendo mínimo</small><div class="seg">${[[0,'Cualquiera'],[2,'2 %+'],[3,'3 %+'],[4,'4 %+']].map(([v,l])=>`<button data-caly="${v}" aria-pressed="${CAL.y===v}">${l} <small>(${poolDiv({y:v}).length})</small></button>`).join('')}</div></div>
+    <div style="min-width:0;max-width:100%"><small style="display:block;font-weight:600;margin-bottom:4px">Priorizar</small><div class="seg">${[['calidad','Más calidad'],['equilibrado','Equilibrado'],['dividendo','Más dividendo']].map(([v,l])=>`<button data-calp="${v}" aria-pressed="${CAL.pri===v}">${l}</button>`).join('')}</div></div>
+    <div style="min-width:0;max-width:100%"><small style="display:block;font-weight:600;margin-bottom:4px">&nbsp;</small><div class="seg"><button data-caletf="1" aria-pressed="${CAL.etf}">${CAL.etf?'✓ ':''}Incluir ETFs</button></div></div></div>`;
   const {sel,mens,ciclos}=carteraMensual(pool),elegidas=sel.filter(Boolean),C3=['var(--c1)','var(--c3)','var(--c4)'];
   if(elegidas.length){
     const yP=elegidas.reduce((t,a)=>t+a.yield,0)/elegidas.length;
-    h+=`<div class="card pad stack"><div class="sub"><h2>Cartera para cobrar todos los meses</h2><small>Las de mejor calidad y dividendo de cada ciclo, que no estén caras (en dólares)</small></div>
+    h+=`<div class="card pad stack"><div class="sub"><h2>Cartera para cobrar todos los meses</h2><small>${{calidad:'Las de mejor calidad',equilibrado:'Equilibrio entre calidad y dividendo',dividendo:'Las que más pagan'}[CAL.pri]} de cada ciclo, con tus filtros, que no estén caras (en dólares)</small></div>
       <div class="mgrid">${MESL.map((m,i)=>{const k=ciclos.findIndex(c=>c.includes(i+1));const a=sel[k];return `<div style="text-align:center;min-width:0"><div style="height:30px;border-radius:7px;background:${a?C3[k]:'var(--surface-2)'};color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;overflow:hidden">${a?esc(a.tk.replace(/\.BA$/,'').slice(0,4)):'—'}</div><small style="font-size:10.5px">${m.slice(0,3)}</small></div>`}).join('')}</div>
       <div>${sel.map((a,k)=>a?`<a href="#${esc(a.tk)}/dividendos" class="pfrow" style="grid-template-columns:14px 1fr auto"><i style="width:12px;height:12px;border-radius:3px;background:${C3[k]}"></i><span><b>${esc(a.tk)} · ${esc(nombre(a))}</b><br><small>Paga en ${a.div_pagos.map(p=>MESL[p.mes-1].slice(0,3).toLowerCase()).join(', ')} · ${nf(a.yield,1)} % por año · calidad ${a.calidad??'—'}${a.anios_suba?` · lo sube hace ${a.anios_suba} ${a.anios_suba===1?'año':'años'}`:''}</small></span>${tag(a.estado)}</a>`:`<div class="pfrow" style="grid-template-columns:14px 1fr"><i></i><small>No encontré una para ${ciclos[k].map(m=>MESL[m-1].slice(0,3).toLowerCase()).join('/')} con estos filtros. Probá bajar la calidad o el dividendo mínimo.</small></div>`).join('')}</div>
       ${mens?`<p class="say">Alternativa que paga <b>todos los meses</b> sola: <a href="#${esc(mens.tk)}/dividendos" style="color:var(--link);font-weight:600">${esc(mens.tk)} · ${esc(nombre(mens))}</a> (${nf(mens.yield,1)} % por año).</p>`:''}
@@ -378,7 +379,7 @@ function calendario(){
         <p class="say" style="margin-top:10px;color:var(--ink)" id="cal-out">${calOut(yP)}</p></div>
       <p class="note">Ejemplo educativo, no asesoramiento. Repartí parecido entre las ${elegidas.length} y revisalas una vez por año: una empresa puede bajar o suspender su dividendo.</p></div>`;
   }
-  h+=`<div class="sub"><h2>Quién paga en cada mes</h2><small>${pool.length} activos con estos filtros · ordenados por calidad y dividendo</small></div>
+  h+=`<div class="sub"><h2>Quién paga en cada mes</h2><small>${pool.length} activos con estos filtros · ordenados según tu prioridad</small></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px">${MESL.map((m,i)=>{const L=pool.filter(a=>a.div_pagos.some(p=>p.mes===i+1)).sort((x,y)=>scoreDiv(y)-scoreDiv(x));
       return `<div class="card"><div class="pad" style="padding-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><h3>${m}</h3><small>${L.length} pagan</small></div>
         ${L.slice(0,7).map(a=>`<a href="#${esc(a.tk)}/dividendos" style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 16px;border-top:1px solid var(--line);font-size:13.5px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(a.tk.replace(/\.BA$/,''))}</b> <small>${esc(nombre(a))}</small></span><b class="num up" style="font-size:13px">${nf(a.yield,1)} %</b>${COMPRA.has(a.estado)?'<span class="tag t-barata" style="font-size:11px;padding:2px 7px">Comprar</span>':CARA.has(a.estado)?'<span class="tag t-cara" style="font-size:11px;padding:2px 7px">Cara</span>':'<span></span>'}</a>`).join('')||'<div class="empty" style="padding:12px">Nadie con estos filtros</div>'}
@@ -707,6 +708,7 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('[data-sort]');if(s){const k=s.dataset.sort;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['tk','estado','pe','mayer','rsi','caida_ath'].includes(k)?1:-1}route();return}
   const cq=e.target.closest('[data-calq]');if(cq){CAL.q=+cq.dataset.calq;const y=scrollY;calendario();scrollTo(0,y);return}
   const cy=e.target.closest('[data-caly]');if(cy){CAL.y=+cy.dataset.caly;const y=scrollY;calendario();scrollTo(0,y);return}
+  const cp=e.target.closest('[data-calp]');if(cp){CAL.pri=cp.dataset.calp;const y=scrollY;calendario();scrollTo(0,y);return}
   if(e.target.closest('[data-caletf]')){CAL.etf=!CAL.etf;const y=scrollY;calendario();scrollTo(0,y);return}
   if(e.target.closest('[data-mas]')){LIM+=80;const y=scrollY;route();scrollTo(0,y);return}
   const f=e.target.closest('[data-filt]');if(f){filt=f.dataset.filt;LIM=80;route();return}
