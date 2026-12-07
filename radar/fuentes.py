@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import io
 import time
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pandas as pd
 import requests
@@ -124,6 +124,14 @@ def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
         "n_analistas": info.get("numberOfAnalystOpinions"),
     }
     a.update(dividendos(hist, precio, hoy))
+    try:  # próxima fecha de corte anunciada (si Yahoo la tiene y es futura)
+        ex = info.get("exDividendDate")
+        if ex:
+            fx = datetime.fromtimestamp(int(ex), tz=timezone.utc).date()
+            if fx >= hoy:
+                a["prox_div"] = fx.isoformat()
+    except Exception:  # noqa: BLE001
+        pass
 
     es_accion = tipo == "EQUITY"
     # Si la empresa presenta sus balances en otra moneda (pesos, yuanes, euros), la ganancia por acción

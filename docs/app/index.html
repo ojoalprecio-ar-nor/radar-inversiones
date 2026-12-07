@@ -827,6 +827,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ops div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 </style>`);
 
+function bloqueDivs(ps){
+  const M=Array(12).fill(0),quien=Array(12).fill(null).map(()=>[]);let tiene=false;
+  ps.forEach(p=>{const a=p.a;if(!a||!(a.div_pagos||[]).length||STABLE[p.tk])return;tiene=true;
+    a.div_pagos.forEach(d=>{let v=p.und*d.monto;if(a.moneda==='ARS')v=v/MEP();else v*=0.7;M[d.mes-1]+=v;quien[d.mes-1].push(p.tk)})});
+  if(!tiene)return `<div class="card" style="padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>💵 Dividendos</b><br><small>Ninguna de tus posiciones paga dividendos todavía. En Valora tenés un calendario para elegir acciones y cobrar todos los meses.</small></span><button class="btn sm" onclick="window.open('${VALORA}#calendario','_blank')">Ver calendario</button></div>`;
+  const tot=M.reduce((a,b)=>a+b,0),mx=Math.max(...M)||1,hoyM=new Date().getMonth(),N=['E','F','M','A','M','J','J','A','S','O','N','D'],sin=M.filter(v=>!v).length;
+  return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3 style="margin:0;font-size:15px">💵 Tus dividendos en el año</h3><small>Estimado con tus cantidades de hoy</small></div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap"><span><small>Por año</small><br><b class="num" style="font-size:20px">${usdF2(tot)}</b></span><span><small>Promedio por mes</small><br><b class="num" style="font-size:20px">${usdF2(tot/12)}</b></span><span><small>Meses sin cobro</small><br><b class="num" style="font-size:20px;color:var(--${sin?'warn':'ok'})">${sin}</b></span></div>
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:90px">${M.map((v,i)=>`<div title="${quien[i].join(', ')}" style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:3px;min-width:0"><i style="display:block;height:${v?Math.max(6,v/mx*64):3}px;border-radius:4px;background:${v?(i===hoyM?'var(--ok)':'var(--save)'):'var(--line)'}"></i><small style="text-align:center;font-size:11px;${i===hoyM?'font-weight:800;color:var(--ink)':''}">${N[i]}</small></div>`).join('')}</div>
+    <small>${sin?`Hay ${sin} ${sin===1?'mes':'meses'} sin cobro: en Valora → Calendario de dividendos ves qué acciones pagan en esos meses. `:'¡Cobrás todos los meses! '}Neto de la retención del 30 % de EE.UU. en CEDEARs. Pasá el dedo o el mouse por cada barra para ver quién paga.</small></div>`;
+}
 function bloqueEmergencia(){
   const mt=metaUsdt(),v=valorEstables();if(!mt&&!v)return '';
   if(!mt)return `<div class="banner"><span>Tenés ${nfx(v,2)} USDT. ¿Son tu fondo de emergencia? Vinculalos a esa meta y se cuentan solos.</span><button class="btn sm" data-vincularfe="1">Vincular</button></div>`;
@@ -938,6 +949,7 @@ function vInv(){
       ${kpi('Peor posición',mejor.length>1?esc(mejor[mejor.length-1].tk):'—',mejor.length>1&&mejor[mejor.length-1].gan<0?'bad':'ok',mejor.length>1?(mejor[mejor.length-1].gan>=0?'+':'')+nfx(mejor[mejor.length-1].gan*100,1)+' %':'')}
       ${kpi('Más pesada',esc(ps[0].tk),(ps[0].valor??ps[0].costo)/(tot||1)>.4?'warn':'ok',nfx((ps[0].valor??ps[0].costo)/(tot||1)*100,0)+' % del total'+((ps[0].valor??ps[0].costo)/(tot||1)>.4?' · muy concentrado':''))}</div>`;
     h+=bloqueEmergencia();
+    h+=bloqueDivs(ps);
     // distribución
     const cl={},ap={};ps.forEach(p=>{const v=p.valor??p.costo,c=CLASE_N(p.a);cl[c]=(cl[c]||0)+v;const as=p.apps.length?p.apps:['Sin app'];as.forEach(x=>ap[x]=(ap[x]||0)+v/as.length)});
     const clE=Object.entries(cl).sort((a,b)=>b[1]-a[1]),apE=Object.entries(ap).sort((a,b)=>b[1]-a[1]);

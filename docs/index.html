@@ -147,6 +147,7 @@ tr:last-child td{border-bottom:0}
 .checks i.y{background:var(--ok-soft);color:var(--ok)}.checks i.n{background:var(--bad-soft);color:var(--bad)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:8px 14px;font-size:14px;margin:0}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;text-align:right}
+.mgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}@media (max-width:700px){.mgrid{grid-template-columns:repeat(6,1fr);row-gap:8px}}
 .hint{display:block;font-size:12px;font-weight:500;color:var(--muted)}.hint.ok{color:var(--ok)}.hint.bad{color:var(--bad)}.hint.mid{color:var(--warn)}
 .chart svg{width:100%;height:auto;display:block}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
@@ -204,8 +205,8 @@ const mil=(v,cur)=>{if(v==null)return '—';const a=Math.abs(v),s=v<0?'−':'';c
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EST={barata:'Para comprar',justa:'Precio justo',cara:'Cara',alerta:'Revisar',sin_datos:'Sin datos',acumulacion:'Para acumular',neutral:'Neutral',euforia:'Euforia'};
 const COMPRA=new Set(['barata','acumulacion']),CARA=new Set(['cara','euforia','alerta']);
-const SECC=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['argentinas','Argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['metodo','Cómo funciona']];
-const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase==='div'&&a.tipo!=='ETF',argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
+const SECC=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['metodo','Cómo funciona']];
+const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase!=='cripto'&&a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)&&(a.clase==='div'||(a.yield||0)>0),argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
 const ROLC=['#0E7A4E','#2F6FB0','#7FC3A0','#A9690E','#6C8CC4','#C98A3A','#4E9C7A','#8A958F'];
 const TASA=()=>{const t=D.tasa||9;return t>1?t/100:t},TERM=()=>{const t=D.terminal||2.5;return t>1?t/100:t};
 let LIM=80,D=null,pf='largo',sortK='estado',sortD=1,filt='todas',per='anual',FC={};
@@ -239,6 +240,7 @@ function route(){
   else if(!sec||a==='')inicio();
   else if(a==='portafolios')portafolios();
   else if(a==='metodo')metodo();
+  else if(a==='calendario')calendario();
   else listado(a);
   window.scrollTo(0,0);
 }
@@ -333,7 +335,7 @@ function listado(sec){
   if(filt==='compra')v=v.filter(a=>COMPRA.has(a.estado));else if(filt==='calidad')v=v.filter(a=>(a.calidad??0)>=70);else if(filt==='div')v=v.filter(a=>(a.yield||0)>=2.5);
   v.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);if(x==null&&y==null)return (a.rank??0)-(b.rank??0);if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*sortD||(b.margen??-99)-(a.margen??-99)});
   const cr=sec==='cripto';
-  const desc={acciones:'Empresas de crecimiento y calidad que se compran como CEDEAR.',dividendos:'Empresas que pagan y suben su dividendo año a año.',argentinas:'ADRs de empresas argentinas que cotizan en Nueva York, en dólares.',bolsa:'Panel líder de la bolsa de Buenos Aires, con precios en pesos.',etfs:'Fondos que siguen índices, sectores, bonos y oro.',cripto:'Top 100 por capitalización (sin stablecoins) más NEXO.'}[sec];
+  const desc={acciones:'Empresas de crecimiento y calidad que se compran como CEDEAR.',dividendos:'Todas las empresas que pagan dividendo. Las más sólidas son las que lo suben hace muchos años: mirá su ficha, pestaña Dividendos. Para cobrar todos los meses, usá el Calendario de dividendos.',argentinas:'ADRs de empresas argentinas que cotizan en Nueva York, en dólares.',bolsa:'Panel líder de la bolsa de Buenos Aires, con precios en pesos.',etfs:'Fondos que siguen índices, sectores, bonos y oro.',cripto:'Top 100 por capitalización (sin stablecoins) más NEXO.'}[sec];
   app.innerHTML=`<section><div><h1 style="font-size:26px">${titulo}</h1><p class="say">${desc} Tocá una fila para ver la ficha completa.</p></div>
     <div class="tools"><div class="seg">${[['todas','Todas · '+total],['compra','Para comprar']].concat(cr?[]:[['calidad','Alta calidad'],['div','Dividendo 2,5 %+']]).map(([k,l])=>`<button data-filt="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div><small>${v.length} resultados</small></div>
     <div class="card tbl">${v.length?tablaAct(v.slice(0,LIM)):'<div class="empty">No hay activos con ese filtro hoy.</div>'}</div>
@@ -345,6 +347,51 @@ function listado(sec){
       <li><i class="y">•</i><span><b>ROE:</b> cuánto gana por cada peso de sus dueños. Más de 15 % es bueno.</span></li>
       <li><i class="y">•</i><span><b>Dividendo:</b> lo que te paga por año sobre el precio. 2 a 5 % es lo normal en empresas que reparten; más de 7 % puede ser una trampa (revisá que lo pueda sostener).</span></li></ul></div></details></section>`+pie();
 }
+
+/* ---------- Calendario de dividendos ---------- */
+const MESL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+let CAL={q:60,y:2,etf:false,meta:100,neto:true};
+const scoreDiv=a=>(a.calidad??45)+(a.yield||0)*6+(a.anios_suba||0)*.8+(COMPRA.has(a.estado)?15:CARA.has(a.estado)?-25:0);
+function poolDiv(){return Object.values(D.activos).filter(a=>a.clase!=='cripto'&&(a.div_pagos||[]).length&&(a.yield||0)>=CAL.y&&(CAL.etf||(a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)))&&(!CAL.q||(a.calidad??0)>=CAL.q||(a.tipo==='ETF'&&CAL.etf)))}
+function carteraMensual(pool){
+  const ok=pool.filter(a=>!CARA.has(a.estado)&&a.moneda!=='ARS'&&a.yield<=9).sort((x,y)=>scoreDiv(y)-scoreDiv(x)),ciclos=[[1,4,7,10],[2,5,8,11],[3,6,9,12]];
+  const mens=ok.find(a=>(a.div_pagos||[]).length>=10);
+  const sel=ciclos.map(c=>ok.find(a=>{const m=(a.div_pagos||[]).map(p=>p.mes);return m.length>=3&&m.length<=5&&c.filter(x=>m.includes(x)).length>=3}));
+  return {sel,mens,ciclos};
+}
+function calendario(){
+  const pool=poolDiv(),hay=Object.values(D.activos).some(a=>(a.div_pagos||[]).length);
+  let h=`<section><div><h1 style="font-size:26px">Calendario de dividendos</h1><p class="say">Las empresas pagan dividendos en meses distintos. Si combinás varias, podés <b>cobrar todos los meses</b>. Acá ves quién paga en cada mes y te armo una combinación.</p></div>`;
+  if(!hay){app.innerHTML=h+'<div class="card empty">Los meses de pago se completan en la próxima actualización del radar (días hábiles, 10:40).</div></section>'+pie();return}
+  h+=`<div class="tools"><div class="seg">${[[0,'Todas'],[45,'Calidad 45+'],[60,'Calidad 60+'],[70,'Calidad 70+']].map(([v,l])=>`<button data-calq="${v}" aria-pressed="${CAL.q===v}">${l}</button>`).join('')}</div>
+    <div class="seg">${[[0,'Cualquier dividendo'],[2,'2 %+'],[3,'3 %+'],[4,'4 %+']].map(([v,l])=>`<button data-caly="${v}" aria-pressed="${CAL.y===v}">${l}</button>`).join('')}</div>
+    <div class="seg"><button data-caletf="1" aria-pressed="${CAL.etf}">Incluir ETFs</button></div></div>`;
+  const {sel,mens,ciclos}=carteraMensual(pool),elegidas=sel.filter(Boolean),C3=['var(--c1)','var(--c3)','var(--c4)'];
+  if(elegidas.length){
+    const yP=elegidas.reduce((t,a)=>t+a.yield,0)/elegidas.length;
+    h+=`<div class="card pad stack"><div class="sub"><h2>Cartera para cobrar todos los meses</h2><small>Las de mejor calidad y dividendo de cada ciclo, que no estén caras (en dólares)</small></div>
+      <div class="mgrid">${MESL.map((m,i)=>{const k=ciclos.findIndex(c=>c.includes(i+1));const a=sel[k];return `<div style="text-align:center;min-width:0"><div style="height:30px;border-radius:7px;background:${a?C3[k]:'var(--surface-2)'};color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;overflow:hidden">${a?esc(a.tk.replace(/\.BA$/,'').slice(0,4)):'—'}</div><small style="font-size:10.5px">${m.slice(0,3)}</small></div>`}).join('')}</div>
+      <div>${sel.map((a,k)=>a?`<a href="#${esc(a.tk)}/dividendos" class="pfrow" style="grid-template-columns:14px 1fr auto"><i style="width:12px;height:12px;border-radius:3px;background:${C3[k]}"></i><span><b>${esc(a.tk)} · ${esc(nombre(a))}</b><br><small>Paga en ${a.div_pagos.map(p=>MESL[p.mes-1].slice(0,3).toLowerCase()).join(', ')} · ${nf(a.yield,1)} % por año · calidad ${a.calidad??'—'}${a.anios_suba?` · lo sube hace ${a.anios_suba} años`:''}</small></span>${tag(a.estado)}</a>`:`<div class="pfrow" style="grid-template-columns:14px 1fr"><i></i><small>No encontré una para ${ciclos[k].map(m=>MESL[m-1].slice(0,3).toLowerCase()).join('/')} con estos filtros. Probá bajar la calidad o el dividendo mínimo.</small></div>`).join('')}</div>
+      ${mens?`<p class="say">Alternativa que paga <b>todos los meses</b> sola: <a href="#${esc(mens.tk)}/dividendos" style="color:var(--link);font-weight:600">${esc(mens.tk)} · ${esc(nombre(mens))}</a> (${nf(mens.yield,1)} % por año).</p>`:''}
+      <div class="card pad" style="background:var(--surface-2);border:0"><div class="calc"><label>Quiero cobrar por mes (US$)<input id="cal-meta" inputmode="decimal" value="${CAL.meta}" style="border:1px solid var(--line);border-radius:8px;padding:8px;font-weight:700;font-size:16px;background:var(--surface)"></label>
+        <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="cal-neto" ${CAL.neto?'checked':''}> Descontar 30 % de retención de EE.UU. (CEDEARs)</label></div>
+        <p class="say" style="margin-top:10px;color:var(--ink)" id="cal-out">${calOut(yP)}</p></div>
+      <p class="note">Ejemplo educativo, no asesoramiento. Repartí parecido entre las ${elegidas.length} y revisalas una vez por año: una empresa puede bajar o suspender su dividendo.</p></div>`;
+  }
+  h+=`<div class="sub"><h2>Quién paga en cada mes</h2><small>${pool.length} activos con estos filtros · ordenados por calidad y dividendo</small></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px">${MESL.map((m,i)=>{const L=pool.filter(a=>a.div_pagos.some(p=>p.mes===i+1)).sort((x,y)=>scoreDiv(y)-scoreDiv(x));
+      return `<div class="card"><div class="pad" style="padding-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><h3>${m}</h3><small>${L.length} pagan</small></div>
+        ${L.slice(0,7).map(a=>`<a href="#${esc(a.tk)}/dividendos" style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 16px;border-top:1px solid var(--line);font-size:13.5px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(a.tk.replace(/\.BA$/,''))}</b> <small>${esc(nombre(a))}</small></span><b class="num up" style="font-size:13px">${nf(a.yield,1)} %</b>${COMPRA.has(a.estado)?'<span class="tag t-barata" style="font-size:11px;padding:2px 7px">Comprar</span>':CARA.has(a.estado)?'<span class="tag t-cara" style="font-size:11px;padding:2px 7px">Cara</span>':'<span></span>'}</a>`).join('')||'<div class="empty" style="padding:12px">Nadie con estos filtros</div>'}
+        ${L.length>7?`<small style="display:block;padding:6px 16px 12px">y ${L.length-7} más</small>`:''}</div>`}).join('')}</div>
+    <details class="card"><summary>¿Cómo funciona el cobro de dividendos?</summary><div class="body"><ul class="checks">
+      <li><i class="y">•</i><span>El mes que figura es el de la <b>fecha de corte</b>: tenés que tener la acción comprada <b>antes</b> de ese día. El pago te llega unas semanas después.</span></li>
+      <li><i class="y">•</i><span>En los <b>CEDEARs</b> cobrás en dólares, en proporción al ratio (por ejemplo, con 5 CEDEARs de KO 5:1 cobrás el dividendo de 1 acción), y se descuenta <b>30 % de retención</b> de EE.UU.</span></li>
+      <li><i class="y">•</i><span>Los meses salen de los pagos de los últimos 12 meses. Las empresas suelen repetir el calendario, pero pueden cambiarlo.</span></li>
+      <li><i class="y">•</i><span>El porcentaje es el <b>dividendo anual</b> sobre el precio de hoy. Cada pago suele ser la cuarta parte (si paga 4 veces por año).</span></li></ul></div></details></section>`;
+  app.innerHTML=h+pie();
+}
+function calOut(yP){const fac=CAL.neto?.7:1,cap=CAL.meta*12/(yP/100*fac);
+  return `Con un dividendo promedio de <b>${nf(yP,1)} %</b>${CAL.neto?' (menos 30 % de retención)':''}, para cobrar <b>US$ ${nf(CAL.meta,0)} por mes</b> necesitás invertir unos <b style="font-size:18px">US$ ${nf(cap,0)}</b> en total (≈ ${ars(cap*(D.mep||1))} al MEP).`}
 
 /* ---------- Portafolios ---------- */
 function portafolios(){
@@ -585,6 +632,9 @@ function dividendos(a,fc){
   const rt=fc?.ratios?.filas||{},pfcl=(rt.payout_fcl||[]).filter(v=>v!=null).slice(-1)[0];
   const yr=new Date().getFullYear();
   let h=`<div class="tiles">${tile('Rendimiento hoy',a.yield?nf(a.yield,2)+' %':'—',a.yield5?'Promedio 5 años '+nf(a.yield5,2)+' %':'')}${tile('Dividendo anual',usd(a.div_ttm),'Últimos 12 meses')}${tile('Años subiéndolo',a.anios_suba??'—',a.recorte?'Tuvo un recorte':'Sin recortes recientes')}${tile('Crecimiento 5 años',P(cr.dividendo),'Anual compuesto')}${tile('Payout',a.payout!=null?nf(a.payout,0)+' %':'—','Parte de la ganancia que reparte')}${tile('Sobre flujo libre',P(pfcl,0),'Menos de 75 % es cómodo')}</div>`;
+  if((a.div_pagos||[]).length)h+=`<div class="card pad stack" style="gap:10px"><div class="sub"><h3>En qué meses paga</h3><small>${{12:'Todos los meses',4:'4 veces por año',2:'2 veces por año',1:'1 vez por año'}[a.div_frec]||''}</small></div>
+    <div class="mgrid">${MESL.map((m,i)=>{const p=a.div_pagos.find(x=>x.mes===i+1);return `<div style="text-align:center;min-width:0"><div style="height:30px;border-radius:7px;background:${p?'var(--brand)':'var(--surface-2)'};color:var(--brand-ink);display:grid;place-items:center;font-size:9.5px;font-weight:700;overflow:hidden">${p?nf(p.monto,2):''}</div><small style="font-size:10.5px">${m.slice(0,3)}</small></div>`}).join('')}</div>
+    <small>Montos por acción en cada pago (último año). ${a.prox_div?`<b>Próxima fecha de corte: ${new Date(a.prox_div+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'})}</b>: comprala antes para cobrar ese pago.`:'Tenela comprada antes de la fecha de corte para cobrar.'}${a.ratio&&a.moneda!=='ARS'?` Por CEDEAR (${a.ratio}:1) cobrás ${usd((a.div_pagos[a.div_pagos.length-1].monto)/a.ratio)} por pago, menos 30 % de retención.`:''}</small></div>`;
   if(d.length>1)h+=`<div class="card pad"><h3>Dividendo por año (US$ por acción)</h3>${barras(d.map(x=>String(x[0])),[['Dividendo','var(--c1)',d.map(x=>x[1])]],v=>nf(v,2))}<p class="note">${d[d.length-1][0]===yr?'El año en curso puede estar incompleto.':''}</p></div>`;
   const seg=[];
   if(a.payout!=null)seg.push(a.payout<60?'El payout es moderado: tiene margen para seguir subiendo el dividendo.':a.payout<85?'El payout es alto pero sostenible si las ganancias acompañan.':'El payout es muy alto: reparte casi todo lo que gana, hay menos margen.');
@@ -639,12 +689,18 @@ const q=$('q'),sug=$('sug');let selI=-1;
 function buscar(){const s=q.value.trim().toLowerCase();if(!s||!D){sug.hidden=true;return}
   const r=Object.values(D.activos).map(a=>{const t=a.tk.toLowerCase(),n=(a.nombre||'').toLowerCase();const sc=t===s?0:t.startsWith(s)?1:n.startsWith(s)?2:t.includes(s)?3:n.includes(s)?4:9;return [sc,a]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8);
   selI=-1;sug.innerHTML=r.length?r.map(([_,a])=>`<a href="#${esc(a.tk)}">${av(a)}<span style="flex:1;min-width:0"><b>${esc(a.tk)}</b> <small>${esc(nombre(a))}</small></span>${tag(a.estado)}</a>`).join(''):'<div class="empty">Sin resultados</div>';sug.hidden=false}
-q.addEventListener('input',buscar);q.addEventListener('focus',buscar);
+q.addEventListener('input',buscar);
+const calRe=()=>{const {sel}=carteraMensual(poolDiv()),el=sel.filter(Boolean);if(el.length&&$('cal-out'))$('cal-out').innerHTML=calOut(el.reduce((t,a)=>t+a.yield,0)/el.length)};
+document.addEventListener('input',e=>{if(e.target.id==='cal-meta'){CAL.meta=parseFloat(String(e.target.value).replace(/\./g,'').replace(',','.'))||0;calRe()}});
+document.addEventListener('change',e=>{if(e.target.id==='cal-neto'){CAL.neto=e.target.checked;calRe()}});q.addEventListener('focus',buscar);
 q.addEventListener('keydown',e=>{const L=[...sug.querySelectorAll('a')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();selI=(selI+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;L.forEach((x,i)=>x.classList.toggle('on',i===selI))}
   else if(e.key==='Enter'&&L.length){location.hash=L[Math.max(0,selI)].getAttribute('href');q.value='';sug.hidden=true;q.blur()}else if(e.key==='Escape'){sug.hidden=true;q.blur()}});
 document.addEventListener('click',e=>{
   if(!e.target.closest('.srch'))sug.hidden=true;else if(e.target.closest('.sug a')){q.value='';sug.hidden=true}
   const s=e.target.closest('[data-sort]');if(s){const k=s.dataset.sort;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['tk','estado','pe','mayer','rsi','caida_ath'].includes(k)?1:-1}route();return}
+  const cq=e.target.closest('[data-calq]');if(cq){CAL.q=+cq.dataset.calq;const y=scrollY;calendario();scrollTo(0,y);return}
+  const cy=e.target.closest('[data-caly]');if(cy){CAL.y=+cy.dataset.caly;const y=scrollY;calendario();scrollTo(0,y);return}
+  if(e.target.closest('[data-caletf]')){CAL.etf=!CAL.etf;const y=scrollY;calendario();scrollTo(0,y);return}
   if(e.target.closest('[data-mas]')){LIM+=80;const y=scrollY;route();scrollTo(0,y);return}
   const f=e.target.closest('[data-filt]');if(f){filt=f.dataset.filt;LIM=80;route();return}
   const p=e.target.closest('[data-pf]');if(p){pf=p.dataset.pf;const y=scrollY;portafolios();scrollTo(0,y);return}

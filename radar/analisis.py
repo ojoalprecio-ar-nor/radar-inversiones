@@ -35,7 +35,7 @@ def rsi(closes: pd.Series, n: int = 14):
 def dividendos(hist: pd.DataFrame, precio: float, hoy: date):
     """Rendimiento actual, promedio de 5 años, años seguidos de suba y posible recorte."""
     out = {"yield": None, "yield5": None, "anios_suba": None, "recorte": False,
-           "div_ttm": None, "divs_anuales": [], "ultimo_div": None}
+           "div_ttm": None, "divs_anuales": [], "ultimo_div": None, "div_pagos": [], "div_frec": None}
     if "Dividends" not in hist or hist.empty:
         return out
     d = hist["Dividends"]
@@ -76,6 +76,15 @@ def dividendos(hist: pd.DataFrame, precio: float, hoy: date):
         else:
             break
     out["anios_suba"] = seguidos if len(vals) >= 2 else None
+
+    # Calendario: pagos (fecha de corte) de los últimos 12 meses, uno por mes.
+    ult = d[d.index > pd.Timestamp(hoy - timedelta(days=372))]
+    pagos = {}
+    for f, v in ult.items():
+        pagos[f.month] = {"mes": int(f.month), "monto": round(float(v), 4), "fecha": f.strftime("%Y-%m-%d")}
+    out["div_pagos"] = sorted(pagos.values(), key=lambda x: x["mes"])
+    n = len(pagos)
+    out["div_frec"] = 12 if n >= 10 else 4 if n >= 3 else 2 if n == 2 else 1 if n == 1 else None
 
     # Posible recorte: el último pago es 10 % menor que la mediana de los 4 anteriores.
     if len(d) >= 5:
