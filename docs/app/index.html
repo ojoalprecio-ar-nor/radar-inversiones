@@ -286,7 +286,7 @@ async function cargar(){
   if(error){offlineNote=true;loaded=true;render();return}
   const months={};let cfg=null;
   (data||[]).forEach(d=>{if(d.id==='config')cfg=d.data.cfg;else if(d.id==='portafolio')P=Object.assign({pos:[],ops:[],perfil:'largo'},d.data);else if(d.id.startsWith('m-'))months[d.id.slice(2)]={movs:(d.data.movs||[]).slice()}});
-  S={cfg:fillCfg(cfg),months};loaded=true;render();compraPorEnlace();
+  S={cfg:fillCfg(cfg),months};loaded=true;render();compraPorEnlace();setTimeout(()=>actualizarTC(true),300);
 }
 function abrirCompra(tk){const a=radarA(tk);const c=a&&a.clase==='cripto';openSheet({t:'a',cat:c?'Cripto':'Inversiones',tk,mon:c?'USDT':'ARS',unid:c?'und':'cedear',ratio:a&&a.ratio?String(a.ratio):'',desc:'Compra '+tk})}
 function compraPorEnlace(){const m=location.hash.match(/^#comprar=([^&]+)/);if(!m||!loaded||!session)return;history.replaceState(null,'',location.pathname);abrirCompra(decodeURIComponent(m[1]).toUpperCase())}
@@ -622,6 +622,7 @@ function vPat(){
 function vAjustes(){
   return `<section class="block"><h2>Ajustes <button data-view="inicio">Volver</button></h2>
   <div class="card list"><div class="row-edit"><label for="aj-nombre">Tu nombre</label><input class="money-in" style="text-align:left" id="aj-nombre" value="${esc(S.cfg.nombre)}"></div>
+  <label class="toggle" style="padding:12px 16px"><span>Actualizar solo<small style="display:block;font-weight:500;color:var(--muted)">${S.cfg.tc.manual?'Lo cargás a mano':'Blue y dólar cripto de DolarApi'+(S.cfg.tc.auto_ts?' · '+new Date(S.cfg.tc.auto_ts).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}</small></span><input type="checkbox" id="aj-tcauto" ${S.cfg.tc.manual?'':'checked'}></label>
   <div class="row-edit"><label for="aj-blue">Dólar blue<small>Pesos por 1 US$</small></label><input class="money-in" id="aj-blue" data-tc="blue" inputmode="decimal" value="${S.cfg.tc.blue}"></div>
   <div class="row-edit"><label for="aj-usdt">USDT<small>Pesos por 1 USDT</small></label><input class="money-in" id="aj-usdt" data-tc="usdt" inputmode="decimal" value="${S.cfg.tc.usdt}"></div></div></section>
   <section class="block"><h2>Límites del mes</h2><div class="card list">${[['g','Gastos','como máximo'],['d','Pagos de deuda','como máximo'],['a','Ahorro e inversión','como mínimo'],['l','Flujo libre','como mínimo']].map(([k,l,t])=>`<div class="row-edit"><label for="lim-${k}">${l}<small>% del ingreso, ${t}</small></label><input class="money-in" id="lim-${k}" data-lim="${k}" inputmode="decimal" value="${LIM()[k]}"></div>`).join('')}</div>
@@ -747,7 +748,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='imp'&&e.target.files[0]){importar(e.target.files[0]);return}
   const ds=e.target.dataset||{};
   if(ds.activo){const a=S.cfg.activos.find(x=>x.id===ds.activo);if(a){a.v=parseMonto(e.target.value);saveDoc('config');render();toast('Valor actualizado ✓')}}
-  if(ds.tc){const v=parseMonto(e.target.value);if(v){S.cfg.tc[ds.tc]=v;S.cfg.tc.fecha=todayStr();saveDoc('config');toast('Cotización guardada ✓')}}
+  if(ds.tc){const v=parseMonto(e.target.value);if(v){S.cfg.tc[ds.tc]=v;S.cfg.tc.fecha=todayStr();S.cfg.tc.manual=true;saveDoc('config');render();toast('Cotización guardada ✓ (queda en manual)')}}
+  if(e.target.id==='aj-tcauto'){S.cfg.tc.manual=!e.target.checked;saveDoc('config');if(!S.cfg.tc.manual&&typeof actualizarTC==='function')actualizarTC(true);render()}
   if(ds.metafuente){const mt=S.cfg.metas.find(x=>x.id===ds.metafuente);if(mt){const v=e.target.value;if(v==='usdt'){mt.fuente='usdt'}else{delete mt.fuente;mt.cats=[v.slice(4)]}saveDoc('config');render();toast('Meta actualizada ✓')}}
   if(ds.lim){const v=parseMonto(e.target.value);S.cfg.limites=Object.assign({},S.cfg.limites||{},{[ds.lim]:v||LIM()[ds.lim]});saveDoc('config');toast('Límite guardado ✓')}
   if(ds.presup!==undefined){const v=parseMonto(e.target.value);S.cfg.presup=Object.assign({},S.cfg.presup||{});if(v)S.cfg.presup[ds.presup]=v;else delete S.cfg.presup[ds.presup];saveDoc('config');render();toast('Presupuesto guardado ✓')}
@@ -876,6 +878,18 @@ async function preciosVivos(forzar){
   liveAt=Date.now();liveBusy=false;if(view==='inv'&&!F)render();
 }
 setInterval(()=>{if(view==='inv'&&!F&&!document.hidden)preciosVivos()},60000);
+/* tipo de cambio automático: blue para dólares, cripto para USDT (cada 30 min con la app abierta) */
+let tcBusy=false,tcAt=0;
+async function actualizarTC(forzar){
+  if(tcBusy||typeof S==='undefined'||!S||!S.cfg||!loaded||!session||S.cfg.tc.manual)return;if(!forzar&&Date.now()-tcAt<30*60000)return;
+  tcBusy=true;tcAt=Date.now();
+  try{const r=await fetch('https://dolarapi.com/v1/dolares');if(r.ok){const j=await r.json(),d={};j.forEach(x=>d[x.casa]=x.venta);DOL=Object.assign(DOL||{},d);
+    const b=Math.round(d.blue||0),u=Math.round(d.cripto||0);
+    if(b&&u&&(b!==S.cfg.tc.blue||u!==S.cfg.tc.usdt||S.cfg.tc.fecha!==todayStr())){S.cfg.tc=Object.assign({},S.cfg.tc,{blue:b,usdt:u,fecha:todayStr(),auto_ts:Date.now()});saveDoc('config');if(!F&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){const y=scrollY;render();scrollTo(0,y)}}}}catch(e){}
+  tcBusy=false;
+}
+setInterval(()=>{if(!document.hidden)actualizarTC()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizarTC()});
 const MEP=()=>(DOL&&DOL.bolsa)||(R&&R.mep)||S.cfg.tc.blue;
 const precioDe=tk=>{if(STABLE[tk])return 1;const l=LIVE[tk];if(l)return l.precio;const a=radarA(tk);if(!a||a.precio==null)return null;return a.moneda==='ARS'?a.precio/MEP():a.precio};
 const cambioDe=tk=>{if(STABLE[tk])return 0;const l=LIVE[tk];if(l)return l.ch24;const a=radarA(tk);return a?a.ch24:null};
