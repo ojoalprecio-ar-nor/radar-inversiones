@@ -931,9 +931,9 @@ const cambioDe=tk=>{if(STABLE[tk])return 0;const l=LIVE[tk];if(l)return l.ch24;c
 
 function posiciones(sinPrecio){
   const m={};
-  (P.ops||[]).slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(o=>{const k=o.tk.toUpperCase();const x=m[k]=m[k]||{tk:k,und:0,costo:0,arsC:0,arsU:0,apps:new Set(),ops:[]};
+  (P.ops||[]).slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(o=>{const k=o.tk.toUpperCase();const x=m[k]=m[k]||{tk:k,und:0,costo:0,arsC:0,arsU:0,buyU:0,apps:new Set(),ops:[]};
     const u=o.unid==='cedear'&&o.ratio?o.cant/o.ratio:o.cant;
-    if(o.venta){const pm=x.und?x.costo/x.und:0,f=x.und?Math.max(0,1-u/x.und):0;x.und-=u;x.costo-=pm*u;x.arsC*=f;x.arsU*=f}else{x.und+=u;x.costo+=(o.usd||0);if(o.ars){x.arsC+=o.ars;x.arsU+=u}}
+    if(o.venta){const pm=x.und?x.costo/x.und:0,f=x.und?Math.max(0,1-u/x.und):0;x.und-=u;x.costo-=pm*u;x.arsC*=f;x.arsU*=f}else{x.und+=u;x.costo+=(o.usd||0);if(!o.interes)x.buyU+=u;if(o.ars){x.arsC+=o.ars;x.arsU+=u}}
     if(o.app)x.apps.add(o.app);x.ops.push(o)});
   // intereses diarios (Nexo y similares): la cantidad crece sola con la tasa anual cargada
   const hoyD=new Date(todayStr()+'T12:00');
@@ -942,7 +942,7 @@ function posiciones(sinPrecio){
     const vivo=base?Math.max(0,x.und/base):1;x.interes=comp*Math.min(1,vivo);x.und+=x.interes});
   return Object.values(m).filter(x=>x.und>1e-9).map(x=>{const a=radarA(x.tk);if(sinPrecio)return {...x,a};
     const pr=precioDe(x.tk),valor=pr!=null?x.und*pr:null,ch=cambioDe(x.tk);
-    return {...x,apps:[...x.apps],a,precio:pr,valor,ch,vdia:valor!=null&&ch!=null?valor-valor/(1+ch/100):0,pm:x.und?x.costo/x.und:null,pmArs:x.arsU>1e-9?x.arsC/x.arsU:null,gan:valor!=null&&x.costo?(valor-x.costo)/x.costo:null}})
+    return {...x,apps:[...x.apps],a,precio:pr,valor,ch,vdia:valor!=null&&ch!=null?valor-valor/(1+ch/100):0,pm:x.und?x.costo/x.und:null,pmArs:x.arsU>1e-9&&(STABLE[x.tk]||x.arsU>=x.buyU*0.999)?x.arsC/x.arsU:null,arsParcial:x.arsU<x.buyU*0.999,gan:valor!=null&&x.costo?(valor-x.costo)/x.costo:null}})
     .sort((p,q)=>(q.valor??q.costo)-(p.valor??p.costo));
 }
 function perfilActual(){return R&&R.portafolios?(R.portafolios.find(p=>p.id===P.perfil)||R.portafolios.find(p=>p.id==='largo')||R.portafolios[0]):null}
@@ -1024,7 +1024,7 @@ function vInv(){
     const av=p=>{const c=CLASE_C[CLASE_N(p.a)];return `<span class="av2" style="background:color-mix(in srgb,${c} 14%,transparent);color:${c}">${esc(p.tk.replace(/-.*/,'').slice(0,4))}</span>`};
     h+=`<section class="block"><h2>Mis posiciones <small style="font-size:13px;font-weight:600">Tocá una para ver el análisis</small></h2>
       <div class="card solo-pc"><div class="tbl"><table class="ptbl"><thead><tr><th>Activo</th><th>Cantidad</th><th>Precio prom.</th><th>Precio</th><th>Hoy</th><th>Valor</th><th>Ganancia</th><th>Peso</th><th>Radar</th></tr></thead><tbody>
-      ${ps.map(p=>`<tr ${STABLE[p.tk]?'':`data-ficha="${esc(p.tk)}"`}><td>${av(p)}<b>${esc(p.tk)}</b> <small>${STABLE[p.tk]&&metaUsdt()?'Fondo de emergencia · ':''}${esc(p.apps.join(', '))}</small></td><td>${nfx(p.und,p.und<1?4:2)}</td><td>${STABLE[p.tk]&&p.pmArs?`${money(p.pmArs)}<small class="sub2">${usdF2(p.pm)} · en pesos</small>`:(p.pm?usdF2(p.pm):'—')+(p.pmArs?`<small class="sub2">${money(p.pmArs)} en pesos</small>`:'')}</td><td>${STABLE[p.tk]?`${money(S.cfg.tc.usdt)}<small class="sub2">dólar cripto hoy</small>`:(p.precio!=null?usdF2(p.precio):'—')}</td><td>${chgF(p.ch)}</td><td><b>${usdF2(p.valor??p.costo)}</b></td>
+      ${ps.map(p=>`<tr ${STABLE[p.tk]?'':`data-ficha="${esc(p.tk)}"`}><td>${av(p)}<b>${esc(p.tk)}</b> <small>${STABLE[p.tk]&&metaUsdt()?'Fondo de emergencia · ':''}${esc(p.apps.join(', '))}</small></td><td>${nfx(p.und,p.und<1?4:2)}</td><td>${STABLE[p.tk]&&p.pmArs?`${money(p.pmArs)}<small class="sub2">${p.arsParcial?'de tus compras con pesos':usdF2(p.pm)+' · en pesos'}</small>`:(p.pm?usdF2(p.pm):'—')+(p.pmArs?`<small class="sub2">${money(p.pmArs)} en pesos</small>`:'')}</td><td>${STABLE[p.tk]?`${money(S.cfg.tc.usdt)}<small class="sub2">dólar cripto hoy</small>`:(p.precio!=null?usdF2(p.precio):'—')}</td><td>${chgF(p.ch)}</td><td><b>${usdF2(p.valor??p.costo)}</b></td>
         <td style="color:${(p.gan??0)>=0?'var(--ok)':'var(--bad)'};font-weight:700">${p.gan!=null?((p.gan>=0?'+':'')+usdF2(p.valor-p.costo)+' · '+(p.gan>=0?'+':'')+nfx(p.gan*100,1)+' %'):'—'}${STABLE[p.tk]&&p.pmArs?(()=>{const g=p.arsU*S.cfg.tc.usdt-p.arsC;return `<small class="sub2">En pesos: ${g>=0?'+':''}${money(g)} · ${g>=0?'+':''}${nfx(g/p.arsC*100,1)} %</small>`})():''}</td><td>${nfx((p.valor??p.costo)/(tot||1)*100,0)} %</td><td>${tagE(p.a&&p.a.estado)}</td></tr>`).join('')}</tbody></table></div></div>
       <div class="card list solo-cel">${ps.map(p=>`<div class="pos" ${STABLE[p.tk]?'':`data-ficha="${esc(p.tk)}" style="cursor:pointer"`}>${av(p)}
         <span class="mid"><span class="t1">${esc(p.tk)} ${STABLE[p.tk]&&metaUsdt()?'<span class="tagx tg-j">Fondo de emergencia</span>':tagE(p.a&&p.a.estado)}</span><span class="t2">${nfx(p.und,p.und<1?4:2)} · ${STABLE[p.tk]&&p.pmArs?'comprado a '+money(p.pmArs)+' · hoy '+money(S.cfg.tc.usdt):(p.precio!=null?usdF2(p.precio):'sin precio')+' · '+chgF(p.ch)}</span></span>
