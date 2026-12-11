@@ -112,6 +112,11 @@ table.pj{border-collapse:collapse;width:100%;font-size:13.5px;min-width:420px}
 .pj td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pj th:first-child,.pj td:first-child{text-align:left;text-transform:capitalize}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.catrow{display:flex;gap:8px;align-items:center}
+.catrow input{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;font:inherit;font-size:14.5px;color:inherit;min-width:0}
+.catrow .catemo{width:48px;text-align:center;flex:none}.catrow .catname{flex:1}
+.catdel{flex:none;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-size:14px}
+.catdel:hover{color:var(--bad);border-color:var(--bad)}
 .chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .search{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px}
@@ -261,6 +266,7 @@ const DEF_CFG={v:3,nombre:'',cats:{g:['Comida / Súper','Restaurantes / Delivery
   i:['Sueldo / Salario','Intereses / Rendimientos','Comisiones / Bonos','Otros ingresos'],
   a:['Fondo de emergencia','Cripto','Inversiones','Vacaciones','Terreno / casa','Jubilación','Otros ahorros']},
   deudas:[],tc:{blue:1585,usdt:1658,fecha:''},activos:[],metas:[]};
+const emo=c=>((S.cfg&&S.cfg.emo)||{})[c]||EMO[c];
 const EMO={'Comida / Súper':'🛒','Restaurantes / Delivery':'🍔','Transporte / Gasolina':'⛽','Alquiler Dpto':'🏠','Internet / Teléfono':'📶','Servicios (luz/agua/gas)':'💡','Salud / Gimnasio':'💪','Educación / Libros':'📚','Entretenimiento / Ocio':'🎬','Ropa / Personal':'👕','Otros gastos':'📦',
   'Sueldo / Salario':'💼','Comisiones / Bonos':'🏅','Intereses / Rendimientos':'🌱','Renta de propiedad':'🔑','Otros ingresos':'➕','Cripto':'🪙','Inversiones':'📈','Vacaciones':'🏖️','Jubilación':'👴','Otros ahorros':'🐷','Fondo de emergencia':'🛟','Terreno / casa':'🏡'};
 const TIPOS={g:'Gasto',i:'Ingreso',d:'Deuda',a:'Ahorro'};
@@ -374,8 +380,8 @@ const IC={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   pat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/><path d="M15 7h5v5"/></svg>'};
 function icoFor(x){
   if(x.t==='d')return `<span class="ico" style="background:var(--debt-soft)">${(S.cfg.deudas.find(d=>d.id===x.deuda)||{}).tipo==='tarjeta'?'💳':'🏦'}</span>`;
-  if(x.t==='a')return `<span class="ico" style="background:var(--save-soft)">${EMO[x.cat]||(/^\p{Extended_Pictographic}/u.test(x.cat)?x.cat.match(/^\S+/)[0]:'🐷')}</span>`;
-  return `<span class="ico" style="background:${x.t==='i'?'color-mix(in srgb,var(--income) 15%,transparent)':'var(--surface-2)'}">${EMO[x.cat]||'🏷️'}</span>`;
+  if(x.t==='a')return `<span class="ico" style="background:var(--save-soft)">${emo(x.cat)||(/^\p{Extended_Pictographic}/u.test(x.cat)?x.cat.match(/^\S+/)[0]:'🐷')}</span>`;
+  return `<span class="ico" style="background:${x.t==='i'?'color-mix(in srgb,var(--income) 15%,transparent)':'var(--surface-2)'}">${emo(x.cat)||'🏷️'}</span>`;
 }
 const labelOf=x=>x.t==='d'?((S.cfg.deudas.find(d=>d.id===x.deuda)||{}).n||x.cat):x.cat;
 
@@ -508,7 +514,7 @@ function bloquePct(r){
     ${partes.map(([l,v,c,lim,mm])=>{const pp=v/base*100,st=estadoPct(pp,lim,mm);return `<div class="pctrow"><span class="dot" style="background:${c}"></span><span>${l}<small class="lim">${mm?'Meta: '+lim+' % o más':'Límite: '+lim+' %'}</small></span><small class="num">${short(v)}</small><b class="num" style="color:var(--${st==='ok'?'ok':st==='warn'?'warn':'bad'})">${pct(v/base)}</b></div>`}).join('')}
     <p class="note" style="padding:0 16px 12px;text-align:left">Sobre lo que entra en el mes (${money(base)})${r.pend.length?', contando lo que falta pagar':''}. Verde: cumple · amarillo: cerca · rojo: te pasaste. Los límites se cambian en ⚙️ Ajustes.</p></div>
     <div class="sumgrid" style="grid-template-columns:1fr 1fr">
-      <div class="card callout" style="flex-direction:column;align-items:flex-start;gap:2px"><small>Donde más gastás</small>${top?`<b style="font-size:15.5px">${EMO[top[0]]||''} ${esc(top[0])}</b><span class="num big2" style="color:var(--bad)">${pct(top[1]/(r.g||1))}</span><small>de tus gastos · ${money(top[1])}</small>`:'<b>—</b>'}</div>
+      <div class="card callout" style="flex-direction:column;align-items:flex-start;gap:2px"><small>Donde más gastás</small>${top?`<b style="font-size:15.5px">${emo(top[0])||''} ${esc(top[0])}</b><span class="num big2" style="color:var(--bad)">${pct(top[1]/(r.g||1))}</span><small>de tus gastos · ${money(top[1])}</small>`:'<b>—</b>'}</div>
       <div class="card callout" style="flex-direction:column;align-items:flex-start;gap:2px;cursor:pointer" data-view="deudas" role="button"><small>Deudas pagadas</small><b style="font-size:15.5px">Avance total</b><span class="num big2" style="color:var(--debt)">${pct(dt.av)}</span><div class="prog" style="width:100%;margin:4px 0"><i style="width:${dt.av*100}%;background:var(--debt)"></i></div><small>te faltan ${short(dt.saldo)}</small></div>
     </div></section>`;
 }
@@ -627,11 +633,11 @@ function vAjustes(){
   <div class="row-edit"><label for="aj-usdt">USDT<small>Pesos por 1 USDT</small></label><input class="money-in" id="aj-usdt" data-tc="usdt" inputmode="decimal" value="${S.cfg.tc.usdt}"></div></div></section>
   <section class="block"><h2>Límites del mes</h2><div class="card list">${[['g','Gastos','como máximo'],['d','Pagos de deuda','como máximo'],['a','Ahorro e inversión','como mínimo'],['l','Flujo libre','como mínimo']].map(([k,l,t])=>`<div class="row-edit"><label for="lim-${k}">${l}<small>% del ingreso, ${t}</small></label><input class="money-in" id="lim-${k}" data-lim="${k}" inputmode="decimal" value="${LIM()[k]}"></div>`).join('')}</div>
     <p class="note">Se usan para pintar en verde, amarillo o rojo los indicadores del inicio.</p></section>
-  <section class="block"><h2>Presupuesto por categoría</h2><div class="card list">${S.cfg.cats.g.map(c=>{const pr=presupuesto(c);return `<div class="row-edit"><label for="pr-${esc(c)}">${EMO[c]||''} ${esc(c)}<small>${(S.cfg.presup||{})[c]?'Límite propio':pr?'Sin límite: se usa tu promedio ('+short(pr.v)+')':'Sin límite'}</small></label><input class="money-in" id="pr-${esc(c)}" data-presup="${esc(c)}" inputmode="decimal" value="${(S.cfg.presup||{})[c]||''}" placeholder="${pr?Math.round(pr.v):'$ 0'}"></div>`}).join('')}</div>
+  <section class="block"><h2>Presupuesto por categoría</h2><div class="card list">${S.cfg.cats.g.map(c=>{const pr=presupuesto(c);return `<div class="row-edit"><label for="pr-${esc(c)}">${emo(c)||''} ${esc(c)}<small>${(S.cfg.presup||{})[c]?'Límite propio':pr?'Sin límite: se usa tu promedio ('+short(pr.v)+')':'Sin límite'}</small></label><input class="money-in" id="pr-${esc(c)}" data-presup="${esc(c)}" inputmode="decimal" value="${(S.cfg.presup||{})[c]||''}" placeholder="${pr?Math.round(pr.v):'$ 0'}"></div>`}).join('')}</div>
     <p class="note">Si te pasás del límite de una categoría, se pone en rojo. Dejalo vacío para usar el promedio de tus últimos 3 meses.</p></section>
-  <section class="block"><h2>Categorías</h2><div class="card list">${['g','i','a'].map(t=>`<div style="padding:12px 14px;display:flex;flex-direction:column;gap:8px"><b>${{g:'Gastos',i:'Ingresos',a:'Ahorro'}[t]}</b>
-    <div class="chips">${S.cfg.cats[t].map(c=>`<span class="chip" style="cursor:default">${esc(c)}</span>`).join('')}</div>
-    <form class="two" data-addcat="${t}"><input class="search" placeholder="Nueva categoría" aria-label="Nueva categoría de ${TIPOS[t]}"><button class="btn sm">Agregar</button></form></div>`).join('')}</div></section>
+  <section class="block"><h2>Categorías</h2><p class="note" style="margin:-4px 0 8px">Tocá el nombre o el ícono para cambiarlos. Si renombrás una categoría, tus movimientos anteriores pasan al nuevo nombre.</p><div class="card list">${['g','i','a'].map(t=>`<div style="padding:12px 14px;display:flex;flex-direction:column;gap:8px"><b>${{g:'Gastos',i:'Ingresos',a:'Ahorro'}[t]}</b>
+    ${S.cfg.cats[t].map((c,i)=>`<div class="catrow"><input class="catemo" data-catemo="${t}|${i}" value="${esc(emo(c)||'')}" placeholder="🏷️" aria-label="Ícono de ${esc(c)}" maxlength="4"><input class="catname" data-catname="${t}|${i}" value="${esc(c)}" aria-label="Nombre de la categoría"><button class="catdel" data-catdel="${t}|${i}" aria-label="Borrar ${esc(c)}" title="Borrar">✕</button></div>`).join('')}
+    <form class="two" data-addcat="${t}" style="margin-top:4px"><input class="search" placeholder="Nueva categoría" aria-label="Nueva categoría de ${TIPOS[t]}"><button class="btn sm">Agregar</button></form></div>`).join('')}</div></section>
   <section class="block"><h2>Tus datos</h2><div class="card list"><div class="kv"><span>Dónde se guardan</span><span>En tu cuenta (privado)</span></div>
   <div class="row-edit"><label>Descargar todo<small>Archivo CSV que abre Excel</small></label><button class="btn sm ghost" data-act="csv">Descargar</button></div>
   <div class="row-edit"><label for="imp">Importar respaldo<small>Archivo .json de Mis Finanzas (reemplaza lo que haya)</small></label><input id="imp" type="file" accept=".json,application/json" style="max-width:190px"></div>
@@ -641,7 +647,7 @@ function vAjustes(){
 
 /* ---------- hoja de carga ---------- */
 let F=null;
-function catsFor(t){return t==='d'?S.cfg.deudas.map(d=>({v:d.id,l:d.n,e:d.tipo==='tarjeta'?'💳':'🏦'})):S.cfg.cats[t].map(c=>({v:c,l:c,e:EMO[c]||''}))}
+function catsFor(t){return t==='d'?S.cfg.deudas.map(d=>({v:d.id,l:d.n,e:d.tipo==='tarjeta'?'💳':'🏦'})):S.cfg.cats[t].map(c=>({v:c,l:c,e:emo(c)||''}))}
 function openSheet(pre){
   F=Object.assign({t:'g',monto:'',mon:'ARS',cat:'',fecha:todayStr(),desc:'',prev:false,rep:1,editId:null,editM:null,confirm:false,tk:'',cant:'',unid:'und',ratio:'',app:'',venta:false},pre||{});
   if(!F.cat){const c=catsFor(F.t)[0];F.cat=c?c.v:''}
@@ -678,6 +684,15 @@ function readSheet(){const m=document.getElementById('s-monto'),f=document.getEl
   if(m)F.monto=m.value;if(f&&f.value)F.fecha=f.value;if(d)F.desc=d.value;if(p)F.prev=p.checked;if(r)F.rep=+r.value;
   const tk=document.getElementById('s-tk'),ca=document.getElementById('s-cant'),ra=document.getElementById('s-ratio'),ve=document.getElementById('s-venta');
   if(tk)F.tk=tk.value.trim().toUpperCase();if(ca)F.cant=ca.value;if(ra)F.ratio=ra.value;if(ve)F.venta=ve.checked}
+function renombrarCat(t,old,n){
+  S.cfg.cats[t]=S.cfg.cats[t].map(c=>c===old?n:c);
+  if(S.cfg.presup&&S.cfg.presup[old]!==undefined){S.cfg.presup[n]=S.cfg.presup[old];delete S.cfg.presup[old]}
+  if(S.cfg.emo&&S.cfg.emo[old]!==undefined){S.cfg.emo[n]=S.cfg.emo[old];delete S.cfg.emo[old]}
+  else if(EMO[old]){S.cfg.emo=Object.assign({},S.cfg.emo||{},{[n]:EMO[old]})}
+  (S.cfg.metas||[]).forEach(mt=>{if(mt.cats)mt.cats=mt.cats.map(c=>c===old?n:c)});
+  saveDoc('config');let k=0;
+  Object.keys(S.months).forEach(m=>{let ch=false;S.months[m].movs.forEach(x=>{if(x.t===t&&x.cat===old){x.cat=n;ch=true;k++}});if(ch)saveDoc('m-'+m)});
+  render();toast(k?`Renombrada ✓ (${k} movimiento${k>1?'s':''} actualizado${k>1?'s':''})`:'Renombrada ✓')}
 function ensure(m){if(!S.months[m])S.months[m]={movs:[]};return S.months[m].movs}
 function guardar(){
   readSheet();const monto=parseMonto(F.monto);
@@ -707,6 +722,10 @@ function go(v){view=v;render();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-act],[data-view]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.view){go(d.view);return}
+  if(d.catdel){const [t,i]=d.catdel.split('|'),c=S.cfg.cats[t][+i];if(S.cfg.cats[t].length<=1){toast('Tiene que quedar al menos una');return}
+    const usos=allMovs().filter(x=>x.t===t&&x.cat===c).length;
+    if(!confirm(usos?`"${c}" tiene ${usos} movimiento(s). Se borra de la lista, pero esos movimientos quedan guardados con ese nombre. ¿Borrar?`:`¿Borrar la categoría "${c}"?`))return;
+    S.cfg.cats[t].splice(+i,1);saveDoc('config');render();toast('Categoría borrada');return}
   if(F){
     if(d.t){readSheet();F.t=d.t;const c=catsFor(d.t)[0];F.cat=c?c.v:'';drawSheet();return}
     if(d.cat!==undefined){readSheet();F.cat=d.cat;drawSheet();return}
@@ -753,6 +772,12 @@ document.addEventListener('change',e=>{
   if(ds.metafuente){const mt=S.cfg.metas.find(x=>x.id===ds.metafuente);if(mt){const v=e.target.value;if(v==='usdt'){mt.fuente='usdt'}else{delete mt.fuente;mt.cats=[v.slice(4)]}saveDoc('config');render();toast('Meta actualizada ✓')}}
   if(ds.lim){const v=parseMonto(e.target.value);S.cfg.limites=Object.assign({},S.cfg.limites||{},{[ds.lim]:v||LIM()[ds.lim]});saveDoc('config');toast('Límite guardado ✓')}
   if(ds.presup!==undefined){const v=parseMonto(e.target.value);S.cfg.presup=Object.assign({},S.cfg.presup||{});if(v)S.cfg.presup[ds.presup]=v;else delete S.cfg.presup[ds.presup];saveDoc('config');render();toast('Presupuesto guardado ✓')}
+  if(ds.catname){const [t,i]=ds.catname.split('|'),old=S.cfg.cats[t][+i],n=e.target.value.trim();
+    if(!n||n===old){e.target.value=old;return}
+    if(S.cfg.cats[t].includes(n)){toast('Esa categoría ya existe');e.target.value=old;return}
+    renombrarCat(t,old,n);return}
+  if(ds.catemo){const [t,i]=ds.catemo.split('|'),c=S.cfg.cats[t][+i],v=e.target.value.trim();S.cfg.emo=Object.assign({},S.cfg.emo||{});
+    if(v)S.cfg.emo[c]=v;else delete S.cfg.emo[c];saveDoc('config');render();toast('Ícono guardado ✓');return}
   if(e.target.id==='aj-nombre'){S.cfg.nombre=e.target.value.trim();saveDoc('config');render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&F)closeSheet();if(e.key==='Enter'&&F&&e.target.id==='s-monto'){e.preventDefault();guardar()}});
