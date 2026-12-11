@@ -1029,7 +1029,7 @@ function vInv(){
       <div class="card list solo-cel">${ps.map(p=>`<div class="pos" ${STABLE[p.tk]?'':`data-ficha="${esc(p.tk)}" style="cursor:pointer"`}>${av(p)}
         <span class="mid"><span class="t1">${esc(p.tk)} ${STABLE[p.tk]&&metaUsdt()?'<span class="tagx tg-j">Fondo de emergencia</span>':tagE(p.a&&p.a.estado)}</span><span class="t2">${nfx(p.und,p.und<1?4:2)} · ${STABLE[p.tk]&&p.pmArs?'comprado a '+money(p.pmArs)+' · hoy '+money(S.cfg.tc.usdt):(p.precio!=null?usdF2(p.precio):'sin precio')+' · '+chgF(p.ch)}</span></span>
         <span class="amt"><b class="num">${usdF2(p.valor??p.costo)}</b><small style="color:${(p.gan??0)>=0?'var(--ok)':'var(--bad)'}">${p.gan!=null?(p.gan>=0?'+':'')+nfx(p.gan*100,1)+' %':'—'}</small></span></div>`).join('')}</div>
-      <details class="card"><summary style="padding:12px 16px;font-weight:600;cursor:pointer">Ver y borrar operaciones cargadas</summary>${ps.map(p=>`<div class="ops"><b>${esc(p.tk)}</b>${p.ops.map(o=>`<div><span>${o.fecha?fechaCorta(o.fecha)+' '+o.fecha.slice(0,4):''} · ${o.interes?'Interés':o.venta?'Venta':'Compra'} ${nfx(o.cant,o.cant<1?4:2)}${o.unid==='cedear'?' CEDEARs':''} · ${usdF2(o.usd||0)}${o.ars?' ('+money(o.ars)+')':''}${o.app?' · '+esc(o.app):''}</span>${o.mov_id?'<small>se borra desde Movimientos</small>':`<button class="iconbtn" data-delop="${o.id}" aria-label="Borrar operación">×</button>`}</div>`).join('')}</div>`).join('')}</details></section>`;
+      <details class="card"><summary style="padding:12px 16px;font-weight:600;cursor:pointer">Ver y borrar operaciones cargadas</summary>${ps.map(p=>`<div class="ops"><b>${esc(p.tk)}</b>${p.ops.map(o=>`<div><span>${o.fecha?fechaCorta(o.fecha)+' '+o.fecha.slice(0,4):''} · ${o.interes?'Interés':o.swap?(o.venta?'Usado para '+esc(o.swapA||'')+':':'Cambio desde '+esc(o.swapDe||'')+':'):o.venta?'Venta':'Compra'} ${nfx(o.cant,o.cant<1?4:2)}${o.unid==='cedear'?' CEDEARs':''} · ${usdF2(o.usd||0)}${o.ars?' ('+money(o.ars)+')':''}${o.app?' · '+esc(o.app):''}</span>${o.mov_id?'<small>se borra desde Movimientos</small>':`<button class="iconbtn" data-delop="${o.id}" aria-label="Borrar operación">×</button>`}</div>`).join('')}</div>`).join('')}</details></section>`;
   }
   // señales
   const sg=senalesParaVos();
@@ -1052,6 +1052,19 @@ function vInv(){
       <p class="note">Ejemplo educativo, no asesoramiento. Los nombres cambian según el radar.</p></section>`;
   }
   // cargar existentes
+  if(ps.length){const pre=ps.find(p=>p.tk==='USDT')||ps[0];
+  h+=`<details class="card" id="d-swap"><summary style="padding:13px 16px;font-weight:600;cursor:pointer">⇄ Cambié un activo por otro <small style="font-weight:500;color:var(--muted)">(por ejemplo, usé USDT para comprar una acción)</small></summary>
+    <form class="form-grid" id="f-swap">
+      <label class="field">Usé<select id="sw-de">${ps.map(p=>`<option value="${esc(p.tk)}" ${p.tk===pre.tk?'selected':''}>${esc(p.tk)} · tenés ${nfx(p.und,p.und<1?6:2)}</option>`).join('')}</select></label>
+      <label class="field">Cantidad que usé<input id="sw-dc" inputmode="decimal" placeholder="Ej.: 36" required></label>
+      <label class="field">Compré<input id="sw-a" list="dl-tk2" placeholder="NVDA, BTC, KO…" required autocapitalize="characters"></label>
+      <label class="field">Cantidad que recibí<input id="sw-ac" inputmode="decimal" placeholder="Ej.: 1,0218" required></label>
+      <label class="field">Unidad<select id="sw-u"><option value="und">Monedas o acciones</option><option value="cedear">CEDEARs</option></select></label>
+      <label class="field">Ratio CEDEAR<input id="sw-r" inputmode="decimal" placeholder="Solo si son CEDEARs"></label>
+      <label class="field">Fecha<input id="sw-f" type="date" value="${todayStr()}"></label>
+      <label class="field">App<select id="sw-app">${APPS.map(a=>`<option ${a==='Nexo'?'selected':''}>${a}</option>`).join('')}</select></label>
+      <p class="note full" id="sw-info" style="grid-column:1/-1;margin:0">No cuenta como gasto ni como ahorro del mes: solo pasa plata de un activo a otro.</p>
+      <button class="btn full" style="grid-column:1/-1">Registrar el cambio</button></form></details>`}
   h+=`<details class="card" id="d-pos"><summary style="padding:13px 16px;font-weight:600;cursor:pointer">＋ Ya tenía estas inversiones (cargar sin que cuente como gasto del mes)</summary>
     <form class="form-grid" id="f-pos"><label class="field">Activo<input id="ps-tk" list="dl-tk2" placeholder="BTC, SOL, USDT, KO…" required autocapitalize="characters"></label>
       <label class="field">Cantidad<input id="ps-cant" inputmode="decimal" placeholder="0" required></label>
@@ -1073,7 +1086,7 @@ patrimonio=function(){const p=_patrimonioBase();const ps=posiciones();if(!ps.len
   p.act.push({id:'portafolio',n:'Portafolio de inversiones',g:'Inversiones',mon:'USD',v:Math.round(v*100)/100,ars,auto:true});p.ta+=ars;p.neto+=ars;return p};
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-ficha]');if(f&&!e.target.closest('button')){window.open(VALORA+'#'+encodeURIComponent(f.dataset.ficha),'_blank');return}
-  const d=e.target.closest('[data-delop]');if(d){P.ops=(P.ops||[]).filter(o=>o.id!==d.dataset.delop);saveDoc('portafolio');render();toast('Operación borrada');return}
+  const d=e.target.closest('[data-delop]');if(d){const op=(P.ops||[]).find(o=>o.id===d.dataset.delop);P.ops=(P.ops||[]).filter(o=>o.id!==d.dataset.delop&&!(op&&op.swap&&o.swap===op.swap));saveDoc('portafolio');render();toast('Operación borrada');return}
   if(e.target.closest('[data-vincularfe]')){let mt=(S.cfg.metas||[]).find(m=>/emergencia/i.test(m.n));if(!mt){mt={id:uid(),n:'Fondo de emergencia',obj:0,cats:[]};S.cfg.metas.push(mt)}mt.fuente='usdt';saveDoc('config');render();toast('Listo: tus USDT cuentan para el fondo de emergencia');return}
   if(e.target.closest('[data-limpiarcripto]')){const tks=posiciones(true).map(p=>p.tk.replace(/-.*/,''));S.cfg.activos=S.cfg.activos.filter(a=>!(a.g==='Cripto'&&tks.some(t=>new RegExp('\\b'+t+'\\b','i').test(a.n))));saveDoc('config');render();toast('Listo: las cripto quedan solo en el portafolio');return}
 });
@@ -1083,7 +1096,26 @@ document.addEventListener('change',e=>{const tk=e.target.dataset&&e.target.datas
   if(nueva>0)P.tasas[tk]={r:nueva,desde:hoy};else delete P.tasas[tk];
   saveDoc('portafolio');render();toast(nueva>0?tk+': '+String(nueva).replace('.',',')+' % anual ✓':'Interés quitado');
 });
+function infoSwap(){const el=document.getElementById('sw-info');if(!el)return;
+  const de=document.getElementById('sw-de').value,dc=parseMonto(document.getElementById('sw-dc').value),a=document.getElementById('sw-a').value.trim().toUpperCase(),ac=parseMonto(document.getElementById('sw-ac').value);
+  const p=posiciones().find(x=>x.tk===de);if(!p||!dc){el.textContent='No cuenta como gasto ni como ahorro del mes: solo pasa plata de un activo a otro.';return}
+  const pr=p.precio??p.pm??0,usd=dc*pr,u=document.getElementById('sw-u').value,r=parseMonto(document.getElementById('sw-r').value),und=u==='cedear'&&r?ac/r:ac;
+  let t=`Usás ${usdF2(usd)} de ${de}. Te quedan ${nfx(Math.max(0,p.und-dc),p.und<1?6:2)} ${de}.`;
+  if(a&&und)t+=` Precio de compra de ${a}: ${usdF2(usd/und)} por ${u==='cedear'?'acción':'unidad'}${p.pmArs?' ('+money(dc*p.pmArs/und)+' en pesos)':''}.`;
+  if(dc>p.und+1e-9)t='Ojo: usaste más '+de+' de los que figuran ('+nfx(p.und,2)+').';
+  if(STABLE[de]&&metaUsdt())t+=' Sale de tu fondo de emergencia.';el.textContent=t}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#f-swap'))infoSwap()});
 document.addEventListener('submit',e=>{
+  if(e.target.id==='f-swap'){e.preventDefault();
+    const de=document.getElementById('sw-de').value,dc=parseMonto(document.getElementById('sw-dc').value),a=document.getElementById('sw-a').value.trim().toUpperCase(),ac=parseMonto(document.getElementById('sw-ac').value);
+    if(!de||!dc||!a||!ac){toast('Completá los dos activos y las cantidades');return}if(a===de){toast('Elegí un activo distinto');return}
+    const p=posiciones().find(x=>x.tk===de);if(!p){toast('No encontré '+de+' en tu portafolio');return}
+    if(dc>p.und*1.001){toast('Tenés '+nfx(p.und,4)+' '+de+': revisá la cantidad');return}
+    const u=document.getElementById('sw-u').value,ratio=parseMonto(document.getElementById('sw-r').value)||null,und=u==='cedear'&&ratio?ac/ratio:ac;
+    const usd=Math.round(dc*(p.precio??p.pm??0)*100)/100,ars=p.pmArs?Math.round(dc*p.pmArs*100)/100:null,sid=uid(),f=document.getElementById('sw-f').value||todayStr(),app=document.getElementById('sw-app').value;
+    P.ops=(P.ops||[]).concat([{id:uid(),swap:sid,swapA:a,fecha:f,tk:de,cant:dc,unid:'und',venta:true,usd,app},
+      {id:uid(),swap:sid,swapDe:de,fecha:f,tk:a,cant:ac,unid:u,ratio,app,venta:false,usd,ars,precio:Math.round(usd/und*100)/100}]);
+    saveDoc('portafolio');render();toast(`Listo: ${nfx(dc,2)} ${de} → ${nfx(ac,4)} ${a} ✓`);return}
   if(e.target.id!=='f-pos')return;e.preventDefault();
   const tk=document.getElementById('ps-tk').value.trim().toUpperCase(),cant=parseMonto(document.getElementById('ps-cant').value);if(!tk||!cant){toast('Completá activo y cantidad');return}
   const unid=document.getElementById('ps-u').value,ratio=parseMonto(document.getElementById('ps-r').value)||null,pp=parseMonto(document.getElementById('ps-p').value);
