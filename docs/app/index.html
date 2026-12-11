@@ -649,7 +649,7 @@ function vAjustes(){
 let F=null;
 function catsFor(t){return t==='d'?S.cfg.deudas.map(d=>({v:d.id,l:d.n,e:d.tipo==='tarjeta'?'💳':'🏦'})):S.cfg.cats[t].map(c=>({v:c,l:c,e:emo(c)||''}))}
 function openSheet(pre){
-  F=Object.assign({t:'g',monto:'',mon:'ARS',cat:'',fecha:todayStr(),desc:'',prev:false,rep:1,editId:null,editM:null,confirm:false,tk:'',cant:'',unid:'und',ratio:'',app:'',venta:false},pre||{});
+  F=Object.assign({t:'g',monto:'',mon:'ARS',cat:'',fecha:todayStr(),desc:'',prev:false,rep:1,editId:null,editM:null,confirm:false,tk:'',cant:'',unid:'und',ratio:'',app:'',venta:false,precio:''},pre||{});
   if(!F.cat){const c=catsFor(F.t)[0];F.cat=c?c.v:''}
   drawSheet(true);
 }
@@ -669,6 +669,8 @@ function drawSheet(focus){
       <div class="chips">${[['und','Monedas o acciones'],['cedear','CEDEARs']].map(([k,l])=>`<button class="chip" data-unid="${k}" aria-pressed="${F.unid===k}">${l}</button>`).join('')}</div>
       ${F.unid==='cedear'?`<label class="field">CEDEARs por acción (ratio)<input id="s-ratio" inputmode="decimal" value="${esc(F.ratio)}" placeholder="Ej.: 5"></label>`:''}
       <div class="chips">${APPS.map(a=>`<button class="chip" data-app="${a}" aria-pressed="${F.app===a}">${a}</button>`).join('')}</div>
+      <label class="field">${F.unid==='cedear'?'Precio de la acción en US$':'Precio por unidad en US$'} <small style="font-weight:500">(opcional)</small><input id="s-precio" inputmode="decimal" value="${esc(F.precio)}" placeholder="${(()=>{const p=F.tk&&precioDe(F.tk);return p?'Hoy: '+String(+p.toPrecision(6)).replace('.',','):'Ej.: 126'})()}"></label>
+      <small style="display:block;margin:-4px 0 8px">Si lo dejás vacío y pagaste en pesos, se pasa a dólares con el ${F.unid==='cedear'||['IOL','Balanz','Cocos'].includes(F.app)?'dólar MEP':'dólar cripto'} del día.</small>
       <label class="toggle"><span>Es una venta</span><input type="checkbox" id="s-venta" ${F.venta?'checked':''}></label></div>`:''}
     <div class="two"><label class="field">Fecha<input id="s-fecha" type="date" value="${F.fecha}"></label><label class="field">Descripción<input id="s-desc" placeholder="Opcional" value="${esc(F.desc)}"></label></div>
     ${F.editId?'':`<label class="toggle"><span>📅 Es a futuro (previsto)<br><small>Para planificar: no cuenta como hecho</small></span><input type="checkbox" id="s-prev" ${F.prev?'checked':''}></label>
@@ -683,6 +685,7 @@ function closeSheet(){F=null;document.getElementById('layer').innerHTML='';rende
 function readSheet(){const m=document.getElementById('s-monto'),f=document.getElementById('s-fecha'),d=document.getElementById('s-desc'),p=document.getElementById('s-prev'),r=document.getElementById('s-rep');
   if(m)F.monto=m.value;if(f&&f.value)F.fecha=f.value;if(d)F.desc=d.value;if(p)F.prev=p.checked;if(r)F.rep=+r.value;
   const tk=document.getElementById('s-tk'),ca=document.getElementById('s-cant'),ra=document.getElementById('s-ratio'),ve=document.getElementById('s-venta');
+  const pc=document.getElementById('s-precio');if(pc)F.precio=pc.value;
   if(tk)F.tk=tk.value.trim().toUpperCase();if(ca)F.cant=ca.value;if(ra)F.ratio=ra.value;if(ve)F.venta=ve.checked}
 function renombrarCat(t,old,n){
   S.cfg.cats[t]=S.cfg.cats[t].map(c=>c===old?n:c);
@@ -708,7 +711,7 @@ function guardar(){
     for(let k=0;k<n;k++){const m=addMonths(ymOf(F.fecha),k),mv=Object.assign({},base,{id:uid(),ts:Date.now()+k,fecha:m+'-'+pad(Math.min(day,dim(m)))});if(F.prev)mv.prev=true;if(k===0)movId=mv.id;ensure(m).push(mv);touched.add(m)}}
   if(F.t==='a'&&!F.prev){const habia=(P.ops||[]).some(o=>o.mov_id===movId);P.ops=(P.ops||[]).filter(o=>o.mov_id!==movId);
     const cant=parseMonto(F.cant);
-    if(esInv(F.cat)&&F.tk&&cant){P.ops.push({id:uid(),mov_id:movId,fecha:F.fecha,tk:F.tk,cant,unid:F.unid,ratio:parseMonto(F.ratio)||null,app:F.app,venta:!!F.venta,usd:F.mon==='ARS'?Math.round(base.ars/S.cfg.tc.blue*100)/100:monto});saveDoc('portafolio')}
+    if(esInv(F.cat)&&F.tk&&cant){P.ops.push({id:uid(),mov_id:movId,fecha:F.fecha,tk:F.tk,cant,unid:F.unid,ratio:parseMonto(F.ratio)||null,app:F.app,venta:!!F.venta,usd:usdCompra(cant,base,monto),precio:parseMonto(F.precio)||null});saveDoc('portafolio')}
     else if(habia)saveDoc('portafolio')}
   touched.forEach(m=>saveDoc('m-'+m));
   const msg=F.editId?'Cambios guardados ✓':F.prev?'Previsto guardado 📅':'Guardado ✓';F=null;document.getElementById('layer').innerHTML='';render();toast(msg);
@@ -737,7 +740,7 @@ document.addEventListener('click',e=>{
   if(d.filtro){filtro=d.filtro;render();return}
   if(d.edit){const x=movsOf(d.m).find(y=>y.id===d.edit);if(!x)return;
     const op=(P.ops||[]).find(o=>o.mov_id===x.id)||{};
-    openSheet({t:x.t,monto:String(x.monto).replace('.',','),mon:x.mon||'ARS',cat:x.t==='d'?x.deuda:x.cat,fecha:x.fecha,desc:x.desc||'',editId:x.id,editM:d.m,tk:op.tk||'',cant:op.cant?String(op.cant).replace('.',','):'',unid:op.unid||'und',ratio:op.ratio?String(op.ratio):'',app:op.app||'',venta:!!op.venta});return}
+    openSheet({t:x.t,monto:String(x.monto).replace('.',','),mon:x.mon||'ARS',cat:x.t==='d'?x.deuda:x.cat,fecha:x.fecha,desc:x.desc||'',editId:x.id,editM:d.m,tk:op.tk||'',cant:op.cant?String(op.cant).replace('.',','):'',precio:op.precio?String(op.precio).replace('.',','):'',unid:op.unid||'und',ratio:op.ratio?String(op.ratio):'',app:op.app||'',venta:!!op.venta});return}
   if(d.comprar){abrirCompra(d.comprar);return}
   if(d.perfil){P.perfil=d.perfil;saveDoc('portafolio');render();return}
   if(d.registrar){const x=movsOf(d.m).find(y=>y.id===d.registrar);if(!x)return;
@@ -915,6 +918,12 @@ async function actualizarTC(forzar){
 }
 setInterval(()=>{if(!document.hidden)actualizarTC()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizarTC()});
+function usdCompra(cant,base,monto){
+  const pu=parseMonto(F.precio),und=F.unid==='cedear'&&parseMonto(F.ratio)?cant/parseMonto(F.ratio):cant;
+  if(pu)return Math.round(und*pu*100)/100;
+  if(F.mon!=='ARS')return monto;
+  const tc=(F.unid==='cedear'||['IOL','Balanz','Cocos'].includes(F.app))?MEP():(S.cfg.tc.usdt||S.cfg.tc.blue);
+  return Math.round(base.ars/tc*100)/100}
 const MEP=()=>(DOL&&DOL.bolsa)||(R&&R.mep)||S.cfg.tc.blue;
 const precioDe=tk=>{if(STABLE[tk])return 1;const l=LIVE[tk];if(l)return l.precio;const a=radarA(tk);if(!a||a.precio==null)return null;return a.moneda==='ARS'?a.precio/MEP():a.precio};
 const cambioDe=tk=>{if(STABLE[tk])return 0;const l=LIVE[tk];if(l)return l.ch24;const a=radarA(tk);return a?a.ch24:null};
