@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calculadora de dividendos de CEDEARs (neto de retención) | Valora</title>
+<meta name="description" content="Calculá cuánto cobrás por mes en dividendos de CEDEARs, descontando la retención del 30 % de EE.UU., y cuánto necesitás invertir para cobrar un monto mensual.">
+<link rel="canonical" href="https://ojoalprecio-ar-nor.github.io/radar-inversiones/calculadoras/dividendos-cedear/">
+<meta property="og:title" content="Calculadora de dividendos de CEDEARs (neto de retención)"><meta property="og:description" content="Calculá cuánto cobrás por mes en dividendos de CEDEARs, descontando la retención del 30 % de EE.UU., y cuánto necesitás invertir para cobrar un monto mensual."><meta property="og:url" content="https://ojoalprecio-ar-nor.github.io/radar-inversiones/calculadoras/dividendos-cedear/"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR">
+<meta name="theme-color" content="#FFFFFF"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7A4E'/%3E%3Cpath d='M8 11l8 12 8-12' stroke='%23fff' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../calc.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Todas las empresas pagan todos los meses?", "acceptedAnswer": {"@type": "Answer", "text": "No. La mayoría paga cada 3 meses. Por eso conviene combinar 3 empresas con ciclos distintos."}}, {"@type": "Question", "name": "¿Un dividendo muy alto es mejor?", "acceptedAnswer": {"@type": "Answer", "text": "No siempre. Arriba de 7 % puede ser señal de que el precio cayó por problemas y el dividendo se recorte."}}, {"@type": "Question", "name": "¿Cuándo tengo que tener el CEDEAR para cobrar?", "acceptedAnswer": {"@type": "Answer", "text": "Antes de la fecha de corte (ex-dividendo). El pago llega unas semanas después."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de dividendos de CEDEARs", "url": "https://ojoalprecio-ar-nor.github.io/radar-inversiones/calculadoras/dividendos-cedear/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head><body>
+<header><div class="wrap"><a class="logo" href="../../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E7A4E"/><path d="M8 11l8 12 8-12" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Valora</a>
+<nav><a href="../" class="on">Calculadoras</a><a href="../../">Radar de inversiones</a><a href="../../#calendario">Dividendos</a></nav></div></header>
+<main class="wrap">
+<div><div class="crumb"><a href="../">Calculadoras</a> › Inversiones</div><h1>Calculadora de dividendos de CEDEARs</h1><p class="lead">Cuánto te pagan tus acciones por mes, ya descontada la retención, y cuánto tenés que invertir para cobrar lo que querés.</p></div>
+<section class="card"><div class="calc"><label for="cap">Capital invertido (US$)<input id="cap" inputmode="decimal" autocomplete="off" value="10.000"></label><label for="y">Dividendo anual (%)<input id="y" inputmode="decimal" autocomplete="off" value="4"><small>Lo ves en la ficha de cada empresa en Valora</small></label><label for="ret">Retención en EE.UU. (%)<input id="ret" inputmode="decimal" autocomplete="off" value="30"><small>En CEDEARs suele ser 30 %</small></label><label for="meta">Quiero cobrar por mes (US$)<input id="meta" inputmode="decimal" autocomplete="off" value="100"></label></div><div class="res" id="res" aria-live="polite"></div></section>
+<section class="txt"><h2>¿Cómo se cobran los dividendos de un CEDEAR?</h2><p>El CEDEAR representa una parte de una acción de EE.UU. Cuando la empresa paga dividendo, el banco que emite el CEDEAR lo cobra y te lo acredita en dólares, en proporción a tu ratio, después de descontar la retención impositiva de EE.UU. (en general, 30 % para residentes argentinos).</p>
+<h2>Fórmula</h2><div class="formula">Dividendo neto anual = Capital × Rendimiento × (1 − Retención)<br>Capital necesario = Cobro mensual × 12 ÷ [Rendimiento × (1 − Retención)]</div>
+<h2>Ejemplo</h2><p>Con US$ 10.000 en acciones que rinden 4 %, cobrás US$ 400 por año brutos, US$ 280 netos: unos US$ 23 por mes.</p>
+<p>Para cobrar todos los meses, combiná empresas que pagan en meses distintos. Lo podés armar en el <a href="../../#calendario">calendario de dividendos de Valora</a>.</p></section>
+<section><h2>Preguntas frecuentes</h2><details><summary>¿Todas las empresas pagan todos los meses?</summary><p>No. La mayoría paga cada 3 meses. Por eso conviene combinar 3 empresas con ciclos distintos.</p></details><details><summary>¿Un dividendo muy alto es mejor?</summary><p>No siempre. Arriba de 7 % puede ser señal de que el precio cayó por problemas y el dividendo se recorte.</p></details><details><summary>¿Cuándo tengo que tener el CEDEAR para cobrar?</summary><p>Antes de la fecha de corte (ex-dividendo). El pago llega unas semanas después.</p></details></section>
+<div class="cta"><span><b>¿Querés invertir mejor?</b><br>En Valora tenés señales de compra, valor justo y dividendos de más de 500 acciones, CEDEARs y cripto.</span><a href="../../">Ver el radar</a></div>
+<section><h2>Otras calculadoras</h2><div class="rel"><a href="../interes-compuesto/">Calculadora de interés compuesto<small>Poné cuánto tenés hoy, cuánto vas a sumar por mes y el rendimiento anual. Te muestra cuánt…</small></a><a href="../libertad-financiera/">¿Cuánto necesito para vivir de mis inversiones?<small>Con tus gastos de hoy, te dice cuánto capital necesitás para vivir de las inversiones y cu…</small></a><a href="../cedear-a-pesos/">Conversor de CEDEARs: ¿cuánto debería valer en pesos?<small>Elegí el CEDEAR y te muestra cuánto debería valer en pesos. Si ponés el precio de tu broke…</small></a><a href="../rendimiento-real/">Calculadora de rendimiento real (descontando inflación)<small>Ganar 50 % no sirve si los precios subieron 60 %. Acá ves cuánto ganaste de verdad.…</small></a></div></section>
+</main>
+<script src="../calc.js"></script>
+<script>
+
+window.CALC=function(){
+const c=F.v('cap'),y=F.v('y')/100,t=F.v('ret')/100,m=F.v('meta');const anual=c*y*(1-t);
+const nec=y>0?m*12/(y*(1-t)):0;
+return F.k('Cobrás por mes',F.usd(anual/12),'neto, en promedio',1)+F.k('Por año',F.usd(anual),'bruto '+F.usd(c*y))+F.k('Retención',F.usd(c*y*t),'por año')
+ +F.k('Para cobrar '+F.usd(m)+' por mes',F.usd(nec),'de capital, con '+F.pct(y*100,1)+' de dividendo');};
+</script>
+<footer class="wrap">Calculadoras de Valora · Información general, no es asesoramiento financiero, legal ni contable. Verificá los datos antes de decidir.</footer>
+</body></html>

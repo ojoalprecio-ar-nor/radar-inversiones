@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""Genera las páginas de calculadoras (una por URL, pensadas para Google), el índice y el sitemap.
+
+Uso: python calculadoras/build.py   → escribe docs/calculadoras/** y docs/sitemap.xml
+"""
+from __future__ import annotations
+
+import html
+import json
+from datetime import date
+from pathlib import Path
+
+from calcs import C, CATS
+
+RAIZ = Path(__file__).resolve().parent.parent
+OUT = RAIZ / "docs" / "calculadoras"
+BASE = "https://ojoalprecio-ar-nor.github.io/radar-inversiones/"
+POR = {c["slug"]: c for c in C}
+LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E7A4E"/>'
+        '<path d="M8 11l8 12 8-12" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' "
+        "fill='%230E7A4E'/%3E%3Cpath d='M8 11l8 12 8-12' stroke='%23fff' stroke-width='3.4' fill='none' stroke-linecap='round' "
+        "stroke-linejoin='round'/%3E%3C/svg%3E")
+e = html.escape
+
+
+def head(title, desc, url, depth, extra=""):
+    root = "../" * depth          # hasta la raíz de Valora
+    cal = "../" * (depth - 1) or "./"  # hasta /calculadoras/
+    return f"""<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(title)} | Valora</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR">
+<meta name="theme-color" content="#FFFFFF"><link rel="icon" href="{ICON}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{cal}calc.css">{extra}
+</head><body>
+<header><div class="wrap"><a class="logo" href="{root}">{LOGO}Valora</a>
+<nav><a href="{cal}" class="on">Calculadoras</a><a href="{root}">Radar de inversiones</a><a href="{root}#calendario">Dividendos</a></nav></div></header>
+"""
+
+
+def pie():
+    return """<footer class="wrap">Calculadoras de Valora · Información general, no es asesoramiento financiero, legal ni contable. Verificá los datos antes de decidir.</footer>
+</body></html>"""
+
+
+def campo(f):
+    fid, label, val, ayuda = f[:4]
+    tipo = f[4] if len(f) > 4 else "num"
+    ay = f"<small>{e(ayuda)}</small>" if ayuda else ""
+    if tipo == "date":
+        inp = f'<input type="date" id="{fid}" value="{e(val)}">'
+    elif tipo.startswith("select"):
+        ops = ""
+        if ":" in tipo:
+            ops = "".join(f'<option value="{e(o.split("=")[0])}">{e(o.split("=")[1])}</option>' for o in tipo.split(":", 1)[1].split("|"))
+        inp = f'<select id="{fid}">{ops}</select>'
+    else:
+        inp = f'<input id="{fid}" inputmode="decimal" autocomplete="off" value="{e(val)}">'
+    return f'<label for="{fid}">{e(label)}{inp}{ay}</label>'
+
+
+def pagina(c):
+    url = f"{BASE}calculadoras/{c['slug']}/"
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in c["faq"]]}
+    app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": c["h1"], "url": url, "applicationCategory": "FinanceApplication",
+              "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    ld = (f'\n<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
+          f'\n<script type="application/ld+json">{json.dumps(app_ld, ensure_ascii=False)}</script>')
+    cat = dict(CATS)[c["cat"]]
+    rel = "".join(f'<a href="../{s}/">{e(POR[s]["h1"])}<small>{e(POR[s]["lead"][:90])}…</small></a>' for s in c["rel"] if s in POR)
+    faqs = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in c["faq"])
+    return (head(c["title"], c["desc"], url, 2, ld)
+            + f"""<main class="wrap">
+<div><div class="crumb"><a href="../">Calculadoras</a> › {e(cat)}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p></div>
+<section class="card"><div class="calc">{''.join(campo(f) for f in c['fields'])}</div><div class="res" id="res" aria-live="polite"></div></section>
+<section class="txt">{c['body']}</section>
+<section><h2>Preguntas frecuentes</h2>{faqs}</section>
+<div class="cta"><span><b>¿Querés invertir mejor?</b><br>En Valora tenés señales de compra, valor justo y dividendos de más de 500 acciones, CEDEARs y cripto.</span><a href="../../">Ver el radar</a></div>
+<section><h2>Otras calculadoras</h2><div class="rel">{rel}</div></section>
+</main>
+<script src="../calc.js"></script>
+<script>
+{('window.INIT=async function(){' + c['init'] + '};') if c.get('init') else ''}
+window.CALC=function(){{{c['js']}}};
+</script>
+""" + pie())
+
+
+def indice():
+    url = f"{BASE}calculadoras/"
+    grupos = ""
+    for cid, cn in CATS:
+        items = [c for c in C if c["cat"] == cid]
+        grupos += f'<section class="grupo"><h2>{e(cn)}</h2><div class="rel">' + "".join(
+            f'<a href="{c["slug"]}/">{e(c["h1"])}<small>{e(c["lead"][:100])}…</small></a>' for c in items) + "</div></section>"
+    return (head("Calculadoras financieras gratis para Argentina", "Calculadoras financieras gratis para Argentina: plazo fijo, dólar, inflación, aguinaldo, sueldo neto, cuotas o contado, préstamos, interés compuesto, dividendos y más. Datos actualizados.", url, 1)
+            + f"""<main class="wrap"><div><h1>Calculadoras financieras para Argentina</h1><p class="lead">Gratis, sin registrarte y con datos que se actualizan solos: dólar, inflación del INDEC y tasas de plazo fijo del BCRA.</p></div>
+{grupos}
+<div class="cta"><span><b>Radar de inversiones Valora</b><br>Valor justo, señales y dividendos de acciones, CEDEARs, ETFs y cripto.</span><a href="../">Abrir Valora</a></div></main>""" + pie())
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for c in C:
+        d = OUT / c["slug"]
+        d.mkdir(exist_ok=True)
+        (d / "index.html").write_text(pagina(c), encoding="utf-8")
+    (OUT / "index.html").write_text(indice(), encoding="utf-8")
+    hoy = date.today().isoformat()
+    urls = [BASE, f"{BASE}calculadoras/"] + [f"{BASE}calculadoras/{c['slug']}/" for c in C]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"  <url><loc>{u}</loc><lastmod>{hoy}</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    (RAIZ / "docs" / "sitemap.xml").write_text(sm, encoding="utf-8")
+    print(f"{len(C)} calculadoras generadas")
+
+
+if __name__ == "__main__":
+    main()

@@ -205,7 +205,7 @@ const mil=(v,cur)=>{if(v==null)return '—';const a=Math.abs(v),s=v<0?'−':'';c
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EST={barata:'Para comprar',justa:'Precio justo',cara:'Cara',alerta:'Revisar',sin_datos:'Sin datos',acumulacion:'Para acumular',neutral:'Neutral',euforia:'Euforia'};
 const COMPRA=new Set(['barata','acumulacion']),CARA=new Set(['cara','euforia','alerta']);
-const SECC=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['metodo','Cómo funciona']];
+const SECC=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['metodo','Cómo funciona']];
 const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase!=='cripto'&&a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)&&(a.clase==='div'||(a.yield||0)>0),argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
 const ROLC=['#0E7A4E','#2F6FB0','#7FC3A0','#A9690E','#6C8CC4','#C98A3A','#4E9C7A','#8A958F'];
 const TASA=()=>{const t=D.tasa||9;return t>1?t/100:t},TERM=()=>{const t=D.terminal||2.5;return t>1?t/100:t};
@@ -241,6 +241,7 @@ function route(){
   else if(a==='portafolios')portafolios();
   else if(a==='metodo')metodo();
   else if(a==='calendario')calendario();
+  else if(a==='calculadoras'){location.href='calculadoras/';return}
   else listado(a);
   window.scrollTo(0,0);
 }

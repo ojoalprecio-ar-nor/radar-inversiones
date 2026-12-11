@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calculadora de inflación: actualizar un monto por IPC (INDEC) | Valora</title>
+<meta name="description" content="Actualizá un monto por inflación entre dos meses con el IPC oficial del INDEC. Inflación acumulada y valor de hoy. Datos actualizados.">
+<link rel="canonical" href="https://ojoalprecio-ar-nor.github.io/radar-inversiones/calculadoras/inflacion/">
+<meta property="og:title" content="Calculadora de inflación: actualizar un monto por IPC (INDEC)"><meta property="og:description" content="Actualizá un monto por inflación entre dos meses con el IPC oficial del INDEC. Inflación acumulada y valor de hoy. Datos actualizados."><meta property="og:url" content="https://ojoalprecio-ar-nor.github.io/radar-inversiones/calculadoras/inflacion/"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR">
+<meta name="theme-color" content="#FFFFFF"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7A4E'/%3E%3Cpath d='M8 11l8 12 8-12' stroke='%23fff' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../calc.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿De dónde salen los datos?", "acceptedAnswer": {"@type": "Answer", "text": "Del índice de precios al consumidor (IPC) del INDEC."}}, {"@type": "Question", "name": "¿Incluye el mes de inicio?", "acceptedAnswer": {"@type": "Answer", "text": "Se aplica la inflación de los meses posteriores al mes de inicio, hasta el mes final inclusive."}}, {"@type": "Question", "name": "¿Sirve para alquileres?", "acceptedAnswer": {"@type": "Answer", "text": "Para contratos que ajustan por IPC, sí como referencia. Revisá lo que dice tu contrato."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de inflación (actualizar por IPC)", "url": "https://ojoalprecio-ar-nor.github.io/radar-inversiones/calculadoras/inflacion/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head><body>
+<header><div class="wrap"><a class="logo" href="../../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E7A4E"/><path d="M8 11l8 12 8-12" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Valora</a>
+<nav><a href="../" class="on">Calculadoras</a><a href="../../">Radar de inversiones</a><a href="../../#calendario">Dividendos</a></nav></div></header>
+<main class="wrap">
+<div><div class="crumb"><a href="../">Calculadoras</a> › Deudas y compras</div><h1>Calculadora de inflación (actualizar por IPC)</h1><p class="lead">Elegí el monto y los meses. Te dice cuánto vale hoy y cuánta inflación hubo en el medio.</p></div>
+<section class="card"><div class="calc"><label for="monto">Monto ($)<input id="monto" inputmode="decimal" autocomplete="off" value="100.000"></label><label for="desde">Desde (mes)<select id="desde"></select></label><label for="hasta">Hasta (mes)<select id="hasta"></select></label></div><div class="res" id="res" aria-live="polite"></div></section>
+<section class="txt"><h2>¿Cómo se calcula la inflación acumulada?</h2><p>No se suman los porcentajes: se multiplican. Tres meses de 2 % dan 6,12 %, no 6 %.</p><div class="formula">Acumulada = (1 + i₁) × (1 + i₂) × … × (1 + iₙ) − 1</div><p>Sirve para actualizar alquileres, deudas, sueldos o comparar precios de distintos años.</p></section>
+<section><h2>Preguntas frecuentes</h2><details><summary>¿De dónde salen los datos?</summary><p>Del índice de precios al consumidor (IPC) del INDEC.</p></details><details><summary>¿Incluye el mes de inicio?</summary><p>Se aplica la inflación de los meses posteriores al mes de inicio, hasta el mes final inclusive.</p></details><details><summary>¿Sirve para alquileres?</summary><p>Para contratos que ajustan por IPC, sí como referencia. Revisá lo que dice tu contrato.</p></details></section>
+<div class="cta"><span><b>¿Querés invertir mejor?</b><br>En Valora tenés señales de compra, valor justo y dividendos de más de 500 acciones, CEDEARs y cripto.</span><a href="../../">Ver el radar</a></div>
+<section><h2>Otras calculadoras</h2><div class="rel"><a href="../rendimiento-real/">Calculadora de rendimiento real (descontando inflación)<small>Ganar 50 % no sirve si los precios subieron 60 %. Acá ves cuánto ganaste de verdad.…</small></a><a href="../cuotas-o-contado/">¿Conviene pagar en cuotas o al contado?<small>Con inflación, las cuotas fijas pierden valor mes a mes. Acá comparás lo que realmente pag…</small></a><a href="../plazo-fijo/">Calculadora de plazo fijo<small>Elegí el banco o poné la tasa, el monto y los días. Las tasas se actualizan solas desde el…</small></a><a href="../sueldo-neto/">Calculadora de sueldo neto<small>Poné el sueldo bruto y te muestra cada descuento y lo que cobrás en mano.…</small></a></div></section>
+</main>
+<script src="../calc.js"></script>
+<script>
+window.INIT=async function(){
+const L=await DATOS.inflacion();window.INFL=L;const ops=L.slice(-180).map(x=>x.fecha.slice(0,7)).reverse();const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const h=ops.map(m=>`<option value="${m}">${M[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');document.getElementById('desde').innerHTML=h;document.getElementById('hasta').innerHTML=h;
+document.getElementById('hasta').value=ops[0];document.getElementById('desde').value=ops[12]||ops[ops.length-1];};
+window.CALC=function(){
+if(!window.INFL)return F.full('Cargando datos del INDEC…');const a=F.v('desde'),b=F.v('hasta');if(!a||!b)return '';const [x,y]=a<b?[a,b]:[b,a];let f=1,n=0;
+INFL.forEach(e=>{const m=e.fecha.slice(0,7);if(m>x&&m<=y){f*=1+e.valor/100;n++}});const mo=F.v('monto');
+const MM=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],lab=m=>MM[+m.slice(5)-1]+' '+m.slice(0,4);
+return F.k('Equivale a',F.ars(mo*f),'en '+lab(y),1)+F.k('Inflación acumulada',F.pct((f-1)*100,1),n+' meses')+F.k('Promedio mensual',F.pct(n?(Math.pow(f,1/n)-1)*100:0,2),'')
+ +F.full('<span class="dato">IPC del INDEC (vía ArgentinaDatos). La inflación de un mes se publica a mediados del mes siguiente.</span>');};
+</script>
+<footer class="wrap">Calculadoras de Valora · Información general, no es asesoramiento financiero, legal ni contable. Verificá los datos antes de decidir.</footer>
+</body></html>

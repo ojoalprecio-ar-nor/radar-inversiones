@@ -1,0 +1,52 @@
+:root{--bg:#F6F8F7;--surface:#fff;--surface-2:#F0F3F1;--ink:#14201B;--muted:#5D6B65;--line:#E1E7E4;--brand:#0E7A4E;--brand-2:#E5F3EC;--brand-ink:#fff;--ok:#11804F;--bad:#C0392B;--warn:#A9690E;--f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:750;font-size:18px;color:var(--ink);text-decoration:none}
+.logo svg{width:28px;height:28px}
+header nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header nav a{text-decoration:none;font-weight:600;font-size:14px;padding:7px 11px;border-radius:9px;color:var(--muted)}
+header nav a.on,header nav a:hover{background:var(--brand-2);color:var(--brand)}
+main{padding-block:24px 56px;display:flex;flex-direction:column;gap:22px}
+.crumb{font-size:13px;color:var(--muted)}.crumb a{color:var(--muted)}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.2;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:20px;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:16px;margin:14px 0 4px}
+.lead{color:var(--muted);margin:6px 0 0;font-size:17px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px}
+.calc label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;color:var(--muted);min-width:0}
+.calc input,.calc select{font:inherit;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);width:100%}
+.calc input:focus,.calc select:focus{outline:2px solid var(--brand);outline-offset:1px;background:#fff}
+.calc small{font-weight:500;font-size:12.5px}
+.res{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.res .k{background:var(--surface-2);border-radius:12px;padding:12px 14px;min-width:0}
+.res .k.main{background:var(--brand-2)}
+.res .k small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.res .k b{display:block;font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.res .k span{display:block;font-size:12.5px;color:var(--muted)}
+.res .full{grid-column:1/-1;font-size:14.5px;color:var(--ink)}
+.dato{font-size:13px;color:var(--muted);margin-top:10px}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.txt p,.txt li{color:#2A3732}
+.txt ul{padding-left:20px}
+.formula{background:var(--surface-2);border-radius:10px;padding:10px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto}
+details{border-top:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:8px 0 0;color:#2A3732}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.rel a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:600}
+.rel a small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.rel a:hover{border-color:var(--brand)}
+.cta{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--brand);color:#fff;border-radius:14px;padding:16px 18px}
+.cta a{background:#fff;color:var(--brand);text-decoration:none;font-weight:700;padding:9px 14px;border-radius:10px;white-space:nowrap}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:12.5px}
+footer{font-size:12.5px;color:var(--muted);text-align:center;padding-bottom:30px}
+.grupo h2{margin-top:6px}
