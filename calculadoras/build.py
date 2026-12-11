@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from calcs import C, CATS
+GLOBAL = {'interes-compuesto', 'libertad-financiera', 'intereses-cripto', 'rendimiento-real', 'meta-de-ahorro'}
 
 RAIZ = Path(__file__).resolve().parent.parent
 OUT = RAIZ / "docs" / "calculadoras"
@@ -76,7 +77,7 @@ def pagina(c):
     faqs = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in c["faq"])
     return (head(c["title"], c["desc"], url, 2, ld)
             + f"""<main class="wrap">
-<div><div class="crumb"><a href="../">Calculadoras</a> › {e(cat)}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p></div>
+<div><div class="crumb"><a href="../">Calculadoras</a> › {'' if c['slug'] in GLOBAL else 'Argentina › '}{e(cat)}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p></div>
 <section class="card"><div class="calc">{''.join(campo(f) for f in c['fields'])}</div><div class="res" id="res" aria-live="polite"></div></section>
 <section class="txt">{c['body']}</section>
 <section><h2>Preguntas frecuentes</h2>{faqs}</section>
@@ -94,13 +95,16 @@ window.CALC=function(){{{c['js']}}};
 
 def indice():
     url = f"{BASE}calculadoras/"
-    grupos = ""
+    tarj = lambda items: '<div class="rel">' + "".join(
+        f'<a href="{c["slug"]}/">{e(c["h1"])}<small>{e(c["lead"][:100])}…</small></a>' for c in items) + "</div>"
+    grupos = f'<section class="grupo"><h2>Para cualquier país</h2>{tarj([c for c in C if c["slug"] in GLOBAL])}</section>'
+    grupos += '<section class="grupo"><h2 style="margin-top:28px">Argentina 🇦🇷</h2><p class="lead" style="margin:0 0 6px">Con datos que se actualizan solos: dólar, inflación del INDEC y tasas de plazo fijo del BCRA.</p></section>'
     for cid, cn in CATS:
-        items = [c for c in C if c["cat"] == cid]
-        grupos += f'<section class="grupo"><h2>{e(cn)}</h2><div class="rel">' + "".join(
-            f'<a href="{c["slug"]}/">{e(c["h1"])}<small>{e(c["lead"][:100])}…</small></a>' for c in items) + "</div></section>"
-    return (head("Calculadoras financieras gratis para Argentina", "Calculadoras financieras gratis para Argentina: plazo fijo, dólar, inflación, aguinaldo, sueldo neto, cuotas o contado, préstamos, interés compuesto, dividendos y más. Datos actualizados.", url, 1)
-            + f"""<main class="wrap"><div><h1>Calculadoras financieras para Argentina</h1><p class="lead">Gratis, sin registrarte y con datos que se actualizan solos: dólar, inflación del INDEC y tasas de plazo fijo del BCRA.</p></div>
+        items = [c for c in C if c["cat"] == cid and c["slug"] not in GLOBAL]
+        if items:
+            grupos += f'<section class="grupo"><h2>{e(cn)}</h2>{tarj(items)}</section>'
+    return (head("Calculadoras financieras gratis", "Calculadoras financieras gratis: interés compuesto, libertad financiera, meta de ahorro y rendimiento real para cualquier país, y para Argentina plazo fijo, dólar, inflación, aguinaldo, sueldo neto, cuotas o contado, préstamos, interés compuesto, dividendos y más. Datos actualizados.", url, 1)
+            + f"""<main class="wrap"><div><h1>Calculadoras financieras</h1><p class="lead">Gratis y sin registrarte. Las primeras sirven en cualquier país; abajo están las de Argentina, con datos que se actualizan solos.</p></div>
 {grupos}
 <div class="cta"><span><b>Mis Finanzas</b><br>Control de ingresos, gastos, ahorro, fondo de emergencia y portafolio en un solo lugar.</span><a href="../app/">Abrir Mis Finanzas</a></div>
 <div class="cta"><span><b>Valora</b><br>Seguimiento de acciones, CEDEARs, ETFs y cripto: valor justo, oportunidades según indicadores y dividendos.</span><a href="../">Abrir Valora</a></div></main>""" + pie())

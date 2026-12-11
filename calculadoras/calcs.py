@@ -13,7 +13,7 @@ def calc(**k):
 calc(slug="interes-compuesto", cat="inversiones",
      title="Calculadora de interés compuesto (con aportes mensuales)",
      h1="Calculadora de interés compuesto",
-     desc="Calculá cuánto crece tu plata con interés compuesto y aportes mensuales. Año por año, en pesos o dólares. Gratis y sin registrarte.",
+     desc="Calculá cuánto crece tu plata con interés compuesto y aportes mensuales. Año por año, en cualquier moneda. Gratis y sin registrarte.",
      lead="Poné cuánto tenés hoy, cuánto vas a sumar por mes y el rendimiento anual. Te muestra cuánto tendrías y cuánto es pura ganancia.",
      fields=[("ini", "Monto inicial", "1.000.000", ""), ("ap", "Aporte por mes", "100.000", ""),
              ("tasa", "Rendimiento anual (%)", "30", "En dólares, algo realista es 5 a 8 %"), ("anios", "Años", "10", "")],
@@ -26,7 +26,7 @@ return F.k('Tendrías',F.nf(v),'en '+n+(n===1?' año':' años'),1)+F.k('Pusiste'
      body="""<h2>¿Qué es el interés compuesto?</h2><p>Es cuando los intereses que ganás se suman al capital y al período siguiente también generan intereses. Al principio crece despacio, pero con los años la curva se acelera: por eso el tiempo pesa más que el monto.</p>
 <h2>Fórmula</h2><div class="formula">Valor final = Inicial × (1 + i)<sup>n</sup> + Aporte × [(1 + i)<sup>n</sup> − 1] ÷ i</div><p>Donde <b>i</b> es la tasa mensual (equivalente a la anual) y <b>n</b> la cantidad de meses. La calculadora aplica el aporte al final de cada mes.</p>
 <h2>Ejemplo</h2><p>Con US$ 1.000 iniciales, US$ 100 por mes y 7 % anual, en 20 años tendrías unos US$ 55.000, de los cuales US$ 25.000 los pusiste vos y el resto son intereses.</p>""",
-     faq=[("¿Qué tasa pongo si invierto en pesos?", "En pesos la tasa nominal es alta pero la inflación se come gran parte. Para ver si ganás de verdad, usá la calculadora de rendimiento real."),
+     faq=[("¿Qué tasa pongo si invierto en mi moneda local?", "Si tu moneda tiene inflación alta, la tasa nominal parece grande pero la inflación se come gran parte. Para ver si ganás de verdad, usá la calculadora de rendimiento real."),
           ("¿Y si invierto en dólares?", "Un índice como el S&P 500 rindió históricamente cerca de 10 % anual en dólares, con años muy malos en el medio. Para planificar es más prudente usar 6 a 8 %."),
           ("¿Por qué conviene empezar antes?", "Porque cada año extra multiplica todo lo anterior. Diez años más de tiempo suelen valer más que duplicar el aporte.")],
      rel=["meta-de-ahorro", "rendimiento-real", "libertad-financiera", "dividendos-cedear"])
@@ -90,7 +90,7 @@ return F.k('Necesitás',F.usd(obj),'invertidos',1)+F.k('Te faltan',m>=1200?'más
      body="""<h2>La regla del 4 %</h2><p>Estudios sobre carteras de acciones y bonos de EE.UU. mostraron que retirar 4 % del capital por año (ajustado por inflación) aguantó 30 años en casi todos los escenarios históricos. Por eso se usa como referencia: <b>capital necesario = gastos anuales × 25</b>.</p>
 <div class="formula">Capital = Gastos mensuales × 12 ÷ Tasa de retiro</div><p>Si querés más margen, usá 3 o 3,5 %. Si tu horizonte es más corto, podés usar algo más.</p>""",
      faq=[("¿Qué rendimiento pongo?", "El rendimiento real (después de inflación). Para una cartera diversificada en dólares, 4 a 6 % es una referencia razonable."),
-          ("¿Funciona en pesos?", "Conviene pensarlo en dólares, porque la inflación en pesos cambia mucho de un año a otro."),
+          ("¿Funciona en mi moneda local?", "Sí, pero si tu moneda tiene inflación alta es más estable pensarlo en dólares, porque la inflación cambia mucho de un año a otro."),
           ("¿Cuenta el dividendo?", "Sí. Los dividendos forman parte del rendimiento total.")],
      rel=["interes-compuesto", "meta-de-ahorro", "dividendos-cedear", "rendimiento-real"])
 
@@ -123,7 +123,7 @@ calc(slug="rendimiento-real", cat="inversiones",
 const n=F.v('nom')/100,i=F.v('inf')/100;const r=((1+n)/(1+i)-1)*100;
 return F.k('Rendimiento real',(r>=0?'+':'')+F.pct(r,2),r>=0?'Le ganaste a la inflación':'Perdiste poder de compra',1)+F.full(r>=0?'<b class="up">Ganaste poder de compra.</b>':'<b class="dn">Tu plata compra menos que antes.</b>');""",
      body="""<h2>Fórmula</h2><div class="formula">Rendimiento real = (1 + rendimiento) ÷ (1 + inflación) − 1</div><p>No es lo mismo que restar: con 40 % de rendimiento y 30 % de inflación, el real es 7,7 %, no 10 %.</p>""",
-     faq=[("¿De dónde saco la inflación?", "Del INDEC. Podés usar la calculadora de inflación para ver la acumulada entre dos meses."),
+     faq=[("¿De dónde saco la inflación?", "Del instituto de estadística de tu país (en Argentina, el INDEC; en México, el INEGI; en España, el INE). Podés usar la calculadora de inflación para ver la acumulada entre dos meses."),
           ("¿Y en dólares?", "El dólar también tiene inflación (en EE.UU. ronda 2 a 3 % anual)."),
           ("¿Un plazo fijo le gana a la inflación?", "Depende del mes. Comparalo con la calculadora de plazo fijo.")],
      rel=["inflacion", "plazo-fijo", "interes-compuesto", "plazo-fijo-vs-dolar"])
@@ -181,7 +181,7 @@ calc(slug="meta-de-ahorro", cat="ahorro",
 const M=F.v('meta'),P=F.v('ten'),n=Math.max(1,Math.round(F.v('anios')*12)),i=Math.pow(1+F.v('tasa')/100,1/12)-1;const fvP=P*Math.pow(1+i,n);
 const pmt=Math.max(0,i>0?(M-fvP)*i/(Math.pow(1+i,n)-1):(M-P)/n);
 return F.k('Ahorrá por mes',F.nf(pmt,0),'durante '+n+' meses',1)+F.k('Ponés en total',F.nf(P+pmt*n,0))+F.k('Te dan los intereses',F.nf(Math.max(0,M-P-pmt*n),0));""",
-     body="""<h2>Fórmula</h2><div class="formula">Ahorro mensual = (Meta − Lo que tenés × (1+i)<sup>n</sup>) × i ÷ [(1+i)<sup>n</sup> − 1]</div><p>Si la meta es en dólares (un terreno, un auto), calculala en dólares: en pesos la inflación mueve el objetivo todos los meses.</p>""",
+     body="""<h2>Fórmula</h2><div class="formula">Ahorro mensual = (Meta − Lo que tenés × (1+i)<sup>n</sup>) × i ÷ [(1+i)<sup>n</sup> − 1]</div><p>Si la meta es en dólares (un terreno, un auto), calculala en dólares: si tu moneda tiene inflación alta, el objetivo se mueve todos los meses.</p>""",
      faq=[("¿Dónde guardo el ahorro para una meta corta?", "Para menos de un año, en algo que no baje: dólares, caución o fondo money market."),
           ("¿Y para 3 a 5 años?", "Podés sumar una parte en bonos o índices, sabiendo que pueden tener caídas."),
           ("¿Conviene automatizarlo?", "Sí: separar el ahorro apenas cobrás funciona mucho mejor que ahorrar lo que sobra.")],

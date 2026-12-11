@@ -197,7 +197,7 @@ def main():
             tope = a["valor_justo"] * (1 - reglas["margen_min"] / 100) if a.get("valor_justo") else (a.get("ma200") or a["precio"] * 1.02)
             tope = max(tope, a["precio"])
             ok = [c["t"] for c in a["checks"] if c["ok"]]
-            nuevas.append({"tipo": "compra", "tk": tk, "titulo": f"{tk} entró en zona de compra",
+            nuevas.append({"tipo": "compra", "tk": tk, "titulo": f"{tk} entró en zona de oportunidad",
                            "detalle": ". ".join(ok) + ".",
                            "zona": f"Comprar de a poco hasta {usd(tope)} por acción (hoy {usd(a['precio'])})"})
         elif a["estado"] == "alerta" and antes != "alerta":
@@ -205,14 +205,14 @@ def main():
                            "detalle": f"El último pago ({usd(a['ultimo_div']['monto'])}) es más bajo que los anteriores. Revisá si fue un recorte o un pago especial."})
         elif a.get("clase") == "cripto" and a["estado"] == "acumulacion" and antes != "acumulacion":
             ok = [c["t"] for c in a["checks"] if c["ok"]]
-            nuevas.append({"tipo": "compra", "tk": tk, "titulo": f"{nombre_cripto(a)} en zona de acumulación",
+            nuevas.append({"tipo": "compra", "tk": tk, "titulo": f"{nombre_cripto(a)} en zona baja",
                            "detalle": ". ".join(ok) + ". Comprá de a poco, sin apalancamiento.",
                            "zona": f"Precio hoy {usd(a['precio'])}" + (f" · promedio 200 días {usd(a['ma200'])}" if a.get("ma200") else "")})
         elif a.get("clase") == "cripto" and a["estado"] == "euforia" and antes != "euforia":
             nuevas.append({"tipo": "venta", "tk": tk, "titulo": f"{nombre_cripto(a)} en zona de euforia",
                            "detalle": "Subió muy por encima de su promedio. Si se pasó de tu objetivo, tomá una parte de ganancia."})
         elif antes == "barata" and a["estado"] == "cara":
-            nuevas.append({"tipo": "info", "tk": tk, "titulo": f"{tk} salió de zona de compra",
+            nuevas.append({"tipo": "info", "tk": tk, "titulo": f"{tk} salió de zona de oportunidad",
                            "detalle": "Ya cotiza arriba de su valor justo."})
 
     cartera = {}
@@ -261,7 +261,7 @@ def main():
     if hoy.weekday() == 0:
         baratas = sorted([a for a in activos.values() if a["estado"] == "barata"], key=lambda a: -(a.get("margen") or 0))
         resumen = "<b>Resumen semanal</b>\n"
-        resumen += ("En zona de compra: " + ", ".join(a["tk"] for a in baratas)) if baratas else "Nada en zona de compra esta semana."
+        resumen += ("En zona de oportunidad: " + ", ".join(a["tk"] for a in baratas)) if baratas else "Nada en zona de oportunidad esta semana."
         acum = [a["tk"] for a in activos.values() if a.get("estado") == "acumulacion"]
         if acum:
             resumen += "\nCripto en acumulación: " + ", ".join(acum)

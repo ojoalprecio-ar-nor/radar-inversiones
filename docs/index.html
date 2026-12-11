@@ -38,6 +38,7 @@ section{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sub a{color:var(--link);font-weight:600;font-size:14px}
 /* Barra superior */
+select.pais{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 8px;font:inherit;font-size:13.5px;font-weight:600;max-width:132px}
 header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:21}
 header.top{top:env(safe-area-inset-top,0px)}
@@ -56,7 +57,8 @@ nav.menu{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-bottom
 nav.menu::-webkit-scrollbar{display:none}
 nav.menu a{padding:9px 12px 11px;font-weight:600;font-size:14.5px;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap}
 nav.menu a[aria-current="page"]{color:var(--ink);border-color:var(--brand)}
-@media (max-width:640px){.bar1{flex-wrap:wrap}.srch{order:3;flex-basis:100%;max-width:none}.logo small{display:none}}
+@media (max-width:400px){.logo span{display:none}}
+@media (max-width:640px){.bar1{flex-wrap:wrap;gap:8px}select.pais{margin-left:auto;max-width:130px;padding:7px 4px;font-size:13px}.applink{padding:8px 10px;font-size:13px}.srch{order:3;flex-basis:100%;max-width:none}.logo small{display:none}}
 /* Etiquetas y piezas */
 .tag{font-size:12px;font-weight:650;border-radius:999px;padding:3px 10px;white-space:nowrap;display:inline-block}
 .t-barata,.t-acumulacion{background:var(--ok-soft);color:var(--ok)}
@@ -184,6 +186,7 @@ details .body{padding:0 18px 16px;color:var(--muted);font-size:14px}
     <a class="logo" href="#" aria-label="Valora, inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M8 11l8 12 8-12" stroke="var(--brand-ink)" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Valora<small>Radar de inversiones</small></span></a>
     <div class="srch"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
       <input id="q" type="search" placeholder="Buscar empresa, ETF o cripto" autocomplete="off" aria-label="Buscar"><div class="sug" id="sug" hidden></div></div>
+    <select id="pais" class="pais" aria-label="Tu país"></select>
     <a class="applink" href="app/">Mis Finanzas</a>
   </div>
   <nav class="menu" id="menu"></nav>
@@ -205,8 +208,19 @@ const mil=(v,cur)=>{if(v==null)return '—';const a=Math.abs(v),s=v<0?'−':'';c
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EST={barata:'Oportunidad',justa:'Precio justo',cara:'Sobre su valor',alerta:'Dividendo en baja',sin_datos:'Sin datos',acumulacion:'Zona baja',neutral:'Neutral',euforia:'Euforia'};
 const COMPRA=new Set(['barata','acumulacion']),CARA=new Set(['cara','euforia','alerta']);
-const SECC=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['metodo','Cómo funciona']];
-const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase!=='cripto'&&a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)&&(a.clase==='div'||(a.yield||0)>0),argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
+const PAISES=[['GL','🌎','Global'],['AR','🇦🇷','Argentina'],['MX','🇲🇽','México'],['ES','🇪🇸','España'],['BR','🇧🇷','Brasil'],['CL','🇨🇱','Chile'],['CO','🇨🇴','Colombia'],['PE','🇵🇪','Perú']];
+const LOCAL={GL:[],AR:['^MERV'],MX:['^MXX','MXN=X'],ES:['^IBEX','EUR=X'],BR:['^BVSP','BRL=X'],CL:['^IPSA','CLP=X'],CO:['COP=X'],PE:['PEN=X']};
+const GLOBALES=['^GSPC','^IXIC','^DJI','GC=F','^TNX'];
+let PAIS=(()=>{try{const v=localStorage.getItem('valora-pais');if(v&&LOCAL[v])return v}catch(e){}
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||''),l=(navigator.language||'').toUpperCase();
+  if(tz.startsWith('America/Argentina')||l.endsWith('-AR'))return 'AR';
+  const m={'America/Mexico_City':'MX','Europe/Madrid':'ES','America/Sao_Paulo':'BR','America/Santiago':'CL','America/Bogota':'CO','America/Lima':'PE'}[tz];
+  return m||(['MX','ES','BR','CL','CO','PE'].find(c=>l.endsWith('-'+c)))||'GL'})();
+const AR=()=>PAIS==='AR';
+const SECC_ALL=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Empresas argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['metodo','Cómo funciona']];
+const SECC_AR=new Set(['argentinas','bolsa']);
+let SECC=SECC_ALL;
+const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase!=='cripto'&&(AR()||a.clase!=='merval')&&a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)&&(a.clase==='div'||(a.yield||0)>0),argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
 const ROLC=['#0E7A4E','#2F6FB0','#7FC3A0','#A9690E','#6C8CC4','#C98A3A','#4E9C7A','#8A958F'];
 const TASA=()=>{const t=D.tasa||9;return t>1?t/100:t},TERM=()=>{const t=D.terminal||2.5;return t>1?t/100:t};
 let LIM=80,D=null,pf='largo',sortK='estado',sortD=1,filt='todas',per='anual',FC={};
@@ -227,6 +241,8 @@ setInterval(()=>{if(!document.hidden)refrescarPrecios()},120000);
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;route();refrescarPrecios()})
   .catch(()=>{app.innerHTML='<div class="card empty"><b>Todavía no hay datos.</b> La primera corrida automática los genera.</div>'});
 window.addEventListener('hashchange',route);
+(function(){const sel=$('pais');sel.innerHTML=PAISES.map(([c,f,n])=>`<option value="${c}" ${c===PAIS?'selected':''}>${f} ${n}</option>`).join('');
+  sel.addEventListener('change',()=>{PAIS=sel.value;try{localStorage.setItem('valora-pais',PAIS)}catch(e){}const y=scrollY;route();scrollTo(0,y)})})();
 let lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>40&&D){lastW=innerWidth;const y=scrollY;route();scrollTo(0,y)}},250)});
 
 function ruta(){const h=decodeURIComponent(location.hash.slice(1));const [a,b]=h.split('/');return {a:a||'',b:b||''}}
@@ -235,7 +251,8 @@ function route(){
   if(!D)return;MON='USD';const {a,b}=ruta();if(GRUPO[a]&&a!==ultSec){ultSec=a;filt='todas';sortK='estado';sortD=1;LIM=80}
   const sec=SECC.find(s=>s[0]===a.toLowerCase()&&a===a.toLowerCase());
   const tk=a.toUpperCase();
-  $('menu').innerHTML=SECC.map(([k,l])=>`<a href="#${k}" ${(sec&&sec[0]===k)||(!sec&&!D.activos[tk]&&!k)?'aria-current="page"':''}>${l}</a>`).join('');
+  const MEN=SECC.filter(([k])=>AR()||!SECC_AR.has(k)||k===a);
+  $('menu').innerHTML=MEN.map(([k,l])=>`<a href="#${k}" ${(sec&&sec[0]===k)||(!sec&&!D.activos[tk]&&!k)?'aria-current="page"':''}>${l}</a>`).join('');
   if(!sec&&D.activos[tk]){fichaV(D.activos[tk],b||'resumen');}
   else if(!sec||a==='')inicio();
   else if(a==='portafolios')portafolios();
@@ -289,7 +306,7 @@ function opp0(a){
       :`<span>Precio<b class="num">${usd(a.precio)}</b></span><span>Valor justo<b class="num">${usd(a.valor_justo)}</b></span><span>${a.yield?'Dividendo':'Calidad'}<b class="num">${a.yield?nf(a.yield,1)+' %':(a.calidad??'—')}</b></span>`}</div></a>`;
 }
 function inicio(){
-  const act=Object.values(D.activos),f=D.miedo_codicia,ok=act.filter(a=>a.estado!=='sin_datos');
+  const act=Object.values(D.activos).filter(a=>AR()||a.clase!=='merval'),f=D.miedo_codicia,ok=act.filter(a=>a.estado!=='sin_datos');
   const nC=ok.filter(a=>COMPRA.has(a.estado)).length,nJ=ok.filter(a=>a.estado==='justa'||a.estado==='neutral').length,nK=ok.filter(a=>CARA.has(a.estado)).length;
   const fecha=new Date(D.actualizado),hoy=new Date().toDateString()===fecha.toDateString();
   const msg=!f?'':f.valor<=25?'Hay mucho miedo en el mercado. Históricamente, estos períodos coincidieron con precios bajos.':f.valor<=45?'El mercado está con miedo: suelen aparecer más oportunidades.':f.valor<=55?'El mercado está tranquilo.':f.valor<=75?'Hay optimismo en el mercado.':'Hay euforia: históricamente, los precios están altos.';
@@ -298,18 +315,18 @@ function inicio(){
   const top=ok.filter(a=>a.calidad!=null&&a.calidad>=75&&a.clase!=='cripto').sort((a,b)=>b.calidad-a.calidad||(b.margen??-99)-(a.margen??-99)).slice(0,8);
   let h=`<div class="hero"><div class="card pad mood">${f?gauge(f.valor):''}<div><small>Ánimo del mercado · Miedo y Codicia</small><h2 style="font-size:24px">${f?esc(f.texto):'—'}</h2><p>${msg}</p></div>
     ${f?`<div style="grid-column:1/-1">${escalaFG(f.valor)}</div>`:''}</div>
-    <div class="card pad" style="display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="sub"><h3>Hoy en el radar</h3><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${D.mep?' · MEP '+ars(D.mep):''}</small></div>
+    <div class="card pad" style="display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="sub"><h3>Hoy en el radar</h3><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${D.mep&&AR()?' · MEP '+ars(D.mep):''}</small></div>
       <div class="counts"><a href="#acciones"><b class="up">${nC}</b><small>en oportunidad</small></a><a href="#acciones"><b style="color:var(--mid)">${nJ}</b><small>precio justo</small></a><a href="#acciones"><b class="dn">${nK}</b><small>caras</small></a></div>
       ${PX?`<small style="color:var(--ok);font-weight:600">● Precios de acciones de las ${new Date(PX.actualizado).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${new Date(PX.actualizado).toDateString()===new Date().toDateString()?'':' del '+new Date(PX.actualizado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})} · se actualizan cada 10 min con la rueda abierta</small>`:''}
       <small>${act.length} activos analizados: ${act.filter(a=>a.clase!=='cripto').length} acciones y ETFs, ${act.filter(a=>a.clase==='cripto').length} cripto.</small></div></div>`;
-  if(D.mercados&&D.mercados.length)h=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px">${D.mercados.map(m=>`<div class="card" style="padding:8px 12px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${m.tk==='^TNX'?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
+  if(D.mercados&&D.mercados.length)h=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px">${D.mercados.filter(m=>GLOBALES.includes(m.tk)||LOCAL[PAIS].includes(m.tk)).sort((x,y)=>(LOCAL[PAIS].includes(y.tk)?1:0)-(LOCAL[PAIS].includes(x.tk)?1:0)).map(m=>`<div class="card" style="padding:8px 12px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${m.tk==='^TNX'?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
   h+=`<section><div class="sub"><h2>Oportunidades de hoy</h2><a href="#acciones">Ver todas →</a></div>
     ${acc.length?`<div class="grid">${acc.slice(0,9).map(opp).join('')}</div>`:'<div class="card empty">Hoy ninguna acción ni ETF cumple los indicadores de oportunidad.</div>'}</section>`;
   if(cri.length)h+=`<section><div class="sub"><h2>Cripto en zona baja</h2><a href="#cripto">Ver todas →</a></div><div class="grid">${cri.slice(0,6).map(opp).join('')}</div></section>`;
   if(top.length)h+=`<section><div class="sub"><h2>Empresas de más calidad</h2><small>Puntaje de 0 a 100: rentabilidad, crecimiento y solidez</small></div>
     <div class="card tbl">${tablaAct(top,false)}</div></section>`;
   const ult=(D.senales||[]).slice(0,6);
-  if(ult.length)h+=`<section><h2>Últimas señales</h2><div class="card">${ult.map((s,i)=>`<a href="#${esc(s.tk)}" class="pad" style="display:flex;gap:12px;${i?'border-top:1px solid var(--line)':''}"><span style="width:6px;border-radius:3px;flex:none;background:${s.tipo==='compra'?'var(--ok)':s.tipo==='info'?'var(--mid)':'var(--bad)'}"></span><span><b>${esc(s.titulo)}</b> <small>· ${new Date(s.fecha+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small><br><span class="say">${esc(s.detalle)}</span></span></a>`).join('')}</div></section>`;
+  if(ult.length)h+=`<section><h2>Últimos cambios de estado</h2><div class="card">${ult.map((s,i)=>`<a href="#${esc(s.tk)}" class="pad" style="display:flex;gap:12px;${i?'border-top:1px solid var(--line)':''}"><span style="width:6px;border-radius:3px;flex:none;background:${s.tipo==='compra'?'var(--ok)':s.tipo==='info'?'var(--mid)':'var(--bad)'}"></span><span><b>${esc(s.titulo.replace('zona de compra','zona de oportunidad').replace('zona de acumulación','zona baja'))}</b> <small>· ${new Date(s.fecha+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small><br><span class="say">${esc(s.detalle)}</span></span></a>`).join('')}</div></section>`;
   h+=`<section><div class="card pad" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Llevá el control de tus finanzas y tu portafolio</b><br><span class="say">En Mis Finanzas registrás gastos, deudas y ahorro, y seguís tu portafolio con los datos del radar. Y en las calculadoras hacés tus cuentas: plazo fijo, dólar, inflación, aguinaldo y más.</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="calculadoras/">Calculadoras</a><a class="btn pri" href="app/">Abrir Mis Finanzas</a></span></div></section>`;
   app.innerHTML=h+pie();
 }
@@ -336,7 +353,7 @@ function listado(sec){
   if(filt==='compra')v=v.filter(a=>COMPRA.has(a.estado));else if(filt==='calidad')v=v.filter(a=>(a.calidad??0)>=70);else if(filt==='div')v=v.filter(a=>(a.yield||0)>=2.5);
   v.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);if(x==null&&y==null)return (a.rank??0)-(b.rank??0);if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*sortD||(b.margen??-99)-(a.margen??-99)});
   const cr=sec==='cripto';
-  const desc={acciones:'Empresas de crecimiento y calidad que se compran como CEDEAR.',dividendos:'Todas las empresas que pagan dividendo. Las más sólidas son las que lo suben hace muchos años: mirá su ficha, pestaña Dividendos. Para cobrar todos los meses, usá el Calendario de dividendos.',argentinas:'ADRs de empresas argentinas que cotizan en Nueva York, en dólares.',bolsa:'Panel líder de la bolsa de Buenos Aires, con precios en pesos.',etfs:'Fondos que siguen índices, sectores, bonos y oro.',cripto:'Top 100 por capitalización (sin stablecoins) más NEXO.'}[sec];
+  const desc={acciones:'Empresas de crecimiento y calidad de todo el mundo que cotizan en EE.UU., en dólares.'+(AR()?' En Argentina se compran como CEDEAR.':''),dividendos:'Todas las empresas que pagan dividendo. Las más sólidas son las que lo suben hace muchos años: mirá su ficha, pestaña Dividendos. Para cobrar todos los meses, usá el Calendario de dividendos.',argentinas:'ADRs de empresas argentinas que cotizan en Nueva York, en dólares.',bolsa:'Panel líder de la bolsa de Buenos Aires, con precios en pesos.',etfs:'Fondos que siguen índices, sectores, bonos y oro.',cripto:'Top 100 por capitalización (sin stablecoins) más NEXO.'}[sec];
   app.innerHTML=`<section><div><h1 style="font-size:26px">${titulo}</h1><p class="say">${desc} Tocá una fila para ver la ficha completa.</p></div>
     <div class="tools"><div class="seg">${[['todas','Todas · '+total],['compra','Oportunidades']].concat(cr?[]:[['calidad','Alta calidad'],['div','Dividendo 2,5 %+']]).map(([k,l])=>`<button data-filt="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div><small>${v.length} resultados</small></div>
     <div class="card tbl">${v.length?tablaAct(v.slice(0,LIM)):'<div class="empty">No hay activos con ese filtro hoy.</div>'}</div>
@@ -353,7 +370,7 @@ function listado(sec){
 const MESL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 let CAL={q:60,y:2,etf:false,meta:100,neto:true,pri:'equilibrado'};
 const scoreDiv=a=>{const W={calidad:[1,3],equilibrado:[.6,9],dividendo:[.25,15]}[CAL.pri];return (a.calidad??45)*W[0]+Math.min(a.yield||0,9)*W[1]+(a.anios_suba||0)*.6+(COMPRA.has(a.estado)?12:CARA.has(a.estado)?-25:0)};
-function poolDiv(o){const c=Object.assign({},CAL,o||{});return Object.values(D.activos).filter(a=>a.clase!=='cripto'&&(a.div_pagos||[]).length&&(a.yield||0)>=c.y&&(c.etf||(a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)))&&(!c.q||(a.calidad??0)>=c.q||(a.tipo==='ETF'&&c.etf)))}
+function poolDiv(o){const c=Object.assign({},CAL,o||{});return Object.values(D.activos).filter(a=>a.clase!=='cripto'&&(AR()||a.clase!=='merval')&&(a.div_pagos||[]).length&&(a.yield||0)>=c.y&&(c.etf||(a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)))&&(!c.q||(a.calidad??0)>=c.q||(a.tipo==='ETF'&&c.etf)))}
 function carteraMensual(pool){
   const ok=pool.filter(a=>!CARA.has(a.estado)&&a.moneda!=='ARS'&&a.yield<=9).sort((x,y)=>scoreDiv(y)-scoreDiv(x)),ciclos=[[1,4,7,10],[2,5,8,11],[3,6,9,12]];
   const mens=ok.find(a=>(a.div_pagos||[]).length>=10);
@@ -376,7 +393,7 @@ function calendario(){
       <div>${sel.map((a,k)=>a?`<a href="#${esc(a.tk)}/dividendos" class="pfrow" style="grid-template-columns:14px 1fr auto"><i style="width:12px;height:12px;border-radius:3px;background:${C3[k]}"></i><span><b>${esc(a.tk)} · ${esc(nombre(a))}</b><br><small>Paga en ${a.div_pagos.map(p=>MESL[p.mes-1].slice(0,3).toLowerCase()).join(', ')} · ${nf(a.yield,1)} % por año · calidad ${a.calidad??'—'}${a.anios_suba?` · lo sube hace ${a.anios_suba} ${a.anios_suba===1?'año':'años'}`:''}</small></span>${tag(a.estado)}</a>`:`<div class="pfrow" style="grid-template-columns:14px 1fr"><i></i><small>No encontré una para ${ciclos[k].map(m=>MESL[m-1].slice(0,3).toLowerCase()).join('/')} con estos filtros. Probá bajar la calidad o el dividendo mínimo.</small></div>`).join('')}</div>
       ${mens?`<p class="say">Alternativa que paga <b>todos los meses</b> sola: <a href="#${esc(mens.tk)}/dividendos" style="color:var(--link);font-weight:600">${esc(mens.tk)} · ${esc(nombre(mens))}</a> (${nf(mens.yield,1)} % por año).</p>`:''}
       <div class="card pad" style="background:var(--surface-2);border:0"><div class="calc"><label>Quiero cobrar por mes (US$)<input id="cal-meta" inputmode="decimal" value="${CAL.meta}" style="border:1px solid var(--line);border-radius:8px;padding:8px;font-weight:700;font-size:16px;background:var(--surface)"></label>
-        <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="cal-neto" ${CAL.neto?'checked':''}> Descontar 30 % de retención de EE.UU. (CEDEARs)</label></div>
+        <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="cal-neto" ${CAL.neto?'checked':''}> Descontar 30 % de retención de EE.UU. (no residentes)</label></div>
         <p class="say" style="margin-top:10px;color:var(--ink)" id="cal-out">${calOut(yP)}</p></div>
       <p class="note">Ejemplo educativo armado con datos públicos, no es una recomendación. Una empresa puede bajar o suspender su dividendo.</p></div>`;
   }
@@ -387,7 +404,7 @@ function calendario(){
         ${L.length>7?`<small style="display:block;padding:6px 16px 12px">y ${L.length-7} más</small>`:''}</div>`}).join('')}</div>
     <details class="card"><summary>¿Cómo funciona el cobro de dividendos?</summary><div class="body"><ul class="checks">
       <li><i class="y">•</i><span>El mes que figura es el de la <b>fecha de corte</b>: tenés que tener la acción comprada <b>antes</b> de ese día. El pago te llega unas semanas después.</span></li>
-      <li><i class="y">•</i><span>En los <b>CEDEARs</b> cobrás en dólares, en proporción al ratio (por ejemplo, con 5 CEDEARs de KO 5:1 cobrás el dividendo de 1 acción), y se descuenta <b>30 % de retención</b> de EE.UU.</span></li>
+      ${AR()?`<li><i class="y">•</i><span>En los <b>CEDEARs</b> cobrás en dólares, en proporción al ratio (por ejemplo, con 5 CEDEARs de KO 5:1 cobrás el dividendo de 1 acción), y se descuenta <b>30 % de retención</b> de EE.UU.</span></li>`:`<li><i class="y">•</i><span>Si no vivís en EE.UU., sobre los dividendos de empresas de EE.UU. se retiene un impuesto: <b>30 %</b> en general, menos si tu país tiene convenio para evitar la doble imposición. Consultá cuánto aplica en tu país.</span></li>`}
       <li><i class="y">•</i><span>Los meses salen de los pagos de los últimos 12 meses. Las empresas suelen repetir el calendario, pero pueden cambiarlo.</span></li>
       <li><i class="y">•</i><span>El porcentaje es el <b>dividendo anual</b> sobre el precio de hoy. Cada pago suele ser la cuarta parte (si paga 4 veces por año).</span></li></ul></div></details></section>`;
   app.innerHTML=h+pie();
@@ -433,7 +450,7 @@ async function fichaV(a,t){
   MON=a.moneda==='ARS'?'ARS':'USD';
   const c=a.clase==='cripto',etf=!c&&(a.tipo==='ETF'||a.clase==='global'||a.clase==='oro');
   const tabs=c?[['resumen','Resumen'],['historia','Historia']]:etf?TABS_ETF:TABS_ACC;if(!tabs.find(x=>x[0]===t))t='resumen';
-  const head=`<div class="fhead">${av(a)}<div style="min-width:0"><h1>${esc(nombre(a))}</h1><small>${esc(a.tk)}${a.sector?' · '+esc(a.sector):''}${c&&a.rank?' · puesto #'+a.rank+' por capitalización':''}${a.ratio&&!c?' · CEDEAR '+a.ratio+':1':''}</small></div>
+  const head=`<div class="fhead">${av(a)}<div style="min-width:0"><h1>${esc(nombre(a))}</h1><small>${esc(a.tk)}${a.sector?' · '+esc(a.sector):''}${c&&a.rank?' · puesto #'+a.rank+' por capitalización':''}${a.ratio&&!c&&AR()?' · CEDEAR '+a.ratio+':1':''}</small></div>
     <div class="px"><b class="num">${usd(a.precio)}</b>${a.ch24!=null?chg(a.ch24)+' <small>24 h</small> ':''}${tag(a.estado)}</div></div>
     ${tabs.length>1?`<nav class="ftabs">${tabs.map(([k,l])=>`<a href="#${esc(a.tk)}/${k}" ${k===t?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:''}`;
   app.innerHTML=head+'<div class="skel"></div>';
@@ -489,7 +506,7 @@ function resumen(a,fc,c,etf){
     <dt>Máx. / mín. 52 semanas</dt><dd>${usd(a.max52)} / ${usd(a.min52)}${a.max52&&a.min52&&a.precio?hint('Está al '+nf((a.precio-a.min52)/((a.max52-a.min52)||1)*100,0)+' % del rango del año',''):''}</dd>
     <dt>Promedio 200 días</dt><dd>${usd(a.ma200)}${a.ma200&&a.precio?hint(a.precio<a.ma200?'Precio debajo: viene bajando':'Precio arriba: tendencia alcista',a.precio<a.ma200?'mid':'ok'):''}</dd>
     <dt>RSI (fuerza del precio)</dt><dd>${a.rsi==null?'—':nf(a.rsi,0)}${a.rsi==null?'':hint(a.rsi<30?'Sobrevendida: cayó mucho y rápido':a.rsi<=40?'Débil: zona de compra':a.rsi<70?'Normal':'Sobrecomprada: subió mucho',a.rsi<=40?'ok':a.rsi<70?'':'bad')}</dd>
-    ${a.precio_cedear_ars&&a.moneda!=='ARS'?`<dt>CEDEAR en pesos</dt><dd>${ars(a.precio_cedear_ars)}</dd>`:''}</dl></div>
+    ${a.precio_cedear_ars&&a.moneda!=='ARS'&&AR()?`<dt>CEDEAR en pesos</dt><dd>${ars(a.precio_cedear_ars)}</dd>`:''}</dl></div>
     ${!etf?`<div class="card pad"><h3 style="margin-bottom:10px">Analistas</h3><dl class="kv"><dt>Precio objetivo</dt><dd>${usd(a.target)}</dd><dt>Potencial</dt><dd>${a.target&&a.precio?chg((a.target/a.precio-1)*100):'—'}</dd><dt>Consenso</dt><dd>${esc(a.consenso||'—')}</dd><dt>Analistas</dt><dd>${a.n_analistas??'—'}</dd></dl></div>`:''}
     ${pf_.industria||pf_.pais?`<div class="card pad"><h3 style="margin-bottom:10px">Perfil</h3><dl class="kv">${pf_.industria?`<dt>Industria</dt><dd>${esc(pf_.industria)}</dd>`:''}${pf_.pais?`<dt>País</dt><dd>${esc(pf_.pais)}</dd>`:''}${pf_.empleados?`<dt>Empleados</dt><dd>${nf(pf_.empleados,0)}</dd>`:''}${pf_.moneda_balance&&pf_.moneda_balance!=='USD'?`<dt>Balances en</dt><dd>${esc(pf_.moneda_balance)}</dd>`:''}</dl>${pf_.web?`<p style="margin:10px 0 0"><a href="${esc(pf_.web)}" target="_blank" rel="noopener" style="color:var(--link);font-weight:600">${esc(pf_.web.replace(/^https?:\/\/(www\.)?/,''))} ↗</a></p>`:''}</div>`:''}`;
   return `<div class="cols"><div class="stack">${L}</div><div class="stack">${R}</div></div>`;
@@ -643,7 +660,7 @@ function dividendos(a,fc){
   let h=`<div class="tiles">${tile('Rendimiento hoy',a.yield?nf(a.yield,2)+' %':'—',a.yield5?'Promedio 5 años '+nf(a.yield5,2)+' %':'')}${tile('Dividendo anual',usd(a.div_ttm),'Últimos 12 meses')}${tile('Años subiéndolo',a.anios_suba??'—',a.recorte?'Tuvo un recorte':'Sin recortes recientes')}${tile('Crecimiento 5 años',P(cr.dividendo),'Anual compuesto')}${tile('Payout',a.payout!=null?nf(a.payout,0)+' %':'—','Parte de la ganancia que reparte')}${tile('Sobre flujo libre',P(pfcl,0),'Menos de 75 % es cómodo')}</div>`;
   if((a.div_pagos||[]).length)h+=`<div class="card pad stack" style="gap:10px"><div class="sub"><h3>En qué meses paga</h3><small>${{12:'Todos los meses',4:'4 veces por año',2:'2 veces por año',1:'1 vez por año'}[a.div_frec]||''}</small></div>
     <div class="mgrid">${MESL.map((m,i)=>{const p=a.div_pagos.find(x=>x.mes===i+1);return `<div style="text-align:center;min-width:0"><div style="height:30px;border-radius:7px;background:${p?'var(--brand)':'var(--surface-2)'};color:var(--brand-ink);display:grid;place-items:center;font-size:9.5px;font-weight:700;overflow:hidden">${p?nf(p.monto,2):''}</div><small style="font-size:10.5px">${m.slice(0,3)}</small></div>`}).join('')}</div>
-    <small>Montos por acción en cada pago (último año). ${a.prox_div?`<b>Próxima fecha de corte: ${new Date(a.prox_div+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'})}</b>: comprala antes para cobrar ese pago.`:'Tenela comprada antes de la fecha de corte para cobrar.'}${a.ratio&&a.moneda!=='ARS'?` Por CEDEAR (${a.ratio}:1) cobrás ${usd((a.div_pagos[a.div_pagos.length-1].monto)/a.ratio)} por pago, menos 30 % de retención.`:''}</small></div>`;
+    <small>Montos por acción en cada pago (último año). ${a.prox_div?`<b>Próxima fecha de corte: ${new Date(a.prox_div+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'long'})}</b>: hay que tenerla antes de esa fecha para cobrar ese pago.`:'Para cobrar hay que tenerla antes de la fecha de corte.'}${a.ratio&&a.moneda!=='ARS'&&AR()?` Por CEDEAR (${a.ratio}:1) cobrás ${usd((a.div_pagos[a.div_pagos.length-1].monto)/a.ratio)} por pago, menos 30 % de retención.`:''}</small></div>`;
   if(d.length>1)h+=`<div class="card pad"><h3>Dividendo por año (US$ por acción)</h3>${barras(d.map(x=>String(x[0])),[['Dividendo','var(--c1)',d.map(x=>x[1])]],v=>nf(v,2))}<p class="note">${d[d.length-1][0]===yr?'El año en curso puede estar incompleto.':''}</p></div>`;
   const seg=[];
   if(a.payout!=null)seg.push(a.payout<60?'El payout es moderado: tiene margen para seguir subiendo el dividendo.':a.payout<85?'El payout es alto pero sostenible si las ganancias acompañan.':'El payout es muy alto: reparte casi todo lo que gana, hay menos margen.');

@@ -15,7 +15,10 @@ import yfinance as yf
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "docs" / "precios.json"
-MERCADOS = [("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq"), ("^DJI", "Dow Jones"), ("GC=F", "Oro"), ("^MERV", "Merval"), ("^TNX", "Bono 10 años EE.UU.")]
+MERCADOS = [("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq"), ("^DJI", "Dow Jones"), ("GC=F", "Oro"), ("^TNX", "Bono 10 años EE.UU."),
+            ("^MERV", "Merval"), ("^MXX", "IPC México"), ("^IBEX", "IBEX 35"), ("^BVSP", "Bovespa"), ("^IPSA", "IPSA Chile"),
+            ("MXN=X", "Dólar en pesos mexicanos"), ("EUR=X", "Dólar en euros"), ("BRL=X", "Dólar en reales"),
+            ("CLP=X", "Dólar en pesos chilenos"), ("COP=X", "Dólar en pesos colombianos"), ("PEN=X", "Dólar en soles")]
 
 
 def _ok(v):
