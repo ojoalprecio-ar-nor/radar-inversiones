@@ -43,7 +43,7 @@ def head(title, desc, url, depth, extra=""):
 
 
 def pie():
-    return """<footer class="wrap">Calculadoras de Valora · Información general, no es asesoramiento financiero, legal ni contable. Verificá los datos antes de decidir.</footer>
+    return """<footer class="wrap">Calculadoras de Valora · Herramientas de cálculo y seguimiento con datos públicos. No dan recomendaciones de inversión ni asesoramiento financiero, legal ni contable: cada persona decide qué hacer con su dinero.</footer>
 </body></html>"""
 
 
@@ -80,7 +80,8 @@ def pagina(c):
 <section class="card"><div class="calc">{''.join(campo(f) for f in c['fields'])}</div><div class="res" id="res" aria-live="polite"></div></section>
 <section class="txt">{c['body']}</section>
 <section><h2>Preguntas frecuentes</h2>{faqs}</section>
-<div class="cta"><span><b>¿Querés invertir mejor?</b><br>En Valora tenés señales de compra, valor justo y dividendos de más de 500 acciones, CEDEARs y cripto.</span><a href="../../">Ver el radar</a></div>
+<div class="cta"><span><b>Llevá el control de tus finanzas</b><br>En Mis Finanzas registrás ingresos, gastos, ahorro y tu portafolio, con límites y gráficos que se actualizan solos.</span><a href="../../app/">Abrir Mis Finanzas</a></div>
+<div class="cta"><span><b>Seguí tus inversiones</b><br>Valora muestra valor justo, oportunidades según indicadores y dividendos de más de 500 activos. Es seguimiento, no recomendación.</span><a href="../../">Ver Valora</a></div>
 <section><h2>Otras calculadoras</h2><div class="rel">{rel}</div></section>
 </main>
 <script src="../calc.js"></script>
@@ -101,7 +102,8 @@ def indice():
     return (head("Calculadoras financieras gratis para Argentina", "Calculadoras financieras gratis para Argentina: plazo fijo, dólar, inflación, aguinaldo, sueldo neto, cuotas o contado, préstamos, interés compuesto, dividendos y más. Datos actualizados.", url, 1)
             + f"""<main class="wrap"><div><h1>Calculadoras financieras para Argentina</h1><p class="lead">Gratis, sin registrarte y con datos que se actualizan solos: dólar, inflación del INDEC y tasas de plazo fijo del BCRA.</p></div>
 {grupos}
-<div class="cta"><span><b>Radar de inversiones Valora</b><br>Valor justo, señales y dividendos de acciones, CEDEARs, ETFs y cripto.</span><a href="../">Abrir Valora</a></div></main>""" + pie())
+<div class="cta"><span><b>Mis Finanzas</b><br>Control de ingresos, gastos, ahorro, fondo de emergencia y portafolio en un solo lugar.</span><a href="../app/">Abrir Mis Finanzas</a></div>
+<div class="cta"><span><b>Valora</b><br>Seguimiento de acciones, CEDEARs, ETFs y cripto: valor justo, oportunidades según indicadores y dividendos.</span><a href="../">Abrir Valora</a></div></main>""" + pie())
 
 
 def main():

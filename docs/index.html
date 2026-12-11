@@ -203,7 +203,7 @@ const x_=(v,d=1)=>v==null?'—':nf(v,d)+'x';
 const mil=(v,cur)=>{if(v==null)return '—';const a=Math.abs(v),s=v<0?'−':'';const c=cur&&cur!=='USD'?cur+' ':'US$ ';
   return s+c+(a>=1e12?nf(a/1e12,2)+' B':a>=1e9?nf(a/1e9,1)+' mil M':a>=1e6?nf(a/1e6,0)+' M':nf(a,0))};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const EST={barata:'Para comprar',justa:'Precio justo',cara:'Cara',alerta:'Revisar',sin_datos:'Sin datos',acumulacion:'Para acumular',neutral:'Neutral',euforia:'Euforia'};
+const EST={barata:'Oportunidad',justa:'Precio justo',cara:'Sobre su valor',alerta:'Dividendo en baja',sin_datos:'Sin datos',acumulacion:'Zona baja',neutral:'Neutral',euforia:'Euforia'};
 const COMPRA=new Set(['barata','acumulacion']),CARA=new Set(['cara','euforia','alerta']);
 const SECC=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['metodo','Cómo funciona']];
 const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase!=='cripto'&&a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)&&(a.clase==='div'||(a.yield||0)>0),argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
@@ -249,29 +249,29 @@ function route(){
 /* ---------- Inicio ---------- */
 function frase(a){
   if(a.clase==='cripto'){
-    if(a.estado==='acumulacion')return `Está <b>${a.mayer!=null?Math.round((1-a.mayer)*100)+' % debajo de su promedio de 200 días':'barata frente a su historia'}</b>${a.caida_ath!=null?' y '+nf(-a.caida_ath,0)+' % abajo de su máximo':''}. Zona para acumular de a poco.`;
-    if(a.estado==='euforia')return 'Subió <b>muy por encima de su promedio</b>. Si se pasó de tu objetivo, tomá una parte de ganancia.';
-    if(a.estado==='neutral')return `Está <b>${a.mayer!=null&&a.mayer<1.2?'cerca de su promedio':'arriba de su promedio'}</b>. Ni barata ni cara: seguí con tu compra mensual.`;
+    if(a.estado==='acumulacion')return `Está <b>${a.mayer!=null?Math.round((1-a.mayer)*100)+' % debajo de su promedio de 200 días':'barata frente a su historia'}</b>${a.caida_ath!=null?' y '+nf(-a.caida_ath,0)+' % abajo de su máximo':''}. Está en la zona baja de su historia.`;
+    if(a.estado==='euforia')return 'Subió <b>muy por encima de su promedio</b>: zona de euforia según sus indicadores.';
+    if(a.estado==='neutral')return `Está <b>${a.mayer!=null&&a.mayer<1.2?'cerca de su promedio':'arriba de su promedio'}</b>. Ni en zona baja ni en euforia.`;
     return 'Todavía no hay datos suficientes.';}
   const m=a.margen;
   if(a.estado==='barata'){const r=[];
     if(m!=null&&m>=5)r.push(`está <b>${nf(m,0)} % debajo de su valor justo</b>`);else if(m!=null&&m>-10)r.push('cotiza <b>cerca de su valor justo</b>');
     if(a.yield&&a.yield5&&a.yield>a.yield5)r.push(`paga <b>más dividendo que de costumbre</b> (${nf(a.yield,1)} %)`);
     if(a.rsi!=null&&a.rsi<40)r.push('viene de una baja');else if(a.ma200&&a.precio<a.ma200)r.push('está debajo de su promedio de 200 días');
-    const t=r.join(', ').replace(/, ([^,]*)$/,' y $1');return (t?t.charAt(0).toUpperCase()+t.slice(1):'Cumple las condiciones de compra')+'. Buen momento para comprar de a poco.';}
-  if(a.estado==='cara')return m!=null?`Cotiza <b>${nf(-m,0)} % arriba de su valor justo</b>. Mejor esperar una baja.`:'Está cara frente a su historia. Mejor esperar.';
-  if(a.estado==='alerta')return '<b>Revisá el dividendo:</b> el último pago fue más bajo que los anteriores.';
-  if(a.estado==='justa')return m!=null?`Precio razonable: <b>${m>=0?nf(m,0)+' % debajo':nf(-m,0)+' % arriba'}</b> de su valor justo. Seguí con tu aporte normal.`:'Precio razonable según su tendencia. Seguí con tu aporte normal.';
+    const t=r.join(', ').replace(/, ([^,]*)$/,' y $1');return (t?t.charAt(0).toUpperCase()+t.slice(1):'Cumple los indicadores de oportunidad')+'. Por eso aparece como oportunidad.';}
+  if(a.estado==='cara')return m!=null?`Cotiza <b>${nf(-m,0)} % arriba de su valor justo</b> estimado.`:'Cotiza alto frente a su historia.';
+  if(a.estado==='alerta')return '<b>Dividendo en baja:</b> el último pago fue más bajo que los anteriores.';
+  if(a.estado==='justa')return m!=null?`Precio razonable: <b>${m>=0?nf(m,0)+' % debajo':nf(-m,0)+' % arriba'}</b> de su valor justo estimado.`:'Precio razonable según su tendencia.';
   return 'Todavía no hay datos suficientes.';
 }
 function escalaFG(v){
-  const T=[[0,25,'Miedo extremo','#C0392B','Suele ser la mejor zona para comprar'],[25,45,'Miedo','#E08F4A','Aparecen oportunidades'],[45,55,'Neutral','#9AA5A0','Sin señal'],[55,75,'Codicia','#7FC3A0','Comprá sin apuro'],[75,101,'Codicia extrema','#0E7A4E','Cuidado: precios inflados']];
+  const T=[[0,25,'Miedo extremo','#C0392B','Históricamente coincidió con precios bajos'],[25,45,'Miedo','#E08F4A','Suelen aparecer más oportunidades'],[45,55,'Neutral','#9AA5A0','Sin señal'],[55,75,'Codicia','#7FC3A0','Optimismo en el mercado'],[75,101,'Codicia extrema','#0E7A4E','Históricamente, precios altos']];
   return `<div style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px">
     <b style="font-size:14px">¿Cómo se lee? Va de 0 a 100: <span style="color:var(--bad)">más bajo = más miedo</span> · <span style="color:var(--ok)">más alto = más codicia</span></b>
     <div style="position:relative;display:flex;height:10px;border-radius:5px;overflow:hidden">${T.map(([a,b,,c])=>`<i style="flex:${Math.min(b,100)-a};background:${c}"></i>`).join('')}</div>
     <div style="position:relative;height:0"><span style="position:absolute;left:calc(${Math.max(1,Math.min(99,v))}% - 7px);top:-22px;font-size:13px">▼</span></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px 10px;font-size:12.5px">${T.map(([a,b,l,c,d])=>`<span style="${v>=a&&v<b?'font-weight:700;color:var(--ink)':'color:var(--muted)'}"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${c};margin-right:5px"></i>${a}–${Math.min(b,100)-(b>100?0:1)} ${l}<br><span style="font-weight:400">${d}</span></span>`).join('')}</div>
-    <small>Mide si los inversores están asustados o eufóricos (volatilidad, tendencia, demanda de refugio). La idea es ir contra la corriente: comprar cuando otros tienen miedo y no apurarse cuando todos están eufóricos. No dice qué comprar, solo el clima general.</small></div>`;
+    <small>Mide si los inversores están asustados o eufóricos (volatilidad, tendencia, demanda de refugio). Es un dato del clima general del mercado: no dice qué comprar ni cuándo.</small></div>`;
 }
 function gauge(v){
   const cx=95,cy=95,r=78,ang=Math.PI*(1-v/100),nx=cx+(r-20)*Math.cos(ang),ny=cy-(r-20)*Math.sin(ang);
@@ -292,25 +292,25 @@ function inicio(){
   const act=Object.values(D.activos),f=D.miedo_codicia,ok=act.filter(a=>a.estado!=='sin_datos');
   const nC=ok.filter(a=>COMPRA.has(a.estado)).length,nJ=ok.filter(a=>a.estado==='justa'||a.estado==='neutral').length,nK=ok.filter(a=>CARA.has(a.estado)).length;
   const fecha=new Date(D.actualizado),hoy=new Date().toDateString()===fecha.toDateString();
-  const msg=!f?'':f.valor<=25?'Hay mucho miedo en el mercado. Históricamente fue buen momento para comprar de a poco, con paciencia.':f.valor<=45?'El mercado está con miedo: aparecen oportunidades.':f.valor<=55?'El mercado está tranquilo.':f.valor<=75?'Hay optimismo. Comprá sin apuro.':'Hay euforia: momento de cuidado, no persigas precios.';
+  const msg=!f?'':f.valor<=25?'Hay mucho miedo en el mercado. Históricamente, estos períodos coincidieron con precios bajos.':f.valor<=45?'El mercado está con miedo: suelen aparecer más oportunidades.':f.valor<=55?'El mercado está tranquilo.':f.valor<=75?'Hay optimismo en el mercado.':'Hay euforia: históricamente, los precios están altos.';
   const acc=ok.filter(a=>COMPRA.has(a.estado)&&a.clase!=='cripto').sort((a,b)=>(b.calidad??0)-(a.calidad??0)||(b.margen??-99)-(a.margen??-99));
   const cri=ok.filter(a=>COMPRA.has(a.estado)&&a.clase==='cripto').sort((a,b)=>(a.rank??99)-(b.rank??99));
   const top=ok.filter(a=>a.calidad!=null&&a.calidad>=75&&a.clase!=='cripto').sort((a,b)=>b.calidad-a.calidad||(b.margen??-99)-(a.margen??-99)).slice(0,8);
   let h=`<div class="hero"><div class="card pad mood">${f?gauge(f.valor):''}<div><small>Ánimo del mercado · Miedo y Codicia</small><h2 style="font-size:24px">${f?esc(f.texto):'—'}</h2><p>${msg}</p></div>
     ${f?`<div style="grid-column:1/-1">${escalaFG(f.valor)}</div>`:''}</div>
     <div class="card pad" style="display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="sub"><h3>Hoy en el radar</h3><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${D.mep?' · MEP '+ars(D.mep):''}</small></div>
-      <div class="counts"><a href="#acciones"><b class="up">${nC}</b><small>para comprar</small></a><a href="#acciones"><b style="color:var(--mid)">${nJ}</b><small>precio justo</small></a><a href="#acciones"><b class="dn">${nK}</b><small>caras</small></a></div>
+      <div class="counts"><a href="#acciones"><b class="up">${nC}</b><small>en oportunidad</small></a><a href="#acciones"><b style="color:var(--mid)">${nJ}</b><small>precio justo</small></a><a href="#acciones"><b class="dn">${nK}</b><small>caras</small></a></div>
       ${PX?`<small style="color:var(--ok);font-weight:600">● Precios de acciones de las ${new Date(PX.actualizado).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${new Date(PX.actualizado).toDateString()===new Date().toDateString()?'':' del '+new Date(PX.actualizado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})} · se actualizan cada 10 min con la rueda abierta</small>`:''}
       <small>${act.length} activos analizados: ${act.filter(a=>a.clase!=='cripto').length} acciones y ETFs, ${act.filter(a=>a.clase==='cripto').length} cripto.</small></div></div>`;
   if(D.mercados&&D.mercados.length)h=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px">${D.mercados.map(m=>`<div class="card" style="padding:8px 12px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${m.tk==='^TNX'?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
   h+=`<section><div class="sub"><h2>Oportunidades de hoy</h2><a href="#acciones">Ver todas →</a></div>
-    ${acc.length?`<div class="grid">${acc.slice(0,9).map(opp).join('')}</div>`:'<div class="card empty">Hoy ninguna acción ni ETF está en zona de compra. Seguí con tu aporte normal.</div>'}</section>`;
-  if(cri.length)h+=`<section><div class="sub"><h2>Cripto para acumular</h2><a href="#cripto">Ver todas →</a></div><div class="grid">${cri.slice(0,6).map(opp).join('')}</div></section>`;
+    ${acc.length?`<div class="grid">${acc.slice(0,9).map(opp).join('')}</div>`:'<div class="card empty">Hoy ninguna acción ni ETF cumple los indicadores de oportunidad.</div>'}</section>`;
+  if(cri.length)h+=`<section><div class="sub"><h2>Cripto en zona baja</h2><a href="#cripto">Ver todas →</a></div><div class="grid">${cri.slice(0,6).map(opp).join('')}</div></section>`;
   if(top.length)h+=`<section><div class="sub"><h2>Empresas de más calidad</h2><small>Puntaje de 0 a 100: rentabilidad, crecimiento y solidez</small></div>
     <div class="card tbl">${tablaAct(top,false)}</div></section>`;
   const ult=(D.senales||[]).slice(0,6);
   if(ult.length)h+=`<section><h2>Últimas señales</h2><div class="card">${ult.map((s,i)=>`<a href="#${esc(s.tk)}" class="pad" style="display:flex;gap:12px;${i?'border-top:1px solid var(--line)':''}"><span style="width:6px;border-radius:3px;flex:none;background:${s.tipo==='compra'?'var(--ok)':s.tipo==='info'?'var(--mid)':'var(--bad)'}"></span><span><b>${esc(s.titulo)}</b> <small>· ${new Date(s.fecha+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small><br><span class="say">${esc(s.detalle)}</span></span></a>`).join('')}</div></section>`;
-  h+=`<section><div class="card pad" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>¿Compraste algo?</b><br><span class="say">Registralo en Mis Finanzas y queda en tu portafolio con las señales del radar.</span></span><a class="btn pri" href="app/">Abrir Mis Finanzas</a></div></section>`;
+  h+=`<section><div class="card pad" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Llevá el control de tus finanzas y tu portafolio</b><br><span class="say">En Mis Finanzas registrás gastos, deudas y ahorro, y seguís tu portafolio con los datos del radar. Y en las calculadoras hacés tus cuentas: plazo fijo, dólar, inflación, aguinaldo y más.</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="calculadoras/">Calculadoras</a><a class="btn pri" href="app/">Abrir Mis Finanzas</a></span></div></section>`;
   app.innerHTML=h+pie();
 }
 
@@ -338,7 +338,7 @@ function listado(sec){
   const cr=sec==='cripto';
   const desc={acciones:'Empresas de crecimiento y calidad que se compran como CEDEAR.',dividendos:'Todas las empresas que pagan dividendo. Las más sólidas son las que lo suben hace muchos años: mirá su ficha, pestaña Dividendos. Para cobrar todos los meses, usá el Calendario de dividendos.',argentinas:'ADRs de empresas argentinas que cotizan en Nueva York, en dólares.',bolsa:'Panel líder de la bolsa de Buenos Aires, con precios en pesos.',etfs:'Fondos que siguen índices, sectores, bonos y oro.',cripto:'Top 100 por capitalización (sin stablecoins) más NEXO.'}[sec];
   app.innerHTML=`<section><div><h1 style="font-size:26px">${titulo}</h1><p class="say">${desc} Tocá una fila para ver la ficha completa.</p></div>
-    <div class="tools"><div class="seg">${[['todas','Todas · '+total],['compra','Para comprar']].concat(cr?[]:[['calidad','Alta calidad'],['div','Dividendo 2,5 %+']]).map(([k,l])=>`<button data-filt="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div><small>${v.length} resultados</small></div>
+    <div class="tools"><div class="seg">${[['todas','Todas · '+total],['compra','Oportunidades']].concat(cr?[]:[['calidad','Alta calidad'],['div','Dividendo 2,5 %+']]).map(([k,l])=>`<button data-filt="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div><small>${v.length} resultados</small></div>
     <div class="card tbl">${v.length?tablaAct(v.slice(0,LIM)):'<div class="empty">No hay activos con ese filtro hoy.</div>'}</div>
     ${v.length>LIM?`<p style="text-align:center;margin:0"><button class="btn" data-mas="1">Ver ${Math.min(80,v.length-LIM)} más (quedan ${v.length-LIM})</button></p>`:''}
     <details class="card"><summary>¿Cómo leo estos números?</summary><div class="body"><ul class="checks">
@@ -362,7 +362,7 @@ function carteraMensual(pool){
 }
 function calendario(){
   const pool=poolDiv(),hay=Object.values(D.activos).some(a=>(a.div_pagos||[]).length);
-  let h=`<section><div><h1 style="font-size:26px">Calendario de dividendos</h1><p class="say">Las empresas pagan dividendos en meses distintos. Si combinás varias, podés <b>cobrar todos los meses</b>. Acá ves quién paga en cada mes y te armo una combinación.</p></div>`;
+  let h=`<section><div><h1 style="font-size:26px">Calendario de dividendos</h1><p class="say">Las empresas pagan dividendos en meses distintos. Si combinás varias, podés <b>cobrar todos los meses</b>. Acá ves quién paga en cada mes y un ejemplo de combinación armado con datos públicos.</p></div>`;
   if(!hay){app.innerHTML=h+'<div class="card empty">Los meses de pago se completan en la próxima actualización del radar (días hábiles, 10:40).</div></section>'+pie();return}
   h+=`<div class="tools" style="justify-content:flex-start"><div style="min-width:0;max-width:100%"><small style="display:block;font-weight:600;margin-bottom:4px">Calidad mínima</small><div class="seg">${[[0,'Todas'],[45,'45+'],[60,'60+'],[70,'70+']].map(([v,l])=>`<button data-calq="${v}" aria-pressed="${CAL.q===v}">${l} <small>(${poolDiv({q:v}).length})</small></button>`).join('')}</div></div>
     <div style="min-width:0;max-width:100%"><small style="display:block;font-weight:600;margin-bottom:4px">Dividendo mínimo</small><div class="seg">${[[0,'Cualquiera'],[2,'2 %+'],[3,'3 %+'],[4,'4 %+']].map(([v,l])=>`<button data-caly="${v}" aria-pressed="${CAL.y===v}">${l} <small>(${poolDiv({y:v}).length})</small></button>`).join('')}</div></div>
@@ -371,19 +371,19 @@ function calendario(){
   const {sel,mens,ciclos}=carteraMensual(pool),elegidas=sel.filter(Boolean),C3=['var(--c1)','var(--c3)','var(--c4)'];
   if(elegidas.length){
     const yP=elegidas.reduce((t,a)=>t+a.yield,0)/elegidas.length;
-    h+=`<div class="card pad stack"><div class="sub"><h2>Cartera para cobrar todos los meses</h2><small>${{calidad:'Las de mejor calidad',equilibrado:'Equilibrio entre calidad y dividendo',dividendo:'Las que más pagan'}[CAL.pri]} de cada ciclo, con tus filtros, que no estén caras (en dólares)</small></div>
+    h+=`<div class="card pad stack"><div class="sub"><h2>Ejemplo de combinación para cobrar todos los meses</h2><small>${{calidad:'Las de mejor calidad',equilibrado:'Equilibrio entre calidad y dividendo',dividendo:'Las que más pagan'}[CAL.pri]} de cada ciclo, con tus filtros, que no estén caras (en dólares)</small></div>
       <div class="mgrid">${MESL.map((m,i)=>{const k=ciclos.findIndex(c=>c.includes(i+1));const a=sel[k];return `<div style="text-align:center;min-width:0"><div style="height:30px;border-radius:7px;background:${a?C3[k]:'var(--surface-2)'};color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;overflow:hidden">${a?esc(a.tk.replace(/\.BA$/,'').slice(0,4)):'—'}</div><small style="font-size:10.5px">${m.slice(0,3)}</small></div>`}).join('')}</div>
       <div>${sel.map((a,k)=>a?`<a href="#${esc(a.tk)}/dividendos" class="pfrow" style="grid-template-columns:14px 1fr auto"><i style="width:12px;height:12px;border-radius:3px;background:${C3[k]}"></i><span><b>${esc(a.tk)} · ${esc(nombre(a))}</b><br><small>Paga en ${a.div_pagos.map(p=>MESL[p.mes-1].slice(0,3).toLowerCase()).join(', ')} · ${nf(a.yield,1)} % por año · calidad ${a.calidad??'—'}${a.anios_suba?` · lo sube hace ${a.anios_suba} ${a.anios_suba===1?'año':'años'}`:''}</small></span>${tag(a.estado)}</a>`:`<div class="pfrow" style="grid-template-columns:14px 1fr"><i></i><small>No encontré una para ${ciclos[k].map(m=>MESL[m-1].slice(0,3).toLowerCase()).join('/')} con estos filtros. Probá bajar la calidad o el dividendo mínimo.</small></div>`).join('')}</div>
       ${mens?`<p class="say">Alternativa que paga <b>todos los meses</b> sola: <a href="#${esc(mens.tk)}/dividendos" style="color:var(--link);font-weight:600">${esc(mens.tk)} · ${esc(nombre(mens))}</a> (${nf(mens.yield,1)} % por año).</p>`:''}
       <div class="card pad" style="background:var(--surface-2);border:0"><div class="calc"><label>Quiero cobrar por mes (US$)<input id="cal-meta" inputmode="decimal" value="${CAL.meta}" style="border:1px solid var(--line);border-radius:8px;padding:8px;font-weight:700;font-size:16px;background:var(--surface)"></label>
         <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="cal-neto" ${CAL.neto?'checked':''}> Descontar 30 % de retención de EE.UU. (CEDEARs)</label></div>
         <p class="say" style="margin-top:10px;color:var(--ink)" id="cal-out">${calOut(yP)}</p></div>
-      <p class="note">Ejemplo educativo, no asesoramiento. Repartí parecido entre las ${elegidas.length} y revisalas una vez por año: una empresa puede bajar o suspender su dividendo.</p></div>`;
+      <p class="note">Ejemplo educativo armado con datos públicos, no es una recomendación. Una empresa puede bajar o suspender su dividendo.</p></div>`;
   }
   h+=`<div class="sub"><h2>Quién paga en cada mes</h2><small>${pool.length} activos con estos filtros · ordenados según tu prioridad</small></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px">${MESL.map((m,i)=>{const L=pool.filter(a=>a.div_pagos.some(p=>p.mes===i+1)).sort((x,y)=>scoreDiv(y)-scoreDiv(x));
       return `<div class="card"><div class="pad" style="padding-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><h3>${m}</h3><small>${L.length} pagan</small></div>
-        ${L.slice(0,7).map(a=>`<a href="#${esc(a.tk)}/dividendos" style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 16px;border-top:1px solid var(--line);font-size:13.5px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(a.tk.replace(/\.BA$/,''))}</b> <small>${esc(nombre(a))}</small></span><b class="num up" style="font-size:13px">${nf(a.yield,1)} %</b>${COMPRA.has(a.estado)?'<span class="tag t-barata" style="font-size:11px;padding:2px 7px">Comprar</span>':CARA.has(a.estado)?'<span class="tag t-cara" style="font-size:11px;padding:2px 7px">Cara</span>':'<span></span>'}</a>`).join('')||'<div class="empty" style="padding:12px">Nadie con estos filtros</div>'}
+        ${L.slice(0,7).map(a=>`<a href="#${esc(a.tk)}/dividendos" style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 16px;border-top:1px solid var(--line);font-size:13.5px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(a.tk.replace(/\.BA$/,''))}</b> <small>${esc(nombre(a))}</small></span><b class="num up" style="font-size:13px">${nf(a.yield,1)} %</b>${COMPRA.has(a.estado)?'<span class="tag t-barata" style="font-size:11px;padding:2px 7px">Oportunidad</span>':CARA.has(a.estado)?'<span class="tag t-cara" style="font-size:11px;padding:2px 7px">Sobre su valor</span>':'<span></span>'}</a>`).join('')||'<div class="empty" style="padding:12px">Nadie con estos filtros</div>'}
         ${L.length>7?`<small style="display:block;padding:6px 16px 12px">y ${L.length-7} más</small>`:''}</div>`}).join('')}</div>
     <details class="card"><summary>¿Cómo funciona el cobro de dividendos?</summary><div class="body"><ul class="checks">
       <li><i class="y">•</i><span>El mes que figura es el de la <b>fecha de corte</b>: tenés que tener la acción comprada <b>antes</b> de ese día. El pago te llega unas semanas después.</span></li>
@@ -401,7 +401,7 @@ function portafolios(){
   const x=L.find(p=>p.id===pf)||L[0];
   const roles=[...new Set(x.items.map(i=>i.rol))],rc=r=>ROLC[roles.indexOf(r)%ROLC.length];
   const porRol=roles.map(r=>[r,x.items.filter(i=>i.rol===r).reduce((s,i)=>s+i.pct,0)]);
-  app.innerHTML=`<section><div><h1 style="font-size:26px">Portafolios por perfil</h1><p class="say">Elegí cómo invertís. Los nombres se eligen entre los mejor ubicados hoy en el radar.</p></div>
+  app.innerHTML=`<section><div><h1 style="font-size:26px">Portafolios modelo</h1><p class="say">Ejemplos educativos de cómo se reparte una cartera según el perfil, para comparar con la tuya. Los nombres salen de los indicadores del radar.</p></div>
     <div class="seg">${L.map(p=>`<button data-pf="${p.id}" aria-pressed="${p.id===x.id}">${esc(p.nombre)}</button>`).join('')}</div>
     <div class="cols"><div class="card pad stack"><div><h2>${esc(x.nombre)}</h2><span class="say">${esc(x.para)}</span></div>
       <p class="say" style="color:var(--ink)">${esc(x.idea)}</p>
@@ -410,7 +410,7 @@ function portafolios(){
       <div>${x.items.map(i=>{const A=i.tk&&D.activos[i.tk];return `<${A?`a href="#${esc(i.tk)}"`:'div'} class="pfrow"><b class="num" style="color:${rc(i.rol)}">${nf(i.pct,i.pct%1?1:0)} %</b>
         <span><b>${i.tk?esc(i.tk)+' · '+esc(nombre(A||{tk:i.tk,nombre:i.nombre})):esc(i.rol)}</b><br><small>${i.tk?esc(i.rol):esc(i.detalle||'')}</small></span>${i.estado?tag(i.estado):'<span></span>'}</${A?'a':'div'}>`}).join('')}</div></div>
       <div class="stack"><div class="card pad"><dl class="kv"><dt>Riesgo</dt><dd>${'●'.repeat(x.riesgo)}${'○'.repeat(5-x.riesgo)}</dd><dt>Horizonte</dt><dd>${esc(x.horizonte)}</dd></dl></div>
-        <div class="card pad"><b>Seguilo en tu app</b><p class="say">En Mis Finanzas → Inversiones elegís este perfil y te muestra cuánto te falta de cada activo y qué comprar con el próximo aporte.</p><p style="margin:10px 0 0"><a class="btn pri" href="app/">Abrir Mis Finanzas</a></p></div>
+        <div class="card pad"><b>Seguilo en tu app</b><p class="say">En Mis Finanzas → Inversiones elegís este perfil y seguís cómo se compara tu portafolio con este modelo.</p><p style="margin:10px 0 0"><a class="btn pri" href="app/">Abrir Mis Finanzas</a></p></div>
         <details class="card"><summary>¿Cómo se eligen las empresas?</summary><div class="body"><ul class="checks">
           <li><i class="y">•</i><span>La mezcla por tipo (índices, empresas, oro, cripto) es fija para cada perfil. Solo cambian los nombres.</span></li>
           <li><i class="y">•</i><span><b>Primero la calidad</b> del negocio (puntaje 70 a 80 o más), después que el precio esté razonable. Nunca entra algo marcado "Cara" o con el dividendo recortado.</span></li>
@@ -418,7 +418,7 @@ function portafolios(){
           <li><i class="y">•</i><span><b>Dividendos crecientes:</b> lo subieron al menos 5 años seguidos, rinden entre 2 % y 6,5 % y no reparten más del 85 % de lo que ganan.</span></li>
           <li><i class="y">•</i><span><b>Cripto:</b> Bitcoin y Ethereum, y en el agresivo alguna grande del top 20 con uso real. Nada de monedas "meme".</span></li>
           <li><i class="y">•</i><span>Corto y mediano plazo no llevan acciones sueltas ni cripto: en poco tiempo pueden caer y no da para esperar.</span></li></ul></div></details>
-        <p class="note">Ejemplo educativo, no asesoramiento. Comprá de a poco y revisalo cada 6 meses.</p></div></div></section>`+pie();
+        <p class="note">Ejemplo educativo armado con datos públicos. No es una recomendación de inversión.</p></div></div></section>`+pie();
 }
 
 /* ---------- Ficha ---------- */
@@ -469,7 +469,7 @@ function hintPE(pe,a,fc){if(pe==null)return pe===null?'':hint('Sin ganancias','b
   return hint(pe<15?'Barato en general':pe<=25?'Normal':'Caro, salvo que crezca mucho',pe<15?'ok':pe<=25?'':'bad')}
 function resumen(a,fc,c,etf){
   const m=fc?.metricas||{},pf_=fc?.perfil||{},q=fc?.calidad;
-  let L=`<div class="card pad verdict"><div class="sub"><h3>Qué dice el radar</h3>${tag(a.estado)}</div><p class="say" style="font-size:15px;color:var(--ink)">${frase(a)}</p>${termo(a,c)}
+  let L=`<div class="card pad verdict"><div class="sub"><h3>Qué muestran los indicadores</h3>${tag(a.estado)}</div><p class="say" style="font-size:15px;color:var(--ink)">${frase(a)}</p>${termo(a,c)}
     <ul class="checks">${(a.checks||[]).map(k=>`<li><i class="${k.ok?'y':'n'}">${k.ok?'✓':'✕'}</i>${esc(k.t)}</li>`).join('')}</ul>
     <p style="margin:0"><a class="btn pri" href="app/#comprar=${encodeURIComponent(a.tk)}">La compré: registrarla en Mis Finanzas</a></p></div>`;
   L+=chartPrecio(a);
@@ -686,12 +686,12 @@ function composicion(a,fc){
 function metodo(){
   app.innerHTML=`<section style="max-width:760px"><h1 style="font-size:26px">Cómo funciona</h1>
     <div class="card pad"><h3>Valor justo</h3><p class="say">Promedio de hasta cuatro métodos: Graham (ganancia y crecimiento), flujo de caja descontado a 5 años, rendimiento del dividendo frente a su promedio y el objetivo de analistas. En empresas de dividendos pesa la mitad el método del dividendo. Si la empresa presenta balances en otra moneda, no se usan Graham ni flujo de caja.</p></div>
-    <div class="card pad"><h3>Estados</h3><p class="say"><b>Para comprar:</b> cotiza cerca o debajo de su valor justo y cumple al menos ${D.reglas.min_condiciones} de: margen de ${D.reglas.margen_min} % o más, RSI menor a ${D.reglas.rsi_compra}, dividendo arriba de su promedio de 5 años, precio debajo del promedio de 200 días. <b>Cara:</b> más de ${D.reglas.margen_cara} % arriba de su valor justo. <b>Revisar:</b> el último dividendo fue más bajo.</p></div>
+    <div class="card pad"><h3>Estados</h3><p class="say"><b>Oportunidad:</b> cotiza cerca o debajo de su valor justo y cumple al menos ${D.reglas.min_condiciones} de: margen de ${D.reglas.margen_min} % o más, RSI menor a ${D.reglas.rsi_compra}, dividendo arriba de su promedio de 5 años, precio debajo del promedio de 200 días. <b>Cara:</b> más de ${D.reglas.margen_cara} % arriba de su valor justo. <b>Revisar:</b> el último dividendo fue más bajo.</p></div>
     <div class="card pad"><h3>Puntaje de calidad (0 a 100)</h3><p class="say">8 pruebas: ROE mayor a 15 %, ROIC mayor a 10 %, margen neto mayor a 10 %, ventas creciendo más de 5 % por año, ganancia por acción creciendo más de 7 %, deuda neta menor a 2,5 veces el EBITDA, intereses cubiertos más de 8 veces y flujo de caja libre positivo todos los años. En bancos no se usan las pruebas de deuda.</p></div>
-    <div class="card pad"><h3>Cripto</h3><p class="say"><b>Para acumular</b> si cumple 2 de: múltiplo de Mayer menor a 1, cerca de su promedio de 200 semanas, RSI menor a 40, más de 50 % debajo de su máximo. <b>Euforia</b> si Mayer supera 2,4 o RSI 80.</p></div>
+    <div class="card pad"><h3>Cripto</h3><p class="say"><b>Zona baja</b> si cumple 2 de: múltiplo de Mayer menor a 1, cerca de su promedio de 200 semanas, RSI menor a 40, más de 50 % debajo de su máximo. <b>Euforia</b> si Mayer supera 2,4 o RSI 80.</p></div>
     <div class="card pad"><h3>Datos</h3><p class="say">Yahoo Finance (precios, estados contables y estimaciones), CoinGecko, alternative.me (Miedo y Codicia), FRED (bono AAA ${nf(D.aaa,2)} %) y DolarApi. Se actualiza solo los días hábiles a las 10:07, hora argentina. Costo: cero.</p></div></section>`+pie();
 }
-const pie=()=>`<p class="disc">Herramienta de análisis para uso personal, no asesoramiento financiero. Verificá el precio en tu broker antes de operar.</p>`;
+const pie=()=>`<p class="disc">Valora es una herramienta de seguimiento y análisis con datos públicos. No da recomendaciones de inversión: las oportunidades salen de indicadores automáticos y no tienen en cuenta tu situación. Cada persona decide qué hacer con su dinero.</p>`;
 
 /* ---------- Buscador ---------- */
 const q=$('q'),sug=$('sug');let selI=-1;

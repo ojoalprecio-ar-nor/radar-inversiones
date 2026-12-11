@@ -794,7 +794,7 @@ async function importar(file){
 }
 /* ---------- inversiones: mercados y portafolio conectados con el radar ---------- */
 const APPS=['Nexo','Binance','IOL','Balanz','Cocos','Otra'];
-const ESTX={barata:['Para comprar','tg-ok'],acumulacion:['Para acumular','tg-ok'],justa:['Precio justo','tg-j'],neutral:['Neutral','tg-j'],cara:['Cara','tg-bad'],euforia:['Euforia','tg-bad'],alerta:['Revisar','tg-bad']};
+const ESTX={barata:['Oportunidad','tg-ok'],acumulacion:['Zona baja','tg-ok'],justa:['Precio justo','tg-j'],neutral:['Neutral','tg-j'],cara:['Sobre su valor','tg-bad'],euforia:['Euforia','tg-bad'],alerta:['Dividendo en baja','tg-bad']};
 const esInv=c=>/Cripto|Inversiones|Jubilaci|Emergencia/i.test(c||'');
 const STABLE={USDT:{tk:'USDT',nombre:'Tether (dólar digital)',clase:'liquidez',tipo:'STABLE',precio:1,ch24:0},USDC:{tk:'USDC',nombre:'USD Coin (dólar digital)',clase:'liquidez',tipo:'STABLE',precio:1,ch24:0}};
 const radarA=tk=>{const T=String(tk||'').toUpperCase();if(STABLE[T])return STABLE[T];return R&&R.activos?R.activos[T]:null};
@@ -915,14 +915,14 @@ function senalesParaVos(){
   if(!R)return [];const mias=new Set(posiciones(true).map(p=>p.tk)),pf=perfilActual(),delPerfil=new Set(pf?pf.items.filter(i=>i.tk).map(i=>i.tk):[]);
   const out=[];
   Object.values(R.activos||{}).forEach(a=>{
-    if(mias.has(a.tk)&&(a.estado==='cara'||a.estado==='euforia'))out.push({a,tipo:'venta',txt:a.estado==='euforia'?'Está en euforia: si se pasó de tu objetivo, tomá una parte de ganancia.':'Cotiza bastante arriba de su valor justo: no sumes más por ahora.'});
-    else if(mias.has(a.tk)&&a.estado==='alerta')out.push({a,tipo:'alerta',txt:'El último dividendo fue más bajo que los anteriores. Revisalo.'});
-    else if((mias.has(a.tk)||delPerfil.has(a.tk))&&(a.estado==='barata'||a.estado==='acumulacion'))out.push({a,tipo:'compra',txt:(mias.has(a.tk)?'Ya la tenés y ':'Está en tu portafolio sugerido y ')+(a.estado==='acumulacion'?'está en zona de acumulación.':'está para comprar.')});
+    if(mias.has(a.tk)&&(a.estado==='cara'||a.estado==='euforia'))out.push({a,tipo:'venta',txt:a.estado==='euforia'?'Está en zona de euforia: subió muy por encima de su promedio.':'Cotiza bastante arriba de su valor justo estimado.'});
+    else if(mias.has(a.tk)&&a.estado==='alerta')out.push({a,tipo:'alerta',txt:'El último dividendo fue más bajo que los anteriores.'});
+    else if((mias.has(a.tk)||delPerfil.has(a.tk))&&(a.estado==='barata'||a.estado==='acumulacion'))out.push({a,tipo:'compra',txt:(mias.has(a.tk)?'Ya la tenés y ':'Está en el portafolio modelo de tu perfil y ')+(a.estado==='acumulacion'?'está en la zona baja de su historia.':'aparece como oportunidad según los indicadores.')});
   });
   const ord={alerta:0,venta:1,compra:2};return out.sort((x,y)=>ord[x.tipo]-ord[y.tipo]);
 }
 function avisoInv(){const n=senalesParaVos().length;if(!n)return '';
-  return `<div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer" data-view="inv" role="button"><span><b>${n} ${n===1?'señal':'señales'} para tus inversiones</b><br><small>Según el radar de hoy</small></span><span class="btn sm">Ver</span></div>`}
+  return `<div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer" data-view="inv" role="button"><span><b>${n} ${n===1?'novedad':'novedades'} en el seguimiento de tus activos</b><br><small>Según los indicadores de hoy</small></span><span class="btn sm">Ver</span></div>`}
 
 /* historial de precios para la evolución del portafolio */
 async function cargarHist(ps){
@@ -998,9 +998,9 @@ function vInv(){
   }
   // señales
   const sg=senalesParaVos();
-  h+=`<section class="block"><h2>Señales para vos <button onclick="window.open('${VALORA}','_blank')">Ver radar</button></h2><div class="card list">${sg.length?sg.slice(0,8).map(x=>`<div class="sig2"><span class="bar2" style="background:${x.tipo==='compra'?'var(--ok)':'var(--bad)'}"></span>
+  h+=`<section class="block"><h2>Seguimiento de tus activos <button onclick="window.open('${VALORA}','_blank')">Ver radar</button></h2><div class="card list">${sg.length?sg.slice(0,8).map(x=>`<div class="sig2"><span class="bar2" style="background:${x.tipo==='compra'?'var(--ok)':'var(--bad)'}"></span>
       <span class="mid" data-ficha="${esc(x.a.tk)}" style="cursor:pointer"><span class="t1">${esc(x.a.tk)} · ${esc((x.a.nombre||'').slice(0,28))} ${tagE(x.a.estado)}</span><span class="t2" style="white-space:normal">${esc(x.txt)} Precio ${usdF2(precioDe(x.a.tk))}.</span></span>
-      ${x.tipo==='compra'?`<button class="btn sm" data-comprar="${esc(x.a.tk)}">La compré</button>`:''}</div>`).join(''):`<div class="empty">${R?'Hoy no hay señales para lo que tenés ni para tu perfil.':'Cargando el radar…'}</div>`}</div>
+      ${x.tipo==='compra'?`<button class="btn sm" data-comprar="${esc(x.a.tk)}">La compré</button>`:''}</div>`).join(''):`<div class="empty">${R?'Hoy no hay novedades en lo que tenés ni en tu portafolio modelo.':'Cargando el radar…'}</div>`}</div>
     <p class="note">Comprás en tu app (Nexo, Binance, tu broker) y acá tocás "La compré" para registrarlo.</p></section>`;
   h+=vSim();
   // perfil
@@ -1010,7 +1010,7 @@ function vInv(){
     h+=`<section class="block"><h2>Tu perfil: ${esc(pf.nombre)}</h2>
       <div class="chips">${R.portafolios.map(p=>`<button class="chip" data-perfil="${p.id}" aria-pressed="${p.id===pf.id}">${esc(p.nombre)}</button>`).join('')}</div>
       <div class="card"><p class="note" style="text-align:left;padding:12px 16px 0;margin:0">${esc(pf.idea)}</p>
-      ${gaps.length?`<div style="padding:10px 16px"><b>Para tu próximo aporte:</b> ${gaps.map(g=>`${esc(g.tk)} (te falta ${g.falta.toFixed(0)} %)`).join(', ')}.</div>`:''}
+      ${gaps.length?`<div style="padding:10px 16px"><b>Mayor diferencia con el modelo:</b> ${gaps.map(g=>`${esc(g.tk)} (${g.falta.toFixed(0)} puntos debajo)`).join(', ')}.</div>`:''}
       <div style="padding:6px 0 10px">${pf.items.map(i=>{const v=i.tk?(mia[i.tk]||0):null,c=v==null?'var(--muted)':Math.abs(v-i.pct)<=5?'var(--ok)':v>i.pct?'var(--warn)':'var(--bad)';
         return `<div class="cmp"><span title="${esc(i.rol)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.tk?esc(i.tk):esc(i.rol)}</span><span class="tr"><i style="width:${Math.min(100,v||0)}%;background:${c}"></i><b style="left:calc(${Math.min(99,i.pct)}% - 1px)" title="Objetivo ${i.pct} %"></b></span><small class="num" style="text-align:right">${v==null?'':nfx(v,0)+' / '}${nfx(i.pct,0)} %</small></div>`}).join('')}</div>
       <p class="note" style="padding:0 16px 12px;text-align:left">Barra: lo que tenés · marca negra: objetivo. Verde: en objetivo (±5 puntos) · rojo: te falta · amarillo: te pasaste.</p></div>
@@ -1101,9 +1101,9 @@ function vSim(){
     <div class="form-grid"><label class="field">Mezcla<select id="sim-mix">${ops.map(([k,l])=>`<option value="${k}" ${SIM.mix===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
       <label class="field">Aporte por mes (US$)<input id="sim-ap" inputmode="decimal" value="${SIM.ap}"></label>
       <label class="field full">Plazo: <output id="sim-yo">${SIM.y} años</output><input type="range" id="sim-y" min="1" max="30" value="${SIM.y}" style="accent-color:var(--accent)"></label>
-      <label class="toggle full"><span>Seguir las señales del radar<small style="display:block;font-weight:500;color:var(--muted)">Comprar más cuando está barata y no sumar cuando está cara</small></span><input type="checkbox" id="sim-sen" ${SIM.sen?'checked':''}></label></div>
+      <label class="toggle full"><span>Supuesto: comprar solo en zona de oportunidad<small style="display:block;font-weight:500;color:var(--muted)">Simula comprar cuando los indicadores marcan oportunidad</small></span><input type="checkbox" id="sim-sen" ${SIM.sen?'checked':''}></label></div>
     <div id="sim-out">${simOut()}</div>
-    <p class="note" style="padding:0 16px 14px;text-align:left">Rendimientos anuales en dólares supuestos por tipo de activo (pesimista / base / optimista), según promedios históricos de largo plazo. "Seguir las señales" suma 1 punto por año en acciones y cripto (1,5 en el pesimista) por comprar con descuento: es un supuesto, no una garantía. Cripto puede caer más del 70 % en un año. Es una simulación educativa, no una promesa de resultados.</p></div></section>`;
+    <p class="note" style="padding:0 16px 14px;text-align:left">Rendimientos anuales en dólares supuestos por tipo de activo (pesimista / base / optimista), según promedios históricos de largo plazo. "Comprar solo en zona de oportunidad" suma 1 punto por año en acciones y cripto (1,5 en el pesimista) por comprar con descuento: es un supuesto, no una garantía. Cripto puede caer más del 70 % en un año. Es una simulación educativa, no una promesa de resultados.</p></div></section>`;
 }
 document.addEventListener('input',e=>{const id=e.target.id;if(!/^sim-/.test(id))return;
   if(id==='sim-y'){SIM.y=+e.target.value;document.getElementById('sim-yo').textContent=SIM.y+(SIM.y===1?' año':' años')}
