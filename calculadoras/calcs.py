@@ -398,11 +398,11 @@ EXTRA_FAQ = {
         ("¿Qué es el rendimiento real?", "Es lo que ganaste después de descontar la inflación: cuánto más podés comprar con tu plata que antes."),
         ("¿Puede dar negativo?", "Sí. Si la inflación fue mayor que tu rendimiento, perdiste poder de compra aunque tengas más pesos que al principio.")],
     "plazo-fijo": [
-        ("¿Cuánto me da un plazo fijo de 1 millón a 30 días?", "Depende de la tasa. Con una TNA de 30 %, ganás unos $ 24.658 en 30 días (1.000.000 × 0,30 × 30 ÷ 365). La calculadora ya trae la tasa de hoy de cada banco."),
+        ("¿Cuánto me da un plazo fijo de 1 millón a 30 días?", "Depende de la tasa. Con una TNA de 20 %, ganás unos $ 16.438 en 30 días (1.000.000 × 0,20 × 30 ÷ 365). La calculadora ya trae la tasa de hoy de cada banco."),
         ("¿Qué pasa cuando vence?", "Te acreditan el capital y los intereses en la cuenta, o se renueva solo si elegiste la renovación automática.")],
     "plazo-fijo-vs-dolar": [
         ("¿Qué es el dólar de equilibrio?", "Es el precio del dólar al vencimiento con el que da lo mismo haber hecho el plazo fijo o haber comprado dólares."),
-        ("¿Me das un ejemplo?", "Con el dólar a $ 1.000 y un plazo fijo de 30 días al 30 % de TNA, el dólar de equilibrio es $ 1.024,66. Si al vencimiento el dólar está más abajo, ganó el plazo fijo.")],
+        ("¿Me das un ejemplo?", "Con el dólar a $ 1.000 y un plazo fijo de 30 días al 20 % de TNA, el dólar de equilibrio es $ 1.016,44. Si al vencimiento el dólar está más abajo, ganó el plazo fijo.")],
     "meta-de-ahorro": [
         ("¿Cuánto tengo que ahorrar por mes para juntar US$ 10.000 en 3 años?", "Sin rendimiento, unos US$ 278 por mes. Si lo invertís al 5 % anual, alcanza con unos US$ 258."),
         ("¿Y si no llego con lo que puedo ahorrar?", "Probá con más años o con un monto inicial: la calculadora te muestra al instante cuánto baja el ahorro mensual.")],
