@@ -168,11 +168,22 @@ def evaluar(a: dict, reglas: dict) -> dict:
         a["estado"] = "alerta"
     elif m is not None and m < -reglas.get("margen_cara", 20):
         a["estado"] = "cara"
-    elif a["puntos"] >= reglas["min_condiciones"] and (m is None or m >= -10):
+    elif _es_oportunidad(a, m, reglas):
         a["estado"] = "barata"
     else:
         a["estado"] = "justa"
     return a
+
+
+def _es_oportunidad(a: dict, m, reglas: dict) -> bool:
+    """Oportunidad: con valor justo, tiene que cotizar al menos margen_min % debajo y sumar otra señal.
+    Sin valor justo (por ejemplo, ETFs), necesita min_condiciones_sin_valor señales (por defecto 3).
+    Con exigir_margen en false vuelve la regla anterior: min_condiciones señales cualesquiera."""
+    if not reglas.get("exigir_margen", True):
+        return a["puntos"] >= reglas["min_condiciones"] and (m is None or m >= -10)
+    if m is not None:
+        return m >= reglas["margen_min"] and a["puntos"] >= reglas["min_condiciones"]
+    return a["puntos"] >= reglas.get("min_condiciones_sin_valor", 3)
 
 
 def control_calidad(nuevo: dict, previo: dict | None) -> list[str]:

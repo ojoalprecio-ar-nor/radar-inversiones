@@ -81,6 +81,7 @@ def pagina(c):
 <section class="card"><div class="calc">{''.join(campo(f) for f in c['fields'])}</div><div class="res" id="res" aria-live="polite"></div></section>
 <section class="txt">{c['body']}</section>
 <section><h2>Preguntas frecuentes</h2>{faqs}</section>
+<div class="cta"><span><b>Resumen diario gratis por Telegram</b><br>Cada día hábil, qué acciones y ETFs entraron o salieron de oportunidad en el radar de Valora. Y con Premium, avisos solo de lo que vos seguís.</span><a href="../../#premium">Quiero recibirlo</a></div>
 <div class="cta"><span><b>Llevá el control de tus finanzas</b><br>En Mis Finanzas registrás ingresos, gastos, ahorro y tu portafolio, con límites y gráficos que se actualizan solos.</span><a href="../../app/">Abrir Mis Finanzas</a></div>
 <div class="cta"><span><b>Seguí tus inversiones</b><br>Valora muestra valor justo, oportunidades según indicadores y dividendos de más de 500 activos. Es seguimiento, no recomendación.</span><a href="../../">Ver Valora</a></div>
 <section><h2>Otras calculadoras</h2><div class="rel">{rel}</div></section>
@@ -106,6 +107,7 @@ def indice():
     return (head("Calculadoras financieras gratis", "Calculadoras financieras gratis: interés compuesto, libertad financiera, meta de ahorro y rendimiento real para cualquier país, y para Argentina plazo fijo, dólar, inflación, aguinaldo, sueldo neto, cuotas o contado, préstamos, interés compuesto, dividendos y más. Datos actualizados.", url, 1)
             + f"""<main class="wrap"><div><h1>Calculadoras financieras</h1><p class="lead">Gratis y sin registrarte. Las primeras sirven en cualquier país; abajo están las de Argentina, con datos que se actualizan solos.</p></div>
 {grupos}
+<div class="cta"><span><b>Resumen diario gratis por Telegram</b><br>Cada día hábil, qué acciones y ETFs entraron o salieron de oportunidad en el radar de Valora. Y con Premium, avisos solo de lo que vos seguís.</span><a href="../#premium">Quiero recibirlo</a></div>
 <div class="cta"><span><b>Mis Finanzas</b><br>Control de ingresos, gastos, ahorro, fondo de emergencia y portafolio en un solo lugar.</span><a href="../app/">Abrir Mis Finanzas</a></div>
 <div class="cta"><span><b>Valora</b><br>Seguimiento de acciones, CEDEARs, ETFs y cripto: valor justo, oportunidades según indicadores y dividendos.</span><a href="../">Abrir Valora</a></div></main>""" + pie())
 

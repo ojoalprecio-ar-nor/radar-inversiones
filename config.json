@@ -7,6 +7,8 @@
   "margen_min": 15,
   "rsi_compra": 40,
   "min_condiciones": 2,
+  "exigir_margen": true,
+  "min_condiciones_sin_valor": 3,
   "rebalanceo_puntos": 5,
   "max_posicion": 8,
   "margen_cara": 20

@@ -323,14 +323,20 @@ let loginMode='entrar';
 function renderLogin(msg){
   document.getElementById('top').innerHTML='';document.getElementById('tabs').innerHTML='';
   document.getElementById('app').className='wrap';
-  document.getElementById('app').innerHTML=`<div class="login"><div><h1>Mis Finanzas</h1><small>Tu plata, tus deudas y tus inversiones en un solo lugar.</small></div>
+  document.getElementById('app').innerHTML=`<div class="login"><div><a href="../" style="font-size:13px;font-weight:600">← Volver a Valora</a><h1 style="margin-top:8px">Mis Finanzas</h1><small>Tu plata, tus deudas y tus inversiones en un solo lugar. Gratis.</small></div>
+    <div class="card"><b>Para qué sirve</b><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px">
+      <li>Anotás ingresos, gastos, deudas y ahorro de cada mes.</li>
+      <li>Ponés límites (por ejemplo, gastos hasta 50 % del ingreso) y ves si te pasás.</li>
+      <li>Seguís tu portafolio con los precios y el valor justo del radar.</li>
+      <li>Ves gráficos del año y los próximos 6 meses.</li></ul>
+      <small>La cuenta (email y contraseña) es solo para guardar tus datos y verlos desde el celular o la compu.</small></div>
     <form class="card" id="f-login"><b>${loginMode==='entrar'?'Iniciar sesión':'Crear cuenta'}</b>
       <label class="field">Email<input id="lg-mail" type="email" autocomplete="email" required></label>
       <label class="field">Contraseña<input id="lg-pass" type="password" autocomplete="${loginMode==='entrar'?'current-password':'new-password'}" minlength="8" required></label>
       ${msg?`<div class="hint">${esc(msg)}</div>`:''}
       <button class="btn full">${loginMode==='entrar'?'Entrar':'Crear cuenta'}</button>
       <button type="button" class="btn ghost" data-act="loginmode">${loginMode==='entrar'?'No tengo cuenta: crear una':'Ya tengo cuenta: entrar'}</button></form>
-    <p class="note">Tus datos se guardan en una base privada: solo vos los podés ver.</p></div>`;
+    <p class="note">Tus datos se guardan en una base privada: solo vos los podés ver. No se usan para nada más. Las calculadoras y el radar se usan sin cuenta.</p></div>`;
 }
 /* ---------- cálculos ---------- */
 const movsOf=m=>(S.months[m]&&S.months[m].movs)||[];
