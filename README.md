@@ -96,15 +96,13 @@ Semáforo: **Acumulación** (al menos 2 de: múltiplo de Mayer menor a 1, cerca 
 RSI menor a 40, más de 50 % debajo del máximo), **Euforia** (Mayer mayor a 2,4 o RSI mayor a 80) o **Neutral**.
 En `CARTERA_JSON` las cripto se cargan con su símbolo y la cantidad de monedas: `{"tk": "BTC", "clase": "btc", "cant": 0.05}`.
 
-## Premium y resumen por Telegram (`docs/sitio.js`)
-La página **Premium** (`#premium`) explica el plan y tiene la lista de espera. Todavía no cobra nada.
-Todo se ajusta en `docs/sitio.js`:
+## Resumen por email y Premium (`docs/sitio.js`)
+La página **Avisos por email** (`#premium`) ofrece el resumen diario gratis por email y la lista de espera de Premium.
+Todavía no se envían mails ni se cobra nada: solo se juntan los anotados.
 
-- `telegram`: el enlace público del canal con el resumen diario (por ejemplo `https://t.me/nombre_del_canal`).
-  Vacío = el botón dice "muy pronto".
 - `listaEspera`: ponelo en `true` después de crear la tabla de abajo. En `false` el formulario se ve pero no envía.
 
-Para activar la lista de espera, en Supabase (el mismo proyecto de Mis Finanzas) → **SQL Editor** → pegá y ejecutá:
+Para activarlo, en Supabase (el mismo proyecto de Mis Finanzas) → **SQL Editor** → pegá y ejecutá:
 
 ```sql
 create table public.lista_espera (
@@ -112,15 +110,16 @@ create table public.lista_espera (
   creado timestamptz not null default now(),
   email text not null check (char_length(email) between 5 and 200),
   sigue text check (char_length(sigue) <= 300),
-  telegram text check (char_length(telegram) <= 64),
-  origen text check (char_length(origen) <= 40)
+  resumen boolean not null default true,
+  premium boolean not null default false
 );
 alter table public.lista_espera enable row level security;
 create policy "anotarse" on public.lista_espera for insert to anon, authenticated with check (true);
 grant insert on public.lista_espera to anon, authenticated;
 ```
 
-Los anotados se ven en **Table Editor → lista_espera**. Nadie puede leerlos desde la página: solo anotarse.
+Los anotados se ven en **Table Editor → lista_espera** (`resumen` = quiere el resumen gratis, `premium` = quiere el aviso de Premium).
+Nadie puede leerlos desde la página: solo anotarse.
 
 ## Criterio de oportunidad
 Con `reglas.exigir_margen` en `true` (en `config.json`), una acción es **oportunidad** si cotiza `margen_min` % o más

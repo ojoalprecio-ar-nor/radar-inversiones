@@ -225,7 +225,7 @@ let PAIS=(()=>{try{const v=localStorage.getItem('valora-pais');if(v&&LOCAL[v])re
   const m={'America/Mexico_City':'MX','Europe/Madrid':'ES','America/Sao_Paulo':'BR','America/Santiago':'CL','America/Bogota':'CO','America/Lima':'PE'}[tz];
   return m||(['MX','ES','BR','CL','CO','PE'].find(c=>l.endsWith('-'+c)))||'GL'})();
 const AR=()=>PAIS==='AR';
-const SECC_ALL=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Empresas argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['premium','Premium'],['metodo','Cómo funciona']];
+const SECC_ALL=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Empresas argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['premium','Avisos por email'],['metodo','Cómo funciona']];
 const SECC_AR=new Set(['argentinas','bolsa']);
 let SECC=SECC_ALL;
 const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase!=='cripto'&&(AR()||a.clase!=='merval')&&a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)&&(a.clase==='div'||(a.yield||0)>0),argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
@@ -715,45 +715,46 @@ function composicion(a,fc){
 const SIT=window.VALORA_SITIO||{};
 function ruedaAbierta(){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   const hm=+p.hour*100+ +p.minute;return !['Sat','Sun'].includes(p.weekday)&&hm>=1100&&hm<1815}catch(e){return false}}
-const btnTg=(cls='btn')=>SIT.telegram?`<a class="${cls}" href="${esc(SIT.telegram)}" target="_blank" rel="noopener">Recibir el resumen gratis por Telegram</a>`:`<button class="${cls}" disabled title="El canal abre muy pronto">Resumen por Telegram: muy pronto</button>`;
 // Un aviso de "entró en oportunidad" se muestra solo si el activo sigue en oportunidad hoy.
 const senalesVigentes=()=>(D.senales||[]).filter(s=>s.tipo!=='compra'||!D.activos[s.tk]||COMPRA.has(D.activos[s.tk].estado));
 function ctaAvisos(){
-  return `<section><div class="card pad cta-row"><span><b>Enterate sin entrar a la página</b><br><span class="say">Gratis: un resumen por Telegram cada día hábil con lo que entró y salió de oportunidad. Premium: avisos solo de las acciones que vos seguís.</span></span>
-    <span style="display:flex;gap:8px;flex-wrap:wrap">${btnTg()}<a class="btn pri" href="#premium">Ver Premium</a></span></div></section>`;
+  return `<section><div class="card pad cta-row"><span><b>Recibí el resumen gratis por email</b><br><span class="say">Cada día hábil, lo que entró y salió de oportunidad, en un solo mail. Empieza muy pronto: dejá tu email y te llega desde el primer envío.</span></span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="#premium">Quiero el resumen</a><a class="btn" href="#premium">Ver Premium</a></span></div></section>`;
 }
 function premium(){
   const sv=senalesVigentes(),ej=sv.find(s=>s.tipo==='compra')||sv[0];
   const lista=!!SIT.listaEspera;
-  app.innerHTML=`<section style="max-width:760px"><div><h1 style="font-size:26px">Valora Premium</h1><p class="say">Avisos personales para no tener que mirar el radar todos los días. Elegís qué seguir y te avisamos cuando algo cambia.</p></div>
-    <div class="card pad"><h3>Qué incluye</h3><ul class="lst">
+  app.innerHTML=`<section style="max-width:760px"><div><h1 style="font-size:26px">Avisos de Valora por email</h1><p class="say">Enterate de lo importante sin entrar a la página todos los días.</p></div>
+    <div class="card pad"><h3>Resumen diario gratis</h3><p class="say" style="margin-top:4px">Un mail cada día hábil con lo que entró y salió de oportunidad y cómo está el ánimo del mercado. <b style="color:var(--ink)">Empieza muy pronto.</b></p></div>
+    <div class="card pad"><h3>Premium: avisos solo de lo que vos seguís</h3><ul class="lst">
       <li><b>Tu lista de seguimiento:</b> acciones, CEDEARs, ETFs y cripto, las que quieras.</li>
-      <li><b>Aviso cuando una entra o sale de oportunidad</b>, con el motivo, el mismo día que corre el radar.</li>
-      <li><b>Aviso cuando cambia su dividendo:</b> si sube, si baja o si el último pago fue menor.</li>
-      <li><b>Por Telegram o por email</b>, como prefieras.</li></ul>
-      ${ej?`<p class="say" style="margin:12px 0 6px">Así se ve un aviso:</p><div class="aviso-ej"><b>${esc(ej.titulo.replace('zona de compra','zona de oportunidad').replace('zona de acumulación','zona baja'))}</b><br><span class="say">${esc(ej.detalle)}</span></div>`:''}</div>
-    <div class="card pad"><h3>Lista de espera</h3><p class="say" style="margin-top:4px">Precio previsto: <b style="color:var(--ink)">${esc(SIT.precio||'US$ 5 por mes')}</b>. Todavía no se cobra nada: anotate y te avisamos cuando abra.</p>
-      <form id="f-espera" class="prem-form" style="margin-top:12px" novalidate>
+      <li><b>Un email cuando una entra o sale de oportunidad</b>, con el motivo, el mismo día que corre el radar.</li>
+      <li><b>Un email cuando cambia su dividendo:</b> si sube, si baja o si el último pago fue menor.</li></ul>
+      ${ej?`<p class="say" style="margin:12px 0 6px">Así se ve un aviso:</p><div class="aviso-ej"><b>${esc(ej.titulo.replace('zona de compra','zona de oportunidad').replace('zona de acumulación','zona baja'))}</b><br><span class="say">${esc(ej.detalle)}</span></div>`:''}
+      <p class="say" style="margin-top:12px">Precio previsto: <b style="color:var(--ink)">${esc(SIT.precio||'US$ 5 por mes')}</b>. Todavía no se cobra nada.</p></div>
+    <div class="card pad" id="anotarme"><h3>Anotate</h3>
+      <form id="f-espera" class="prem-form" style="margin-top:10px" novalidate>
         <label>Email<input id="pe-mail" type="email" autocomplete="email" maxlength="200" required placeholder="tu@email.com"></label>
         <label>¿Qué seguirías? (opcional)<input id="pe-sigue" maxlength="300" placeholder="Ej.: KO, SPY, BTC"></label>
-        <label>Usuario de Telegram (opcional)<input id="pe-tg" maxlength="64" placeholder="@usuario"></label>
-        <button class="btn pri" style="justify-content:center;padding:11px 14px" ${lista?'':'disabled'}>${lista?'Anotarme':'La lista abre muy pronto'}</button></form>
-      <p class="say" id="pe-msg" aria-live="polite" style="margin-top:10px;font-size:13px">Usamos tu email solo para avisarte cuando abra Premium. No lo compartimos con nadie.</p></div>
-    <div class="card pad cta-row"><span><b>Resumen diario gratis por Telegram</b><br><span class="say">Un mensaje cada día hábil: qué entró y salió de oportunidad y cómo está el ánimo del mercado.</span></span>${btnTg('btn pri')}</div></section>`+pie();
+        <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;color:var(--ink)"><input type="checkbox" id="pe-res" checked style="width:18px;height:18px"> Quiero el resumen diario gratis</label>
+        <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;color:var(--ink)"><input type="checkbox" id="pe-pre" checked style="width:18px;height:18px"> Avisame cuando abra Premium</label>
+        <button class="btn pri" style="justify-content:center;padding:11px 14px" ${lista?'':'disabled'}>${lista?'Anotarme':'Abre muy pronto'}</button></form>
+      <p class="say" id="pe-msg" aria-live="polite" style="margin-top:10px;font-size:13px">Usamos tu email solo para estos envíos. No lo compartimos con nadie y podés darte de baja cuando quieras.</p></div></section>`+pie();
   const f=$('f-espera');if(f)f.addEventListener('submit',enviarEspera);
 }
 async function enviarEspera(e){
   e.preventDefault();const msg=$('pe-msg'),b=e.target.querySelector('button');
-  if(!SIT.listaEspera){msg.textContent='La lista de espera abre muy pronto.';return}
-  const email=$('pe-mail').value.trim();
+  if(!SIT.listaEspera){msg.textContent='Abre muy pronto.';return}
+  const email=$('pe-mail').value.trim(),res=$('pe-res').checked,pre=$('pe-pre').checked;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg.textContent='Revisá el email: parece incompleto.';$('pe-mail').focus();return}
+  if(!res&&!pre){msg.textContent='Elegí al menos una opción: el resumen gratis o el aviso de Premium.';return}
   b.disabled=true;b.textContent='Anotando…';
   try{
     if(!window.supabase)await new Promise((ok,mal)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=ok;s.onerror=mal;document.head.appendChild(s)});
     const sb=window.supabase.createClient(SIT.supabaseUrl,SIT.supabaseKey,{auth:{persistSession:false}});
-    const {error}=await sb.from('lista_espera').insert({email:email.slice(0,200),sigue:$('pe-sigue').value.trim().slice(0,300)||null,telegram:$('pe-tg').value.trim().slice(0,64)||null,origen:'premium'});
+    const {error}=await sb.from('lista_espera').insert({email:email.slice(0,200),sigue:$('pe-sigue').value.trim().slice(0,300)||null,resumen:res,premium:pre});
     if(error)throw error;
-    e.target.reset();b.textContent='¡Listo, quedaste anotado!';msg.textContent='Te vamos a escribir cuando abra Premium.';
+    e.target.reset();b.textContent='¡Listo, quedaste anotado!';msg.textContent=res?'Te llega el resumen desde el primer envío.':'Te escribimos cuando abra Premium.';
   }catch(err){b.disabled=false;b.textContent='Anotarme';msg.textContent='No pudimos anotarte ahora. Probá de nuevo en un rato.'}
 }
 function metodo(){

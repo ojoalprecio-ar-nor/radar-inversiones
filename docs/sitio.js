@@ -1,9 +1,6 @@
-/* Ajustes de Valora que se completan a mano. Lo usan la página principal y Mis Finanzas. */
+/* Ajustes de Valora que se completan a mano. Los usa la página principal. */
 window.VALORA_SITIO = {
-  // Enlace público del canal de Telegram con el resumen diario gratis (por ejemplo "https://t.me/nombre_del_canal").
-  // Mientras esté vacío, el botón muestra "Muy pronto".
-  telegram: "",
-  // Lista de espera de Premium: se guarda en la tabla lista_espera de Supabase (ver README, sección Premium).
+  // Anotados al resumen por email y a Premium: se guardan en la tabla lista_espera de Supabase (ver README).
   // Ponelo en true después de crear la tabla. Mientras sea false, el formulario se ve pero no envía.
   listaEspera: false,
   supabaseUrl: "https://vifgcbafjjoxwmhejorz.supabase.co",
