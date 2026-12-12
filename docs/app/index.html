@@ -625,7 +625,7 @@ function vPat(){
     ${mt.obj?`<div class="bar"><i style="width:${pp*100}%;background:var(--save)"></i></div>`:''}
     <small><b class="num" style="color:var(--ink)">${money(a)}</b>${mt.obj?' de '+money(mt.obj):''}${mt.fuente==='usdt'&&typeof valorEstables==='function'?` · <b class="num" style="color:var(--ink)">${valorEstables().toLocaleString('es-AR',{maximumFractionDigits:2})} USDT</b>${mt.obj?' de '+Math.round(mt.obj/S.cfg.tc.usdt).toLocaleString('es-AR')+' USDT':''}`:''}</small>
     <label class="field" style="margin-top:6px;font-size:12.5px">Se completa con<select data-metafuente="${mt.id}"><option value="usdt" ${mt.fuente==='usdt'?'selected':''}>Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="cat:${esc(c)}" ${mt.fuente!=='usdt'&&(mt.cats||[]).includes(c)?'selected':''}>Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label></div>`}).join('')||'<div class="empty">Sin metas.</div>'}
-    <form class="form-grid" id="f-meta" style="border-top:1px solid var(--line)"><label class="field full">Nueva meta<input id="mt-n" placeholder="Ej.: Terreno en San Lorenzo"></label>
+    <form class="form-grid" id="f-meta" style="border-top:1px solid var(--line)"><label class="field full">Nueva meta<input id="mt-n" placeholder="Ej.: Comprar un terreno"></label>
     <label class="field">Objetivo<input id="mt-o" inputmode="decimal" placeholder="$ 0"></label><label class="field">Se completa con<select id="mt-c"><option value="__usdt">Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="${esc(c)}">Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label>
     <button class="btn full" style="grid-column:1/-1">Crear meta</button></form></div></section>`;
   return h;

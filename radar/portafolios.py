@@ -105,7 +105,7 @@ def armar(activos: dict) -> list[dict]:
               "idea": "Lo importante es no perder. Nada de acciones ni cripto: en un año pueden caer y no te da el tiempo para esperar.",
               "items": [_texto("Liquidez en dólares", 60, "Caución o fondo money market en dólares en tu broker"),
                         _texto("Bonos cortos en dólares", 40, "Letras o bonos que vencen en menos de un año (si tenés cuenta afuera: SHY o SGOV)")]})
-    p.append({"id": "mediano", "nombre": "Mediano plazo", "para": "Un objetivo en 1 a 3 años, como el terreno",
+    p.append({"id": "mediano", "nombre": "Mediano plazo", "para": "Un objetivo en 1 a 3 años, como comprar un terreno o un auto",
               "riesgo": 2, "horizonte": "1 a 3 años",
               "idea": "Mayoría en renta fija para llegar al objetivo; una parte en índices y dividendos para ganarle a la inflación del dólar.",
               "items": [_texto("Bonos en dólares", 45, "Bonos u obligaciones negociables en dólares de empresas sólidas"),

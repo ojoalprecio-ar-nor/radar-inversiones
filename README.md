@@ -127,6 +127,25 @@ debajo de su valor justo y suma al menos otra señal (RSI bajo, dividendo arriba
 de 200 días). Sin valor justo, necesita `min_condiciones_sin_valor` señales. En `false` vuelve la regla anterior
 (2 señales cualesquiera).
 
+## Privacidad de Mis Finanzas (tabla docs)
+
+Cada persona guarda sus datos en la tabla `docs` de Supabase, en filas con su `user_id`. La app pide
+esas filas sin filtrar, así que lo que impide ver datos ajenos es la seguridad por filas (RLS) de esa tabla.
+Comprobado el 12/12/2026: sin iniciar sesión, la tabla no deja leer nada ("permission denied").
+
+Para asegurar que cada cuenta vea solo lo suyo, en Supabase → **SQL Editor** pegá y ejecutá:
+
+```sql
+alter table public.docs enable row level security;
+drop policy if exists "solo_lo_mio" on public.docs;
+create policy "solo_lo_mio" on public.docs for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+```
+
+Después entrá a **Authentication → Policies → docs** y fijate que quede solo esa política.
+Si hay otra que diga `true` (por ejemplo "Enable read access for all users"), borrala: las políticas se suman
+y una abierta deja ver todo.
+
 ## Vigía
 En cuentas nuevas GitHub a veces no dispara los horarios programados. El workflow **Vigía del radar** queda despierto,
 lanza el radar los días hábiles a las 10:07 si todavía no corrió y se relanza solo. En un repositorio público no consume minutos pagos.
