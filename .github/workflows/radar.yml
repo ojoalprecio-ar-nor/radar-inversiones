@@ -38,10 +38,15 @@ jobs:
           CARTERA_JSON: ${{ secrets.CARTERA_JSON }}
         run: python radar/main.py
 
+      - name: Regenerar las calculadoras
+        # Mantiene al día el año del aguinaldo y las fechas del sitemap. Si falla, no frena el radar.
+        if: always()
+        run: python calculadoras/build.py || echo "No se pudieron regenerar las calculadoras"
+
       - name: Guardar los datos nuevos
         if: always()
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add docs/data.json docs/fichas
+          git add docs/data.json docs/fichas docs/calculadoras docs/sitemap.xml docs/404.html calculadoras/lastmod.json
           git diff --cached --quiet || (git commit -m "Datos del $(date -u +%F)" && (git push || (git pull --rebase && git push)))

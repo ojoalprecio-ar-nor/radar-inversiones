@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 """Definición de cada calculadora: textos para Google, campos, cálculo (JavaScript) y preguntas frecuentes."""
+from datetime import date
+
+ANIO = date.today().year  # el título del aguinaldo se actualiza solo cada año
 
 CATS = [("inversiones", "Inversiones"), ("ahorro", "Ahorro y plazo fijo"), ("dolar", "Dólar"),
         ("trabajo", "Sueldo y trabajo"), ("deudas", "Deudas y compras")]
@@ -224,7 +227,7 @@ return F.k('Pagando en pesos',F.ars(u*t),'dólar tarjeta '+F.ars(t),1)+F.k('Paga
 
 # ---------------------------------------------------------------- TRABAJO
 calc(slug="aguinaldo", cat="trabajo",
-     title="Calculadora de aguinaldo (SAC) 2026: cuánto cobrás",
+     title=f"Calculadora de aguinaldo (SAC) {ANIO}: cuánto cobrás",
      h1="Calculadora de aguinaldo (SAC)",
      desc="Calculá tu aguinaldo de junio o diciembre: 50 % del mejor sueldo del semestre, proporcional a los días trabajados. Bruto y neto.",
      lead="Poné tu mejor sueldo bruto del semestre y los días que trabajaste. Te da el aguinaldo bruto y lo que cobrás en mano.",
@@ -371,3 +374,67 @@ return F.k('Pagando el mínimo',m1>=600?'más de 50 años':F.nf(m1)+' meses','in
           ("¿El pago mínimo es siempre 10 %?", "Depende del banco y del monto. Fijate en tu resumen."),
           ("¿Se suman las compras nuevas?", "Sí. Esta calculadora supone que no hacés compras nuevas.")],
      rel=["prestamo", "cuotas-o-contado", "dolar-tarjeta", "inflacion"])
+
+
+# ---------------------------------------------------------------- PREGUNTAS EXTRA
+# Escritas como la gente las busca en Google. Los ejemplos con números salen de la misma fórmula de cada calculadora.
+EXTRA_FAQ = {
+    "interes-compuesto": [
+        ("¿Qué diferencia hay entre interés simple y compuesto?", "Con interés simple los intereses se calculan siempre sobre el capital inicial. Con interés compuesto se suman al capital y también generan intereses. Por ejemplo, 100.000 al 10 % anual durante 10 años llegan a 200.000 con interés simple y a unos 259.374 con interés compuesto."),
+        ("¿La calculadora capitaliza por mes o por año?", "Por mes, con la tasa mensual equivalente a la anual que pongas. Así, un año sin aportes da exactamente la tasa anual.")],
+    "dividendos-cedear": [
+        ("¿Cuánto tengo que invertir para cobrar US$ 100 por mes en dividendos?", "Con acciones que rinden 4 % anual y una retención de 30 %, unos US$ 42.857. La calculadora lo hace con el dividendo y la retención que pongas."),
+        ("¿Dónde veo cuánto paga cada empresa?", "En la ficha de cada empresa en Valora y en el calendario de dividendos, que muestra en qué meses paga cada una.")],
+    "cedear-a-pesos": [
+        ("¿Qué es el ratio de un CEDEAR?", "Es cuántos CEDEARs equivalen a una acción original. Con un ratio de 5:1, necesitás 5 CEDEARs para tener una acción."),
+        ("¿Por qué sube un CEDEAR si la acción no se movió?", "Porque su precio en pesos también sigue al dólar financiero. Si sube el contado con liquidación, sube el CEDEAR aunque la acción en EE.UU. esté quieta.")],
+    "libertad-financiera": [
+        ("¿Cuánto necesito para vivir de rentas con US$ 2.000 por mes?", "Con la regla del 4 %, unos US$ 600.000: 25 veces lo que gastás en un año."),
+        ("¿Qué es el movimiento FIRE?", "Viene del inglés: independencia financiera y retiro temprano. La idea es ahorrar e invertir una parte grande de lo que ganás para llegar a ese capital antes de la edad jubilatoria.")],
+    "intereses-cripto": [
+        ("¿Cuánto me pagan por día con 1.000 USDT al 10 % anual?", "Unos 0,26 USDT por día y cerca de 7,86 USDT por mes, con el interés compuesto diario que usan las plataformas."),
+        ("¿Qué diferencia hay entre APR y APY?", "El APR es la tasa anual sin capitalizar. El APY ya incluye el interés compuesto, por eso con pagos diarios es un poco más alto que el APR.")],
+    "rendimiento-real": [
+        ("¿Qué es el rendimiento real?", "Es lo que ganaste después de descontar la inflación: cuánto más podés comprar con tu plata que antes."),
+        ("¿Puede dar negativo?", "Sí. Si la inflación fue mayor que tu rendimiento, perdiste poder de compra aunque tengas más pesos que al principio.")],
+    "plazo-fijo": [
+        ("¿Cuánto me da un plazo fijo de 1 millón a 30 días?", "Depende de la tasa. Con una TNA de 30 %, ganás unos $ 24.658 en 30 días (1.000.000 × 0,30 × 30 ÷ 365). La calculadora ya trae la tasa de hoy de cada banco."),
+        ("¿Qué pasa cuando vence?", "Te acreditan el capital y los intereses en la cuenta, o se renueva solo si elegiste la renovación automática.")],
+    "plazo-fijo-vs-dolar": [
+        ("¿Qué es el dólar de equilibrio?", "Es el precio del dólar al vencimiento con el que da lo mismo haber hecho el plazo fijo o haber comprado dólares."),
+        ("¿Me das un ejemplo?", "Con el dólar a $ 1.000 y un plazo fijo de 30 días al 30 % de TNA, el dólar de equilibrio es $ 1.024,66. Si al vencimiento el dólar está más abajo, ganó el plazo fijo.")],
+    "meta-de-ahorro": [
+        ("¿Cuánto tengo que ahorrar por mes para juntar US$ 10.000 en 3 años?", "Sin rendimiento, unos US$ 278 por mes. Si lo invertís al 5 % anual, alcanza con unos US$ 258."),
+        ("¿Y si no llego con lo que puedo ahorrar?", "Probá con más años o con un monto inicial: la calculadora te muestra al instante cuánto baja el ahorro mensual.")],
+    "conversor-dolar": [
+        ("¿Qué diferencia hay entre el dólar MEP y el blue?", "El MEP se compra de forma legal desde tu banco o broker, con bonos. El blue es el del mercado informal."),
+        ("¿Qué es la brecha cambiaria?", "Es cuánto más caro está un dólar que el oficial, en porcentaje.")],
+    "dolar-tarjeta": [
+        ("¿Cuánto pago en pesos una compra de US$ 100 con tarjeta?", "US$ 100 por el dólar tarjeta del día. La calculadora toma la cotización de hoy y te muestra también cuánto pagarías con dólares MEP."),
+        ("¿Conviene pagar el resumen con dólares propios?", "Si el dólar MEP está más barato que el dólar tarjeta, sí: pagás la parte en dólares del resumen con dólares y no te cobran percepciones.")],
+    "aguinaldo": [
+        ("¿Cómo se calcula el aguinaldo proporcional?", "Mejor sueldo ÷ 2 × días trabajados ÷ días del semestre. Con un mejor sueldo de $ 1.500.000 y 92 días trabajados de los 184 del segundo semestre, el aguinaldo bruto es $ 375.000."),
+        ("¿Se toma el sueldo bruto o el neto?", "El bruto: la mejor remuneración mensual del semestre antes de descuentos. Después se le descuentan los aportes.")],
+    "sueldo-neto": [
+        ("¿Cuánto cobro en mano con un bruto de $ 1.500.000?", "$ 1.245.000 si no tenés cuota sindical ni Ganancias: los aportes de jubilación, PAMI y obra social suman 17 % ($ 255.000)."),
+        ("¿La calculadora descuenta Ganancias?", "No. El impuesto a las Ganancias solo aplica a sueldos altos y depende de tu situación familiar.")],
+    "vacaciones": [
+        ("¿Cuánto cobro de vacaciones con un sueldo de $ 1.500.000?", "Con menos de 5 años de antigüedad te corresponden 14 días: $ 1.500.000 ÷ 25 × 14 = $ 840.000 brutos."),
+        ("¿Por qué se divide por 25 y no por 30?", "Lo dice la Ley de Contrato de Trabajo (art. 155) para el sueldo mensual. Por eso cada día de vacaciones vale más que un día común.")],
+    "indemnizacion": [
+        ("¿Sirve para un despido con causa?", "No. Si el despido tiene una causa justificada no corresponde la indemnización por antigüedad ni el preaviso, pero sí la liquidación final con aguinaldo y vacaciones proporcionales.")],
+    "cuotas-o-contado": [
+        ("¿Conviene pagar en 12 cuotas sin interés?", "Si no hay recargo y la inflación es positiva, casi siempre sí: las últimas cuotas valen menos que hoy. Fijate antes si hay descuento por pagar al contado."),
+        ("¿Qué inflación pongo?", "La mensual que esperás para los próximos meses. Podés partir de la última que publicó el INDEC.")],
+    "inflacion": [
+        ("¿Qué es el IPC?", "El índice de precios al consumidor. Mide cuánto cambia el precio de una canasta de bienes y servicios que compran los hogares."),
+        ("¿Cuánto valen hoy mis pesos de hace un año?", "Poné el monto y los meses y la calculadora lo actualiza con la inflación de cada mes publicada por el INDEC.")],
+    "prestamo": [
+        ("¿Cuánto pago por un préstamo de $ 1.000.000 en 12 cuotas?", "Depende de la tasa. Con una TNA de 60 %, la cuota pura es de unos $ 112.825, y la primera queda en unos $ 123.325 con el IVA sobre los intereses."),
+        ("¿Qué es el CFT?", "El costo financiero total. Suma intereses, impuestos y gastos, y es el número para comparar préstamos entre bancos.")],
+    "tarjeta-pago-minimo": [
+        ("¿Cuánto interés pago si debo $ 500.000 en la tarjeta?", "Con una TNA de financiación de 80 %, unos $ 40.333 en un mes, IVA incluido. La calculadora te muestra cuántos meses tardás en cancelarla."),
+        ("¿Qué pasa si no pago ni el mínimo?", "El banco suma intereses punitorios y la deuda pasa a estar en mora, lo que también afecta tu historial de crédito.")],
+}
+for _c in C:
+    _c["faq"] = list(_c["faq"]) + EXTRA_FAQ.get(_c["slug"], [])

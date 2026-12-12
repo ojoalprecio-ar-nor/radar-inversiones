@@ -5,6 +5,7 @@ Uso: python calculadoras/build.py   → escribe docs/calculadoras/** y docs/site
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 from datetime import date
@@ -70,9 +71,14 @@ def pagina(c):
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in c["faq"]]}
     app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": c["h1"], "url": url, "applicationCategory": "FinanceApplication",
               "operatingSystem": "Web", "inLanguage": "es-AR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
-    ld = (f'\n<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
-          f'\n<script type="application/ld+json">{json.dumps(app_ld, ensure_ascii=False)}</script>')
     cat = dict(CATS)[c["cat"]]
+    miga_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Valora", "item": BASE},
+        {"@type": "ListItem", "position": 2, "name": "Calculadoras", "item": f"{BASE}calculadoras/"},
+        {"@type": "ListItem", "position": 3, "name": c["h1"], "item": url}]}
+    ld = (f'\n<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
+          f'\n<script type="application/ld+json">{json.dumps(app_ld, ensure_ascii=False)}</script>'
+          f'\n<script type="application/ld+json">{json.dumps(miga_ld, ensure_ascii=False)}</script>')
     rel = "".join(f'<a href="../{s}/">{e(POR[s]["h1"])}<small>{e(POR[s]["lead"][:90])}…</small></a>' for s in c["rel"] if s in POR)
     faqs = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in c["faq"])
     return (head(c["title"], c["desc"], url, 2, ld)
@@ -112,17 +118,48 @@ def indice():
 <div class="cta"><span><b>Valora</b><br>Seguimiento de acciones, CEDEARs, ETFs y cripto: valor justo, oportunidades según indicadores y dividendos.</span><a href="../">Abrir Valora</a></div></main>""" + pie())
 
 
+def no_encontrada():
+    """Página 404 de GitHub Pages: si alguien llega a una dirección vieja o mal escrita, le ofrece las calculadoras."""
+    links = "".join(f'<a href="{BASE}calculadoras/{c["slug"]}/">{e(c["h1"])}</a>' for c in C)
+    return f"""<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página no encontrada | Valora</title><meta name="robots" content="noindex">
+<link rel="icon" href="{ICON}"><link rel="stylesheet" href="{BASE}calculadoras/calc.css">
+</head><body>
+<header><div class="wrap"><a class="logo" href="{BASE}">{LOGO}Valora</a>
+<nav><a href="{BASE}calculadoras/">Calculadoras</a><a href="{BASE}">Radar de inversiones</a></nav></div></header>
+<main class="wrap"><div><h1>No encontramos esta página</h1><p class="lead">Puede que la dirección haya cambiado. Estas son las calculadoras de Valora:</p></div>
+<section><div class="rel">{links}</div></section></main>
+""" + pie()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    paginas = {}
     for c in C:
         d = OUT / c["slug"]
         d.mkdir(exist_ok=True)
-        (d / "index.html").write_text(pagina(c), encoding="utf-8")
-    (OUT / "index.html").write_text(indice(), encoding="utf-8")
+        txt = pagina(c)
+        (d / "index.html").write_text(txt, encoding="utf-8")
+        paginas[f"{BASE}calculadoras/{c['slug']}/"] = txt
+    txt = indice()
+    (OUT / "index.html").write_text(txt, encoding="utf-8")
+    paginas[f"{BASE}calculadoras/"] = txt
+    (RAIZ / "docs" / "404.html").write_text(no_encontrada(), encoding="utf-8")
+
+    # Fecha de última modificación real de cada página: cambia solo si cambió su contenido,
+    # así Google confía en el sitemap y vuelve a leer lo que de verdad cambió.
     hoy = date.today().isoformat()
-    urls = [BASE, f"{BASE}calculadoras/"] + [f"{BASE}calculadoras/{c['slug']}/" for c in C]
+    reg_p = Path(__file__).resolve().parent / "lastmod.json"
+    reg = json.loads(reg_p.read_text(encoding="utf-8")) if reg_p.exists() else {}
+    for u, txt in paginas.items():
+        h = hashlib.sha256(txt.encode("utf-8")).hexdigest()[:16]
+        if reg.get(u, {}).get("hash") != h:
+            reg[u] = {"hash": h, "fecha": hoy}
+    reg_p.write_text(json.dumps(reg, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    urls = [(BASE, hoy)] + [(u, reg[u]["fecha"]) for u in [f"{BASE}calculadoras/"] + [f"{BASE}calculadoras/{c['slug']}/" for c in C]]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"  <url><loc>{u}</loc><lastmod>{hoy}</lastmod></url>\n" for u in urls) + "</urlset>\n"
+        f"  <url><loc>{u}</loc><lastmod>{f}</lastmod></url>\n" for u, f in urls) + "</urlset>\n"
     (RAIZ / "docs" / "sitemap.xml").write_text(sm, encoding="utf-8")
     print(f"{len(C)} calculadoras generadas")
 
