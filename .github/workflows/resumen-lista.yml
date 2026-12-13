@@ -1,0 +1,22 @@
+name: Resumen por email (revisar la lista)
+# Comprueba que la clave de Supabase funciona y cuenta a cuántos anotados les llegaría el resumen. No envía nada.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install requests
+      - name: Contar la lista
+        env:
+          MODO: lista
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python radar/resumen_email.py

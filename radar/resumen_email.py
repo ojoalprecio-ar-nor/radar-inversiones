@@ -432,6 +432,18 @@ def main():
         print("Asunto:", asunto, "\n\n" + texto.replace("{{BAJA}}", sitio + "baja/?t=ejemplo"))
         return
 
+    if modo == "lista":
+        # Solo cuenta a quiénes les llegaría el resumen. No envía nada ni muestra emails (el log es público).
+        url, sb = supabase_url(), os.getenv("SUPABASE_SECRET_KEY", "").strip()
+        if not url or not sb:
+            print("Falta el secret SUPABASE_SECRET_KEY.")
+            sys.exit(1)
+        lista = leer_lista(url, sb)
+        if lista is None:
+            sys.exit(1)
+        print(f"La lista se lee bien: hoy el resumen le llegaría a {len(lista)} anotados.")
+        return
+
     clave, remitente = os.getenv("BREVO_API_KEY", "").strip(), os.getenv("RESUMEN_REMITENTE", "").strip()
     if not clave or not remitente:
         print("Resumen por email: faltan los secrets BREVO_API_KEY y RESUMEN_REMITENTE. No se envía nada.")
