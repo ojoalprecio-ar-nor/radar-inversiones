@@ -48,6 +48,26 @@ def cargar_json(p: Path, defecto):
         return defecto
 
 
+
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
+         "octubre", "noviembre", "diciembre"]
+TINTA, GRIS, BORDE, FONDO, ROJO, VERDE_CLARO = "#13201A", "#5F6B66", "#E3E8E5", "#F2F5F3", "#B3261E", "#E6F4EC"
+FUENTE = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+TIPS = [
+    ("Margen de seguridad", "Es cuánto más barato cotiza algo respecto de su valor justo. Cuanto más grande, más espacio para equivocarse en el cálculo sin perder."),
+    ("RSI", "Mide si un precio subió o bajó muy rápido. Debajo de 30 suele indicar que vendieron de más; arriba de 70, que compraron de más."),
+    ("Promedio de 200 días", "Es el precio promedio de los últimos 200 días hábiles. Cotizar debajo suele marcar una tendencia bajista o un momento de descuento."),
+    ("Comprar de a poco", "Dividir una compra en varias partes a lo largo de semanas baja el riesgo de entrar justo en un pico."),
+    ("Miedo y Codicia", "Cuando el índice está muy bajo, muchos venden por miedo. Históricamente, esos momentos coincidieron con precios más bajos que el promedio."),
+    ("Dividendo vs. su promedio", "Si una empresa paga hoy un dividendo más alto que su promedio de 5 años, puede ser que su precio esté bajo, o que el pago esté en riesgo. Conviene mirar las dos cosas."),
+    ("CEDEARs", "Permiten comprar acciones del exterior en pesos desde un broker argentino. Su precio sigue a la acción y al dólar CCL."),
+    ("Diversificar", "Repartir el dinero entre empresas, sectores y tipos de activo hace que un mal resultado no arruine todo el portafolio."),
+    ("Valor justo", "Valora lo estima combinando la fórmula de Graham y el flujo de caja descontado. Es una referencia, no un precio exacto."),
+    ("Múltiplo de Mayer", "Divide el precio de Bitcoin por su promedio de 200 días. Debajo de 1 históricamente fue zona de acumulación; arriba de 2,4, de euforia."),
+]
+
+
 def nf(v, dec=2):
     return f"{v:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -56,9 +76,13 @@ def usd(v):
     return "US$ " + nf(v)
 
 
-def pct(v):
-    color = VERDE if v >= 0 else "#B3261E"
-    return f'<span style="color:{color}">{"+" if v > 0 else ""}{nf(v)} %</span>'
+def pct(v, dec=2):
+    return f"{'+' if v > 0 else ''}{nf(v, dec)} %"
+
+
+def flecha(v):
+    color = VERDE if v >= 0 else ROJO
+    return f'<span style="color:{color};font-weight:600">{"▲" if v >= 0 else "▼"} {pct(v)}</span>'
 
 
 def corto(nombre, n=34):
@@ -81,15 +105,28 @@ def supabase_url():
     return m.group(1).rstrip("/") if m else None
 
 
-# ---------- Contenido ----------
+def animo(valor):
+    if valor <= 25:
+        return "Hay mucho miedo en el mercado. Históricamente, estos períodos coincidieron con precios bajos."
+    if valor <= 45:
+        return "El mercado está con miedo: suelen aparecer más oportunidades."
+    if valor <= 55:
+        return "El mercado está tranquilo."
+    if valor <= 75:
+        return "Hay optimismo en el mercado."
+    return "Hay euforia: históricamente, los precios están altos."
+
 
 def armar(d: dict) -> tuple[str, str, str]:
     """Devuelve (asunto, html, texto). El enlace de baja queda como {{BAJA}} para cambiarlo por persona."""
-    act = list(d.get("activos", {}).values())
+    e = html.escape
+    activos = d.get("activos", {})
+    act = list(activos.values())
     fecha = datetime.fromisoformat(d["actualizado"]).astimezone(TZ_AR).date()
     hoy = fecha.isoformat()
     sen = [s for s in d.get("senales", []) if s.get("fecha") == hoy]
-    entraron = [s for s in sen if s.get("tipo") == "compra"]
+    entraron = sorted([s for s in sen if s.get("tipo") == "compra"],
+                      key=lambda s: -((activos.get(s["tk"]) or {}).get("calidad") or 0))
     salieron = [s for s in sen if s.get("tipo") != "compra"]
     ok = [a for a in act if a.get("estado") not in (None, "sin_datos")]
     acc = [a for a in ok if a.get("clase") != "cripto"]
@@ -101,112 +138,221 @@ def armar(d: dict) -> tuple[str, str, str]:
     mer = {m["tk"]: m for m in d.get("mercados", [])}
     sitio = url_sitio()
     dia = fecha.strftime("%d/%m")
+    fecha_larga = f"{DIAS[fecha.weekday()].capitalize()} {fecha.day} de {MESES[fecha.month - 1]}"
 
-    if entraron:
-        asunto = f"Valora · {dia}: {len(entraron)} {'entró' if len(entraron) == 1 else 'entraron'} en zona de oportunidad"
+    # Asunto y titular
+    n = len(entraron)
+    if n:
+        asunto = f"🟢 {n} {'nueva oportunidad' if n == 1 else 'nuevas oportunidades'} hoy · Radar Valora {dia}"
+        titular = f"{n} {'acción entró' if n == 1 else 'acciones y ETFs entraron'} en zona de oportunidad"
     else:
-        asunto = f"Valora · {dia}: {len(baratas)} acciones y ETFs en zona de oportunidad"
+        asunto = f"Radar Valora {dia}: {len(baratas)} acciones y ETFs en zona de oportunidad"
+        titular = "Hoy no hubo entradas nuevas en zona de oportunidad"
+    if fng and fng["valor"] <= 25:
+        bajada = f"Con {fng['texto'].lower()} en el mercado ({fng['valor']}/100), el radar encuentra más precios bajos que lo habitual."
+    elif fng:
+        bajada = f"Ánimo del mercado: {fng['texto'].lower()} ({fng['valor']}/100). Esto es lo que cambió hoy."
+    else:
+        bajada = "Esto es lo que cambió hoy en el radar."
+    previa = f"{titular}. {len(baratas)} en total, más el ánimo del mercado y cripto."
 
-    e = html.escape
-    bloques, texto = [], [asunto, ""]
+    T = [f"VALORA · RADAR DIARIO · {fecha_larga}", "", titular + ".", bajada, ""]
+    B = []  # bloques de HTML
 
-    def h2(t):
-        return f'<h2 style="font-size:17px;margin:26px 0 8px;color:#111">{t}</h2>'
+    def seccion(titulo, sub=""):
+        s = f'<p style="margin:0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:{VERDE};font-weight:700">{e(titulo)}</p>'
+        if sub:
+            s += f'<p style="margin:4px 0 0;font-size:13px;color:{GRIS}">{sub}</p>'
+        return f'<tr><td style="padding:30px 28px 12px">{s}</td></tr>'
 
-    # Mercados y ánimo
-    fila = []
-    for tk in MERCADOS:
+    def fila(contenido, pad="0 28px"):
+        return f'<tr><td style="padding:{pad}">{contenido}</td></tr>'
+
+    # Cifras del día
+    def cifra(num, txt, color):
+        return (f'<td width="33%" valign="top" style="padding:4px"><table role="presentation" width="100%" style="background:{FONDO};border-radius:12px">'
+                f'<tr><td style="padding:14px 12px"><p style="margin:0;font-size:28px;font-weight:800;color:{color};line-height:1">{num}</p>'
+                f'<p style="margin:6px 0 0;font-size:12px;color:{GRIS};line-height:1.3">{txt}</p></td></tr></table></td>')
+    B.append(fila('<table role="presentation" width="100%" style="border-collapse:collapse;margin-top:-4px"><tr>'
+                  + cifra(n, "entraron hoy en oportunidad", VERDE)
+                  + cifra(len(baratas), f"en oportunidad de {len(acc)} analizadas", TINTA)
+                  + cifra(f"{len(cri_baja)}/{len(cri)}" if cri else "—", "cripto en zona baja", "#8A5A00")
+                  + "</tr></table>", "22px 24px 0"))
+    T += [f"- {n} entraron hoy en zona de oportunidad", f"- {len(baratas)} de {len(acc)} acciones y ETFs en oportunidad",
+          f"- {len(cri_baja)} de {len(cri)} cripto en zona baja", ""]
+
+    # Termómetro de Miedo y Codicia
+    if fng:
+        v = max(0, min(100, int(fng["valor"])))
+        tramos = [("#C0392B", "Miedo extremo"), ("#E67E22", "Miedo"), ("#C9B037", "Neutral"), ("#7DB843", "Codicia"), ("#1E8449", "Codicia extrema")]
+        barra = "".join(f'<td width="20%" style="background:{c};height:10px;font-size:0;line-height:0{";border-radius:6px 0 0 6px" if i == 0 else ";border-radius:0 6px 6px 0" if i == 4 else ""}">&nbsp;</td>'
+                        for i, (c, _) in enumerate(tramos))
+        izq = max(1, min(97, v))
+        marca = (f'<table role="presentation" width="100%" style="border-collapse:collapse"><tr><td width="{izq}%" style="font-size:0">&nbsp;</td>'
+                 f'<td style="font-size:14px;line-height:14px;color:{TINTA}">▼</td></tr></table>')
+        B.append(seccion("Ánimo del mercado"))
+        B.append(fila(f'<table role="presentation" width="100%" style="border:1px solid {BORDE};border-radius:14px"><tr><td style="padding:18px">'
+                      f'<table role="presentation" width="100%"><tr><td><p style="margin:0;font-size:13px;color:{GRIS}">Índice de Miedo y Codicia</p>'
+                      f'<p style="margin:2px 0 0;font-size:22px;font-weight:800;color:{TINTA}">{e(fng["texto"])}</p></td>'
+                      f'<td align="right" style="font-size:38px;font-weight:800;color:{TINTA}">{v}</td></tr></table>'
+                      f'<div style="margin-top:12px">{marca}</div><table role="presentation" width="100%" style="border-collapse:collapse"><tr>{barra}</tr></table>'
+                      f'<table role="presentation" width="100%" style="margin-top:4px"><tr><td style="font-size:11px;color:{GRIS}">Miedo extremo</td><td align="right" style="font-size:11px;color:{GRIS}">Codicia extrema</td></tr></table>'
+                      f'<p style="margin:12px 0 0;font-size:14px;color:{TINTA}">{e(animo(v))}</p></td></tr></table>'))
+        T += ["ÁNIMO DEL MERCADO", f"Miedo y Codicia: {v}/100 ({fng['texto']}). {animo(v)}", ""]
+
+    # Mercados
+    tiles = []
+    for tk in ["^GSPC", "^IXIC", "^DJI", "GC=F", "^TNX"]:
         m = mer.get(tk)
         if m and m.get("valor") is not None and m.get("ch") is not None:
-            fila.append(f'<td style="padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px">'
-                        f'{e(m["nombre"])}<br><b>{nf(m["valor"], 0 if m["valor"] > 1000 else 2)}</b> {pct(m["ch"])}</td>')
-            texto.append(f'{m["nombre"]}: {nf(m["valor"], 0 if m["valor"] > 1000 else 2)} ({"+" if m["ch"] > 0 else ""}{nf(m["ch"])} %)')
-    if fila:
-        bloques.append('<table role="presentation" cellspacing="6" style="border-collapse:separate;margin:0 -6px"><tr>'
-                       + "".join(fila[:3]) + "</tr>" + (f"<tr>{''.join(fila[3:])}</tr>" if len(fila) > 3 else "") + "</table>")
-    extra = []
+            val = nf(m["valor"], 2) + " %" if tk == "^TNX" else nf(m["valor"], 0 if m["valor"] > 1000 else 2)
+            nombre = "Tasa 10 años EE.UU." if tk == "^TNX" else m["nombre"]
+            tiles.append((nombre, val, flecha(m["ch"])))
+            T.append(f'{nombre}: {val} ({pct(m["ch"])})')
     if d.get("mep"):
-        extra.append(f"Dólar MEP $ {nf(d['mep'], 0)}")
-    if fng:
-        extra.append(f"Miedo y Codicia: {fng['valor']} ({e(fng['texto'])})")
-    if extra:
-        bloques.append(f'<p style="margin:10px 0 0;color:#444;font-size:14px">{" · ".join(extra)}</p>')
-        texto.append(" · ".join(extra))
-    texto.append("")
+        tiles.append(("Dólar MEP", "$ " + nf(d["mep"], 0), f'<span style="color:{GRIS}">en pesos</span>'))
+        T.append(f"Dólar MEP: $ {nf(d['mep'], 0)}")
+    if tiles:
+        B.append(seccion("Mercados"))
+        celdas = [f'<td width="50%" style="padding:4px"><table role="presentation" width="100%" style="border:1px solid {BORDE};border-radius:12px"><tr><td style="padding:12px 14px">'
+                  f'<p style="margin:0;font-size:12px;color:{GRIS}">{e(a)}</p><p style="margin:3px 0 0;font-size:18px;font-weight:700;color:{TINTA}">{b}</p>'
+                  f'<p style="margin:2px 0 0;font-size:13px">{c}</p></td></tr></table></td>' for a, b, c in tiles]
+        filas = "".join("<tr>" + "".join(celdas[i:i + 2]) + ("<td></td>" if len(celdas[i:i + 2]) == 1 else "") + "</tr>" for i in range(0, len(celdas), 2))
+        B.append(fila(f'<table role="presentation" width="100%" style="border-collapse:collapse">{filas}</table>', "0 24px"))
+        T.append("")
 
-    def lista(senales):
-        out = []
-        for s in senales[:8]:
-            z = f'<br><span style="color:#555;font-size:13px">{e(s["zona"])}</span>' if s.get("zona") else ""
-            out.append(f'<li style="margin:0 0 10px"><a href="{sitio}#{quote(s["tk"])}" style="color:#111;font-weight:600">{e(s["titulo"])}</a>'
-                       f'<br><span style="font-size:14px">{e(s["detalle"])}</span>{z}</li>')
-            texto.append(f'- {s["titulo"]}. {s["detalle"]}' + (f' {s["zona"]}' if s.get("zona") else ""))
-        if len(senales) > 8:
-            out.append(f'<li>Y {len(senales) - 8} más en el radar.</li>')
-            texto.append(f"Y {len(senales) - 8} más en el radar.")
-        return '<ul style="padding-left:18px;margin:0">' + "".join(out) + "</ul>"
+    # Nuevas oportunidades
+    def chip(t, fondo=VERDE_CLARO, color=VERDE):
+        return f'<span style="display:inline-block;background:{fondo};color:{color};font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;margin:6px 6px 0 0">{e(t)}</span>'
 
     if entraron:
-        bloques.append(h2("Entraron hoy en zona de oportunidad"))
-        texto.append("ENTRARON HOY EN ZONA DE OPORTUNIDAD")
-        bloques.append(lista(entraron))
-        texto.append("")
-    if salieron:
-        bloques.append(h2("Salieron o cambiaron"))
-        texto.append("SALIERON O CAMBIARON")
-        bloques.append(lista(salieron))
-        texto.append("")
-    if not sen:
-        bloques.append('<p style="margin:22px 0 0;font-size:14px">Hoy no hubo cambios: ninguna acción entró ni salió de zona de oportunidad.</p>')
-        texto += ["Hoy no hubo cambios: ninguna acción entró ni salió de zona de oportunidad.", ""]
+        B.append(seccion("Nuevas oportunidades de hoy", "Entraron hoy en zona de oportunidad. Ordenadas por calidad de la empresa."))
+        T.append("NUEVAS OPORTUNIDADES DE HOY")
+        for s in entraron[:6]:
+            a = activos.get(s["tk"]) or {}
+            motivos = "".join(chip(x.strip().rstrip(".")) for x in s.get("detalle", "").split(". ") if x.strip())
+            precio = f'<p style="margin:0;font-size:16px;font-weight:700;color:{TINTA}">{usd(a["precio"])}</p>' if a.get("precio") else ""
+            var = f'<p style="margin:2px 0 0;font-size:12px">{flecha(a["ch24"])}</p>' if a.get("ch24") is not None else ""
+            zona = (f'<p style="margin:12px 0 0;font-size:13px;color:{TINTA};background:{FONDO};border-radius:8px;padding:8px 10px">'
+                    f'<b>Zona de compra:</b> {e(s["zona"].replace("Comprar de a poco hasta ", "de a poco hasta "))}</p>') if s.get("zona") else ""
+            B.append(fila(
+                f'<table role="presentation" width="100%" style="border:1px solid {BORDE};border-radius:14px;margin-bottom:10px"><tr><td style="padding:16px">'
+                f'<table role="presentation" width="100%"><tr>'
+                f'<td width="52" valign="top"><div style="width:44px;height:44px;border-radius:12px;background:{VERDE};color:#fff;font-weight:800;font-size:12px;line-height:44px;text-align:center">{e(s["tk"].replace(".BA", "")[:5])}</div></td>'
+                f'<td valign="top" style="padding-left:6px"><p style="margin:0;font-size:16px;font-weight:700;color:{TINTA}">{e(s["tk"])}</p>'
+                f'<p style="margin:2px 0 0;font-size:13px;color:{GRIS}">{e(corto(a.get("nombre"), 30))}</p></td>'
+                f'<td align="right" valign="top">{precio}{var}</td></tr></table>'
+                f'<div>{motivos}</div>{zona}'
+                f'<p style="margin:12px 0 0"><a href="{sitio}#{quote(s["tk"])}" style="color:{VERDE};font-weight:700;font-size:14px;text-decoration:none">Ver el análisis completo →</a></p>'
+                f'</td></tr></table>'))
+            T.append(f'- {s["tk"]} ({corto(a.get("nombre"))}): {s.get("detalle", "")}' + (f' {s["zona"]}' if s.get("zona") else ""))
+        if len(entraron) > 6:
+            otros = ", ".join(s["tk"] for s in entraron[6:])
+            B.append(fila(f'<p style="margin:2px 0 0;font-size:13px;color:{GRIS}">También entraron: {e(otros)}.</p>'))
+            T.append(f"También entraron: {otros}.")
+        T.append("")
 
+    # Ranking
     if baratas:
-        bloques.append(h2("Las mejores oportunidades del radar"))
-        texto.append("LAS MEJORES OPORTUNIDADES DEL RADAR")
+        B.append(seccion("Ranking del radar", "Las 5 mejores oportunidades por calidad y descuento."))
+        T.append("RANKING DEL RADAR")
         filas = []
-        for a in baratas[:5]:
-            m = f'{nf(a["margen"], 0)} % debajo' if a.get("margen") is not None and a["margen"] > 0 else "—"
-            filas.append(f'<tr><td style="padding:6px 8px 6px 0;border-bottom:1px solid #eee"><a href="{sitio}#{quote(a["tk"])}" style="color:#111;font-weight:600">{e(a["tk"])}</a>'
-                         f'<br><span style="font-size:12px;color:#666">{e(corto(a.get("nombre")))}</span></td>'
-                         f'<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">{usd(a["precio"])}</td>'
-                         f'<td style="padding:6px 0 6px 8px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap;color:{VERDE}">{m}</td></tr>')
-            texto.append(f'- {a["tk"]} ({corto(a.get("nombre"))}): {usd(a["precio"])}, {m} de su valor justo')
-        bloques.append('<table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">'
-                       '<tr><th align="left" style="font-size:12px;color:#666;font-weight:500;padding-bottom:4px">Activo</th>'
-                       '<th align="right" style="font-size:12px;color:#666;font-weight:500">Precio</th>'
-                       '<th align="right" style="font-size:12px;color:#666;font-weight:500">Valor justo</th></tr>'
-                       + "".join(filas) + "</table>")
-        bloques.append(f'<p style="font-size:13px;color:#555;margin:8px 0 0">En total {len(baratas)} de {len(acc)} acciones y ETFs están en zona de oportunidad.</p>')
-        texto += [f"En total {len(baratas)} de {len(acc)} acciones y ETFs están en zona de oportunidad.", ""]
+        for i, a in enumerate(baratas[:5], 1):
+            cal = int(a.get("calidad") or 0)
+            m = a.get("margen")
+            desc = f"-{nf(m, 0)} %" if m is not None and m > 0 else "—"
+            filas.append(
+                f'<tr><td style="padding:12px 0;border-bottom:1px solid {BORDE};width:28px;font-size:15px;font-weight:800;color:{GRIS}">{i}</td>'
+                f'<td style="padding:12px 6px;border-bottom:1px solid {BORDE}"><a href="{sitio}#{quote(a["tk"])}" style="color:{TINTA};font-weight:700;text-decoration:none;font-size:15px">{e(a["tk"])}</a>'
+                f'<br><span style="font-size:12px;color:{GRIS}">{e(corto(a.get("nombre"), 26))}</span>'
+                f'<table role="presentation" width="110" style="border-collapse:collapse;margin-top:6px"><tr><td width="{max(cal, 2)}%" style="background:{VERDE};height:4px;font-size:0;border-radius:4px">&nbsp;</td><td style="background:{BORDE};height:4px;font-size:0">&nbsp;</td></tr></table>'
+                f'<span style="font-size:11px;color:{GRIS}">Calidad {cal}/100</span></td>'
+                f'<td align="right" style="padding:12px 0;border-bottom:1px solid {BORDE};white-space:nowrap"><span style="font-size:14px;font-weight:700;color:{TINTA}">{usd(a["precio"])}</span><br>'
+                f'<span style="display:inline-block;margin-top:4px;background:{VERDE_CLARO};color:{VERDE};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{desc} vs. valor justo</span></td></tr>')
+            T.append(f'{i}. {a["tk"]} ({corto(a.get("nombre"))}): {usd(a["precio"])}, {desc} vs. valor justo, calidad {cal}/100')
+        B.append(fila(f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(filas)}</table>'))
+        T.append("")
 
+    # Salieron
+    if salieron:
+        B.append(seccion("Salieron de oportunidad"))
+        T.append("SALIERON DE OPORTUNIDAD")
+        items = "".join(f'<p style="margin:0 0 8px;font-size:14px;color:{TINTA}"><b>{e(s["tk"])}</b> <span style="color:{GRIS}">· {e(s.get("detalle", ""))}</span></p>' for s in salieron[:8])
+        B.append(fila(items))
+        T += [f'- {s["tk"]}: {s.get("detalle", "")}' for s in salieron[:8]] + [""]
+
+    # Cripto
+    btc = activos.get("BTC")
     if cri:
-        nombres = ", ".join(e(a["tk"]) for a in cri_baja[:6])
-        frase = f"{len(cri_baja)} de {len(cri)} en zona baja" + (f": {nombres}" if cri_baja else "")
-        frase += f" y {len(cri_baja) - 6} más." if len(cri_baja) > 6 else "."
-        bloques.append(h2("Cripto"))
-        bloques.append(f'<p style="margin:0;font-size:14px">{frase}</p>')
-        texto += ["CRIPTO", html.unescape(frase), ""]
+        B.append(seccion("Cripto"))
+        T.append("CRIPTO")
+        if btc and btc.get("precio"):
+            est = {"acumulacion": "Zona baja", "euforia": "Euforia", "neutral": "Neutral"}.get(btc.get("estado"), "—")
+            datos = []
+            if btc.get("ch7") is not None:
+                datos.append(("7 días", pct(btc["ch7"], 1)))
+            if btc.get("mayer") is not None:
+                datos.append(("Mayer", nf(btc["mayer"], 2)))
+            if btc.get("caida_ath") is not None:
+                datos.append(("Desde el máximo", pct(btc["caida_ath"], 0)))
+            celdas = "".join(f'<td style="padding-right:16px"><p style="margin:0;font-size:11px;color:#C9D3CE">{e(k)}</p><p style="margin:2px 0 0;font-size:14px;font-weight:700;color:#fff">{e(v)}</p></td>' for k, v in datos)
+            var = f' <span style="font-size:13px;color:{"#7EE2A8" if (btc.get("ch24") or 0) >= 0 else "#FF9A8F"}">{pct(btc["ch24"])} hoy</span>' if btc.get("ch24") is not None else ""
+            B.append(fila(f'<table role="presentation" width="100%" style="background:{TINTA};border-radius:14px"><tr><td style="padding:18px">'
+                          f'<table role="presentation" width="100%"><tr><td><p style="margin:0;font-size:13px;color:#C9D3CE">Bitcoin</p>'
+                          f'<p style="margin:2px 0 0;font-size:24px;font-weight:800;color:#fff">{usd(btc["precio"])}{var}</p></td>'
+                          f'<td align="right" valign="top"><span style="display:inline-block;background:#F5B700;color:{TINTA};font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px">{e(est)}</span></td></tr></table>'
+                          f'<table role="presentation" style="margin-top:12px"><tr>{celdas}</tr></table></td></tr></table>'))
+            T.append(f"Bitcoin: {usd(btc['precio'])} · {est} · " + " · ".join(f"{k} {v}" for k, v in datos))
+        if cri_baja:
+            fichas = "".join(chip(a["tk"], "#FFF4D6", "#8A5A00") for a in cri_baja[:12])
+            mas = f' <span style="font-size:12px;color:{GRIS}">y {len(cri_baja) - 12} más</span>' if len(cri_baja) > 12 else ""
+            B.append(fila(f'<p style="margin:14px 0 0;font-size:14px;color:{TINTA}"><b>{len(cri_baja)} de {len(cri)}</b> en zona baja:</p><div>{fichas}{mas}</div>'))
+            T.append(f"{len(cri_baja)} de {len(cri)} en zona baja: " + ", ".join(a["tk"] for a in cri_baja[:12]))
+        T.append("")
 
-    bloques.append(f'<p style="margin:28px 0 0"><a href="{sitio}" style="background:{VERDE};color:#fff;text-decoration:none;'
-                   f'padding:12px 20px;border-radius:10px;font-weight:600;display:inline-block">Abrir el radar</a></p>')
-    texto += [f"Abrir el radar: {sitio}", ""]
+    # Para aprender
+    tit, tip = TIPS[fecha.toordinal() % len(TIPS)]
+    B.append(fila(f'<table role="presentation" width="100%" style="background:#FFF8E6;border-radius:14px"><tr><td style="padding:16px 18px">'
+                  f'<p style="margin:0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#8A5A00;font-weight:700">💡 Para aprender · {e(tit)}</p>'
+                  f'<p style="margin:6px 0 0;font-size:14px;color:{TINTA}">{e(tip)}</p></td></tr></table>', "30px 28px 0"))
+    T += [f"PARA APRENDER · {tit}", tip, ""]
 
-    pie = ("Guía orientativa con datos públicos, no es asesoramiento financiero: cada persona decide qué hacer con su dinero. "
+    # Llamado a la acción y Premium
+    B.append(fila(f'<table role="presentation" width="100%"><tr><td align="center">'
+                  f'<a href="{sitio}" style="display:inline-block;background:{VERDE};color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:15px 28px;border-radius:12px">Ver el radar completo</a>'
+                  f'<p style="margin:12px 0 0;font-size:13px"><a href="{sitio}calculadoras/" style="color:{VERDE};text-decoration:none;font-weight:600">Calculadoras gratis</a>'
+                  f' <span style="color:{BORDE}">|</span> <a href="{sitio}#portafolios" style="color:{VERDE};text-decoration:none;font-weight:600">Portafolios modelo</a></p>'
+                  f'</td></tr></table>', "30px 28px 0"))
+    B.append(fila(f'<table role="presentation" width="100%" style="border:2px dashed {VERDE};border-radius:14px"><tr><td style="padding:16px 18px">'
+                  f'<p style="margin:0;font-size:15px;font-weight:800;color:{TINTA}">Próximamente: Valora Premium</p>'
+                  f'<p style="margin:4px 0 0;font-size:14px;color:{GRIS}">Avisos solo de las acciones, CEDEARs y cripto que vos seguís: cuando entran o salen de oportunidad y cuando cambia su dividendo.</p>'
+                  f'<p style="margin:10px 0 0"><a href="{sitio}#premium" style="color:{VERDE};font-weight:700;font-size:14px;text-decoration:none">Quiero enterarme cuando abra →</a></p>'
+                  f'</td></tr></table>', "24px 28px 0"))
+    T += [f"Ver el radar completo: {sitio}", f"Valora Premium, próximamente: {sitio}#premium", ""]
+
+    pie = ("Guía orientativa con datos públicos. No es asesoramiento financiero: cada persona decide qué hacer con su dinero. "
            "Te llega porque te anotaste al resumen gratis en Valora.")
     cuerpo = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(asunto)}</title></head>
-<body style="margin:0;background:#f4f5f4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#222;line-height:1.45">
-<div style="display:none;max-height:0;overflow:hidden">{e(asunto)}</div>
-<table role="presentation" width="100%" style="background:#f4f5f4"><tr><td align="center" style="padding:16px 8px">
-<table role="presentation" width="100%" style="max-width:600px;background:#fff;border-radius:14px"><tr><td style="padding:22px 20px">
-<p style="margin:0 0 4px;font-weight:700;font-size:20px;color:{VERDE}">Valora</p>
-<p style="margin:0 0 16px;color:#666;font-size:13px">Radar del {dia}</p>
-{''.join(bloques)}
-<p style="margin:30px 0 0;font-size:12px;color:#777">{pie}<br>
-<a href="{{{{BAJA}}}}" style="color:#777">Darme de baja</a></p>
-</td></tr></table></td></tr></table></body></html>"""
-    texto += [pie, "Darme de baja: {{BAJA}}"]
-    return asunto, cuerpo, "\n".join(texto)
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{e(asunto)}</title></head>
+<body style="margin:0;padding:0;background:#E9EEEB;font-family:{FUENTE};color:{TINTA};line-height:1.45">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{e(previa)}</div>
+<table role="presentation" width="100%" style="background:#E9EEEB"><tr><td align="center" style="padding:18px 8px">
+<table role="presentation" width="100%" style="max-width:600px;background:#fff;border-radius:18px;overflow:hidden;border-collapse:separate">
+<tr><td style="background:{VERDE};background-image:linear-gradient(135deg,#0E7A4E,#0A5C3B);padding:22px 28px 26px">
+<table role="presentation" width="100%"><tr>
+<td><table role="presentation"><tr><td style="width:34px;height:34px;background:#fff;border-radius:9px;text-align:center;font-weight:900;font-size:19px;color:{VERDE};line-height:34px">V</td>
+<td style="padding-left:10px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.3px">Valora</td></tr></table></td>
+<td align="right" style="font-size:12px;color:#CFEBDD;font-weight:600;letter-spacing:1px;text-transform:uppercase">Radar diario</td></tr></table>
+<p style="margin:22px 0 0;font-size:13px;color:#CFEBDD;font-weight:600">{e(fecha_larga)}</p>
+<p style="margin:6px 0 0;font-size:26px;line-height:1.2;font-weight:800;color:#fff">{e(titular)}</p>
+<p style="margin:10px 0 0;font-size:15px;color:#E3F3EA">{e(bajada)}</p>
+</td></tr>
+{''.join(B)}
+<tr><td style="padding:30px 28px 26px"><p style="margin:0;padding-top:18px;border-top:1px solid {BORDE};font-size:12px;color:{GRIS}">{pie}<br><br>
+<a href="{{{{BAJA}}}}" style="color:{GRIS}">Darme de baja</a> · <a href="{sitio}" style="color:{GRIS}">Valora</a></p></td></tr>
+</table></td></tr></table></body></html>"""
+    T += [pie, "Darme de baja: {{BAJA}}"]
+    return asunto, cuerpo, "\n".join(T)
 
 
 # ---------- Lista ----------
@@ -279,7 +425,7 @@ def main():
     if modo == "vista":
         # Versión web del último resumen (docs/resumen/): sirve de ejemplo y para quien quiera verlo sin anotarse.
         web = (cuerpo.replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"')
-               .replace('href="{{BAJA}}" style="color:#777">Darme de baja', f'href="{sitio}#premium" style="color:#777">Recibirlo gratis por email')
+               .replace('href="{{BAJA}}" style="color:#5F6B66">Darme de baja', f'href="{sitio}#premium" style="color:#0E7A4E;font-weight:700">Recibirlo gratis por email')
                .replace("Te llega porque te anotaste al resumen gratis en Valora.", "Así se ve el resumen diario por email."))
         WEB.parent.mkdir(parents=True, exist_ok=True)
         WEB.write_text(web, encoding="utf-8")
