@@ -98,7 +98,7 @@ En `CARTERA_JSON` las cripto se cargan con su símbolo y la cantidad de monedas:
 
 ## Resumen por email y Premium (`docs/sitio.js`)
 La página **Avisos por email** (`#premium`) ofrece el resumen diario gratis por email y la lista de espera de Premium.
-Todavía no se envían mails ni se cobra nada: solo se juntan los anotados.
+Los anotados se guardan en la tabla `lista_espera` de Supabase. Premium todavía no cobra nada.
 
 - `listaEspera`: ponelo en `true` después de crear la tabla de abajo. En `false` el formulario se ve pero no envía.
 
@@ -120,6 +120,66 @@ grant insert on public.lista_espera to anon, authenticated;
 
 Los anotados se ven en **Table Editor → lista_espera** (`resumen` = quiere el resumen gratis, `premium` = quiere el aviso de Premium).
 Nadie puede leerlos desde la página: solo anotarse.
+
+### Envío del resumen por email (`radar/resumen_email.py`)
+Después de cada corrida del radar se arma el resumen del día con datos públicos (nunca tu cartera):
+lo que entró y salió de zona de oportunidad, las 5 mejores oportunidades, cripto y el ánimo del mercado.
+Se publica en `docs/resumen/` (versión web) y, si está activado, se manda por email con
+[Brevo](https://www.brevo.com/) (plan gratis: hasta 300 mails por día). Cada email trae un enlace para darse de baja
+que funciona solo (página `docs/baja/`).
+
+**1. Baja (una sola vez).** En Supabase → **SQL Editor** pegá y ejecutá:
+
+```sql
+alter table public.lista_espera add column if not exists token_baja uuid not null default gen_random_uuid();
+alter table public.lista_espera add column if not exists baja timestamptz;
+create unique index if not exists lista_espera_token_baja_idx on public.lista_espera (token_baja);
+grant select on public.lista_espera to service_role;
+
+create or replace function public.dar_de_baja(t uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  correo text;
+begin
+  select lower(email) into correo from public.lista_espera where token_baja = t;
+  if correo is null then
+    return false;
+  end if;
+  update public.lista_espera
+     set resumen = false, baja = coalesce(baja, now())
+   where lower(email) = correo;
+  return true;
+end;
+$$;
+revoke execute on function public.dar_de_baja(uuid) from public, anon, authenticated;
+grant execute on function public.dar_de_baja(uuid) to anon, authenticated;
+```
+
+La función solo da de baja a quien tenga el enlace de su propio email; no deja leer la lista.
+Si alguien se da de baja y después se anota de nuevo, vuelve a recibirlo.
+
+**2. Brevo.** Creá la cuenta gratis y, en **Senders**, agregá y verificá el email que va a figurar como remitente
+(conviene uno creado para Valora, sin tu nombre). Sin dominio propio, Brevo cambia el dominio del remitente por uno suyo;
+el nombre que se ve es "Valora". En **SMTP & API → API Keys** generá una clave.
+
+**3. Secrets en GitHub** (Settings → Secrets and variables → Actions):
+
+| Nombre | Valor |
+|---|---|
+| `BREVO_API_KEY` | la clave de API de Brevo |
+| `RESUMEN_REMITENTE` | el email verificado en Brevo |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → clave secreta (`sb_secret_...`, o la `service_role`). Solo vive acá, nunca en la página. |
+| `RESUMEN_PRUEBA` | tu email, para recibir los ejemplos |
+
+**4. Prueba.** Actions → **Resumen por email (prueba)** → **Run workflow**: te llega un ejemplo solo a `RESUMEN_PRUEBA`.
+
+**5. Activar.** En `config.json` → `resumen_email.enviar_a_lista` en `true`. Desde la próxima corrida del radar
+se manda a los anotados con `resumen` en `true`, una vez por día (queda registrado en `radar/resumen_enviado.json`).
+Se saltean direcciones de prueba como `@example.com`. Sin los secrets, el paso no manda nada y lo dice en el log.
 
 ## Criterio de oportunidad
 Con `reglas.exigir_margen` en `true` (en `config.json`), una acción es **oportunidad** si cotiza `margen_min` % o más

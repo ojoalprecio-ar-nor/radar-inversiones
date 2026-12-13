@@ -2181,5 +2181,9 @@
    "nexo"
   ],
   "_nota": "El top se arma solo cada día por capitalización, sin stablecoins. En extra van los id de CoinGecko que quieras sumar (ej. nexo)."
+ },
+ "resumen_email": {
+  "enviar_a_lista": false,
+  "maximo_diario": 290
  }
 }

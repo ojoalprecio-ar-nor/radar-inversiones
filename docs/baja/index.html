@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darte de baja del resumen | Valora</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7A4E'/%3E%3Cpath d='M8 11l8 12 8-12' stroke='%23fff' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="stylesheet" href="../calculadoras/calc.css">
+<style>.baja{max-width:520px}.baja button{background:#0E7A4E;color:#fff;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer}.baja button[disabled]{opacity:.6;cursor:default}#msg{margin-top:14px}</style>
+</head><body>
+<header><div class="wrap"><a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E7A4E"/><path d="M8 11l8 12 8-12" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Valora</a>
+<nav><a href="../calculadoras/">Calculadoras</a><a href="../">Radar de inversiones</a></nav></div></header>
+<main class="wrap"><div class="baja"><h1>Dejar de recibir el resumen</h1>
+<p class="lead" id="txt">Tocá el botón y no te mandamos más el resumen diario por email.</p>
+<button id="b" type="button">Darme de baja</button>
+<p id="msg" role="status"></p></div></main>
+<footer class="wrap">Valora · Herramientas de cálculo y seguimiento con datos públicos. No dan recomendaciones de inversión ni asesoramiento financiero.</footer>
+<script src="../sitio.js"></script>
+<script>
+const t=new URLSearchParams(location.search).get('t')||'',b=document.getElementById('b'),msg=document.getElementById('msg');
+const valido=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t);
+if(!valido){b.disabled=true;msg.textContent=t==='prueba'?'Este es el enlace de un email de prueba: en los envíos reales funciona.':'Este enlace está incompleto. Abrilo desde el botón "Darme de baja" del último email.'}
+b.addEventListener('click',async()=>{
+  const S=window.VALORA_SITIO||{};b.disabled=true;b.textContent='Un momento…';msg.textContent='';
+  try{
+    const r=await fetch(S.supabaseUrl+'/rest/v1/rpc/dar_de_baja',{method:'POST',headers:{'apikey':S.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify({t})});
+    if(!r.ok)throw new Error(r.status);
+    const ok=await r.json();
+    if(ok){b.textContent='Listo';document.getElementById('txt').textContent='Listo, te diste de baja. No te vamos a mandar más el resumen.';msg.innerHTML='Si cambiás de idea, podés <a href="../#premium">anotarte de nuevo</a>.'}
+    else{b.textContent='Darme de baja';msg.textContent='No encontramos este enlace. Puede que ya te hayas dado de baja.'}
+  }catch(e){b.disabled=false;b.textContent='Darme de baja';msg.textContent='No se pudo completar. Probá de nuevo en un rato.'}
+});
+</script>
+</body></html>

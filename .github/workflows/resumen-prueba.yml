@@ -1,0 +1,24 @@
+name: Resumen por email (prueba)
+# Manda un ejemplo del resumen solo a tu email (secret RESUMEN_PRUEBA). No toca la lista ni el radar.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install requests
+      - name: Mandar el ejemplo
+        env:
+          MODO: prueba
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          RESUMEN_REMITENTE: ${{ secrets.RESUMEN_REMITENTE }}
+          RESUMEN_PRUEBA: ${{ secrets.RESUMEN_PRUEBA }}
+        run: python radar/resumen_email.py
