@@ -144,7 +144,7 @@ def armar(d: dict) -> tuple[str, str, str]:
     n = len(entraron)
     if n:
         asunto = f"🟢 {n} {'nueva oportunidad' if n == 1 else 'nuevas oportunidades'} hoy · Radar Valora {dia}"
-        titular = f"{n} {'acción entró' if n == 1 else 'acciones y ETFs entraron'} en zona de oportunidad"
+        titular = f"{n} {'activo entró' if n == 1 else 'activos entraron'} hoy en zona de oportunidad"
     else:
         asunto = f"Radar Valora {dia}: {len(baratas)} acciones y ETFs en zona de oportunidad"
         titular = "Hoy no hubo entradas nuevas en zona de oportunidad"
