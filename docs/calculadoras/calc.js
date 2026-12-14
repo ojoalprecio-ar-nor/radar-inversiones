@@ -26,3 +26,30 @@ document.addEventListener('input',e=>{if(e.target.closest('.calc'))correr()});
 document.addEventListener('change',e=>{if(e.target.closest('.calc'))correr()});
 document.addEventListener('DOMContentLoaded',async()=>{correr();if(window.INIT){try{await window.INIT()}catch(e){}correr()}});
 })();
+
+/* Anotarse al resumen diario sin salir de la calculadora (misma tabla lista_espera que la página principal). */
+(function(){
+async function anotar(ev){
+  ev.preventDefault();
+  const f=ev.target,inp=f.querySelector('input'),b=f.querySelector('button'),msg=f.parentElement.querySelector('.anotar-msg'),SIT=window.VALORA_SITIO||{};
+  const email=inp.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg.textContent='Revisá el email: parece incompleto.';inp.focus();return}
+  if(!SIT.listaEspera||!SIT.supabaseUrl){msg.textContent='No pudimos anotarte ahora. Probá de nuevo en un rato.';return}
+  b.disabled=true;b.textContent='Anotando…';
+  try{
+    if(!window.supabase)await new Promise((ok,mal)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=ok;s.onerror=mal;document.head.appendChild(s)});
+    const sb=window.supabase.createClient(SIT.supabaseUrl,SIT.supabaseKey,{auth:{persistSession:false}});
+    const {error}=await sb.from('lista_espera').insert({email:email.slice(0,200),sigue:null,resumen:true,premium:false});
+    if(error)throw error;
+    f.reset();b.textContent='¡Listo, quedaste anotado!';msg.textContent='Te llega desde el próximo día hábil. Revisá también la carpeta de spam la primera vez.';
+  }catch(e){b.disabled=false;b.textContent='Anotarme gratis';msg.textContent='No pudimos anotarte ahora. Probá de nuevo en un rato.'}
+}
+document.addEventListener('submit',e=>{if(e.target.classList.contains('anotar'))anotar(e)});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copiar]');if(!b)return;
+  const u=b.dataset.copiar;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:document.title,url:u})}catch(_){}return}
+  try{await navigator.clipboard.writeText(u);b.textContent='¡Enlace copiado!'}catch(_){prompt('Copiá este enlace:',u)}
+  setTimeout(()=>b.textContent='Copiar enlace',2500);
+});
+})();

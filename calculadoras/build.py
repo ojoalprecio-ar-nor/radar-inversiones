@@ -26,6 +26,20 @@ ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0
 e = html.escape
 
 
+FORM = """<div class="cta cta-form" id="anotarme"><span><b>Resumen diario gratis por email</b><br>Cada día hábil a la mañana: qué acciones y ETFs entraron o salieron de oportunidad en el radar de Valora y cómo está el ánimo del mercado.</span>
+<form class="anotar" novalidate><input type="email" autocomplete="email" maxlength="200" placeholder="tu@email.com" aria-label="Tu email" required><button>Anotarme gratis</button></form>
+<small class="anotar-msg" aria-live="polite">Usamos tu email solo para este envío. Te das de baja con un clic.</small></div>"""
+
+
+def compartir(titulo, url):
+    """Botones para mandar la calculadora por WhatsApp o copiar el enlace."""
+    from urllib.parse import quote
+    txt = quote(f"{titulo} (gratis): {url}")
+    return (f'<div class="compartir"><span>¿Le sirve a alguien más?</span>'
+            f'<a class="btn-comp wa" href="https://wa.me/?text={txt}" target="_blank" rel="noopener">Enviar por WhatsApp</a>'
+            f'<button type="button" class="btn-comp" data-copiar="{url}">Copiar enlace</button></div>')
+
+
 def head(title, desc, url, depth, extra=""):
     root = "../" * depth          # hasta la raíz de Valora
     cal = "../" * (depth - 1) or "./"  # hasta /calculadoras/
@@ -84,14 +98,15 @@ def pagina(c):
     return (head(c["title"], c["desc"], url, 2, ld)
             + f"""<main class="wrap">
 <div><div class="crumb"><a href="../">Calculadoras</a> › {'' if c['slug'] in GLOBAL else 'Argentina › '}{e(cat)}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p></div>
-<section class="card"><div class="calc">{''.join(campo(f) for f in c['fields'])}</div><div class="res" id="res" aria-live="polite"></div></section>
+<section class="card"><div class="calc">{''.join(campo(f) for f in c['fields'])}</div><div class="res" id="res" aria-live="polite"></div>{compartir(c['h1'], url)}</section>
+{FORM}
 <section class="txt">{c['body']}</section>
 <section><h2>Preguntas frecuentes</h2>{faqs}</section>
-<div class="cta"><span><b>Resumen diario gratis por email</b><br>Cada día hábil, qué acciones y ETFs entraron o salieron de oportunidad en el radar de Valora. Empieza muy pronto: anotate y te llega desde el primer envío.</span><a href="../../#premium">Anotarme</a></div>
 <div class="cta"><span><b>Llevá el control de tus finanzas</b><br>En Mis Finanzas registrás ingresos, gastos, ahorro y tu portafolio, con límites y gráficos que se actualizan solos.</span><a href="../../app/">Abrir Mis Finanzas</a></div>
 <div class="cta"><span><b>Seguí tus inversiones</b><br>Valora muestra valor justo, oportunidades según indicadores y dividendos de más de 500 activos. Es seguimiento, no recomendación.</span><a href="../../">Ver Valora</a></div>
 <section><h2>Otras calculadoras</h2><div class="rel">{rel}</div></section>
 </main>
+<script src="../../sitio.js"></script>
 <script src="../calc.js"></script>
 <script>
 {('window.INIT=async function(){' + c['init'] + '};') if c.get('init') else ''}
@@ -113,9 +128,9 @@ def indice():
     return (head("Calculadoras financieras gratis", "Calculadoras financieras gratis: interés compuesto, libertad financiera, meta de ahorro y rendimiento real para cualquier país, y para Argentina plazo fijo, dólar, inflación, aguinaldo, sueldo neto, cuotas o contado, préstamos, interés compuesto, dividendos y más. Datos actualizados.", url, 1)
             + f"""<main class="wrap"><div><h1>Calculadoras financieras</h1><p class="lead">Gratis y sin registrarte. Las primeras sirven en cualquier país; abajo están las de Argentina, con datos que se actualizan solos.</p></div>
 {grupos}
-<div class="cta"><span><b>Resumen diario gratis por email</b><br>Cada día hábil, qué acciones y ETFs entraron o salieron de oportunidad en el radar de Valora. Empieza muy pronto: anotate y te llega desde el primer envío.</span><a href="../#premium">Anotarme</a></div>
+{FORM}
 <div class="cta"><span><b>Mis Finanzas</b><br>Control de ingresos, gastos, ahorro, fondo de emergencia y portafolio en un solo lugar.</span><a href="../app/">Abrir Mis Finanzas</a></div>
-<div class="cta"><span><b>Valora</b><br>Seguimiento de acciones, CEDEARs, ETFs y cripto: valor justo, oportunidades según indicadores y dividendos.</span><a href="../">Abrir Valora</a></div></main>""" + pie())
+<div class="cta"><span><b>Valora</b><br>Seguimiento de acciones, CEDEARs, ETFs y cripto: valor justo, oportunidades según indicadores y dividendos.</span><a href="../">Abrir Valora</a></div></main>\n<script src="../sitio.js"></script>\n<script src="calc.js"></script>""" + pie())
 
 
 def no_encontrada():

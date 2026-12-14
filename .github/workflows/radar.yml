@@ -43,6 +43,11 @@ jobs:
         if: always()
         run: python calculadoras/build.py || echo "No se pudieron regenerar las calculadoras"
 
+      - name: Post del día para redes
+        # Deja docs/social/radar-hoy.png y radar-hoy.txt listos para subir. No publica nada.
+        if: always()
+        run: python radar/post_social.py || echo "No se pudo armar el post del día"
+
       - name: Resumen por email
         # Arma la versión web del resumen (docs/resumen/) y lo manda a los anotados si está activado.
         # Sin los secrets no manda nada. Si falla, no frena el radar.
@@ -60,5 +65,5 @@ jobs:
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add docs/data.json docs/fichas docs/calculadoras docs/sitemap.xml docs/404.html calculadoras/lastmod.json docs/resumen radar/resumen_enviado.json
+          git add docs/data.json docs/fichas docs/calculadoras docs/sitemap.xml docs/404.html calculadoras/lastmod.json docs/resumen docs/social radar/resumen_enviado.json
           git diff --cached --quiet || (git commit -m "Datos del $(date -u +%F)" && (git push || (git pull --rebase && git push)))
