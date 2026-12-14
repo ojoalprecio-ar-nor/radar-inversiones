@@ -323,20 +323,14 @@ let loginMode='entrar';
 function renderLogin(msg){
   document.getElementById('top').innerHTML='';document.getElementById('tabs').innerHTML='';
   document.getElementById('app').className='wrap';
-  document.getElementById('app').innerHTML=`<div class="login"><div><a href="../" style="font-size:13px;font-weight:600">← Volver a Valora</a><h1 style="margin-top:8px">Mis Finanzas</h1><small>Tu plata, tus deudas y tus inversiones en un solo lugar. Gratis.</small></div>
-    <div class="card"><b>Para qué sirve</b><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px">
-      <li>Anotás ingresos, gastos, deudas y ahorro de cada mes.</li>
-      <li>Ponés límites (por ejemplo, gastos hasta 50 % del ingreso) y ves si te pasás.</li>
-      <li>Seguís tu portafolio con los precios y el valor justo del radar.</li>
-      <li>Ves gráficos del año y los próximos 6 meses.</li></ul>
-      <small>La cuenta (email y contraseña) es solo para guardar tus datos y verlos desde el celular o la compu.</small></div>
+  document.getElementById('app').innerHTML=`<div class="login"><div><h1>Mis Finanzas</h1><small>Tu plata, tus deudas y tus inversiones en un solo lugar.</small></div>
     <form class="card" id="f-login"><b>${loginMode==='entrar'?'Iniciar sesión':'Crear cuenta'}</b>
       <label class="field">Email<input id="lg-mail" type="email" autocomplete="email" required></label>
       <label class="field">Contraseña<input id="lg-pass" type="password" autocomplete="${loginMode==='entrar'?'current-password':'new-password'}" minlength="8" required></label>
       ${msg?`<div class="hint">${esc(msg)}</div>`:''}
       <button class="btn full">${loginMode==='entrar'?'Entrar':'Crear cuenta'}</button>
       <button type="button" class="btn ghost" data-act="loginmode">${loginMode==='entrar'?'No tengo cuenta: crear una':'Ya tengo cuenta: entrar'}</button></form>
-    <p class="note">Tus datos se guardan en una base privada: solo vos los podés ver. No se usan para nada más. Las calculadoras y el radar se usan sin cuenta.</p></div>`;
+    <p class="note">Tus datos se guardan en una base privada: solo vos los podés ver.</p></div>`;
 }
 /* ---------- cálculos ---------- */
 const movsOf=m=>(S.months[m]&&S.months[m].movs)||[];
@@ -625,7 +619,7 @@ function vPat(){
     ${mt.obj?`<div class="bar"><i style="width:${pp*100}%;background:var(--save)"></i></div>`:''}
     <small><b class="num" style="color:var(--ink)">${money(a)}</b>${mt.obj?' de '+money(mt.obj):''}${mt.fuente==='usdt'&&typeof valorEstables==='function'?` · <b class="num" style="color:var(--ink)">${valorEstables().toLocaleString('es-AR',{maximumFractionDigits:2})} USDT</b>${mt.obj?' de '+Math.round(mt.obj/S.cfg.tc.usdt).toLocaleString('es-AR')+' USDT':''}`:''}</small>
     <label class="field" style="margin-top:6px;font-size:12.5px">Se completa con<select data-metafuente="${mt.id}"><option value="usdt" ${mt.fuente==='usdt'?'selected':''}>Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="cat:${esc(c)}" ${mt.fuente!=='usdt'&&(mt.cats||[]).includes(c)?'selected':''}>Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label></div>`}).join('')||'<div class="empty">Sin metas.</div>'}
-    <form class="form-grid" id="f-meta" style="border-top:1px solid var(--line)"><label class="field full">Nueva meta<input id="mt-n" placeholder="Ej.: Comprar un terreno"></label>
+    <form class="form-grid" id="f-meta" style="border-top:1px solid var(--line)"><label class="field full">Nueva meta<input id="mt-n" placeholder="Ej.: Terreno en San Lorenzo"></label>
     <label class="field">Objetivo<input id="mt-o" inputmode="decimal" placeholder="$ 0"></label><label class="field">Se completa con<select id="mt-c"><option value="__usdt">Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="${esc(c)}">Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label>
     <button class="btn full" style="grid-column:1/-1">Crear meta</button></form></div></section>`;
   return h;
@@ -855,6 +849,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .av2{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;font-weight:800;font-size:11px;vertical-align:middle;margin-right:10px}
 .solo-pc{display:none}@media (min-width:900px){.solo-pc{display:block}.solo-cel{display:none}}
 .cmp{display:grid;grid-template-columns:88px 1fr 46px;gap:10px;align-items:center;padding:7px 16px;font-size:13.5px}
+.cmp2{grid-template-columns:150px 1fr 70px}
+.pfres{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pfres div{background:var(--surface-2);border-radius:10px;padding:10px 12px;min-width:0}.pfres small{display:block;color:var(--muted);font-weight:600;font-size:12px}.pfres b{font-size:14px;line-height:1.4}
+.pfdif{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.pfdif .tagx{white-space:normal}
+.pfej{border-top:1px solid var(--line);padding:12px 16px 14px}.pfej>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.pfej>div small{text-align:right;color:var(--muted)}.pfej a{color:var(--accent,#3D5A80);cursor:pointer;font-weight:600}
+@media (max-width:640px){.pfres{grid-template-columns:1fr}.cmp2{grid-template-columns:110px 1fr 62px}.pfej>div{flex-direction:column;gap:2px}.pfej>div small{text-align:left}}
 .cmp .tr{position:relative;height:10px;border-radius:99px;background:var(--surface-2)}
 .cmp .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
 .cmp .tr b{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:var(--ink)}
@@ -1044,19 +1043,9 @@ function vInv(){
       ${x.tipo==='compra'?`<button class="btn sm" data-comprar="${esc(x.a.tk)}">La compré</button>`:''}</div>`).join(''):`<div class="empty">${R?'Hoy no hay novedades en lo que tenés ni en tu portafolio modelo.':'Cargando el radar…'}</div>`}</div>
     <p class="note">Comprás en tu app (Nexo, Binance, tu broker) y acá tocás "La compré" para registrarlo.</p></section>`;
   h+=vSim();
-  // perfil
+  // perfil: comparación por tipo de activo
   const pf=perfilActual();
-  if(pf){const mia={};ps.forEach(p=>mia[p.tk]=(p.valor??p.costo)/(tot||1)*100);
-    const gaps=pf.items.filter(i=>i.tk).map(i=>({...i,mio:mia[i.tk]||0,falta:i.pct-(mia[i.tk]||0)})).filter(i=>i.falta>0&&i.estado!=='cara'&&i.estado!=='euforia').sort((a,b)=>b.falta-a.falta).slice(0,3);
-    h+=`<section class="block"><h2>Tu perfil: ${esc(pf.nombre)}</h2>
-      <div class="chips">${R.portafolios.map(p=>`<button class="chip" data-perfil="${p.id}" aria-pressed="${p.id===pf.id}">${esc(p.nombre)}</button>`).join('')}</div>
-      <div class="card"><p class="note" style="text-align:left;padding:12px 16px 0;margin:0">${esc(pf.idea)}</p>
-      ${gaps.length?`<div style="padding:10px 16px"><b>Mayor diferencia con el modelo:</b> ${gaps.map(g=>`${esc(g.tk)} (${g.falta.toFixed(0)} puntos debajo)`).join(', ')}.</div>`:''}
-      <div style="padding:6px 0 10px">${pf.items.map(i=>{const v=i.tk?(mia[i.tk]||0):null,c=v==null?'var(--muted)':Math.abs(v-i.pct)<=5?'var(--ok)':v>i.pct?'var(--warn)':'var(--bad)';
-        return `<div class="cmp"><span title="${esc(i.rol)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.tk?esc(i.tk):esc(i.rol)}</span><span class="tr"><i style="width:${Math.min(100,v||0)}%;background:${c}"></i><b style="left:calc(${Math.min(99,i.pct)}% - 1px)" title="Objetivo ${i.pct} %"></b></span><small class="num" style="text-align:right">${v==null?'':nfx(v,0)+' / '}${nfx(i.pct,0)} %</small></div>`}).join('')}</div>
-      <p class="note" style="padding:0 16px 12px;text-align:left">Barra: lo que tenés · marca negra: objetivo. Verde: en objetivo (±5 puntos) · rojo: te falta · amarillo: te pasaste.</p></div>
-      <p class="note">Ejemplo educativo, no asesoramiento. Los nombres cambian según el radar.</p></section>`;
-  }
+  if(pf){const out=vPerfil(pf,ps);if(out)h+=out}
   // cargar existentes
   if(ps.length){const pre=ps.find(p=>p.tk==='USDT')||ps[0];
   h+=`<details class="card" id="d-swap"><summary style="padding:13px 16px;font-weight:600;cursor:pointer">⇄ Cambié un activo por otro <small style="font-weight:500;color:var(--muted)">(por ejemplo, usé USDT para comprar una acción)</small></summary>
@@ -1085,6 +1074,38 @@ function vInv(){
   if(crM.length&&tieneCr)h+=`<div class="banner"><span>Estas monedas ya están en el portafolio, pero también siguen cargadas a mano en el patrimonio (${crM.map(a=>esc(a.n)).join(', ')}). Así se cuentan dos veces.</span><button class="btn sm" data-limpiarcripto="1">Quitar las cargadas a mano</button></div>`;
   return h+vPat();
 }
+
+/* ---------- perfil por tipo de activo ---------- */
+const BONOS=new Set(['SHY','SGOV','BIL','BND','AGG','TLT','IEF','IEI','TIP','LQD','HYG','EMB','VGSH','VGIT','SCHO','GOVT','JPST','MINT','USFR','TFLT']);
+const GRUPOS=[['indices','Índices y ETFs','#2E8B57'],['acciones','Acciones','#3D5A80'],['fija','Renta fija y liquidez','#5C9EAD'],['oro','Oro','#C9A227'],['cripto','Cripto','#C98A3A']];
+function grupoDe(tk){if(!tk)return 'fija';if(STABLE[tk])return 'fija';const t=String(tk).toUpperCase();if(BONOS.has(t))return 'fija';
+  const a=radarA(t);if(!a)return 'acciones';if(a.clase==='cripto')return 'cripto';if(a.clase==='oro')return 'oro';
+  if(a.clase==='global'||a.tipo==='ETF')return 'indices';return 'acciones'}
+function vPerfil(pf,ps){
+  const fe=metaUsdt(),fuera=ps.filter(p=>STABLE[p.tk]&&fe),cuenta=ps.filter(p=>!(STABLE[p.tk]&&fe));
+  const tot=cuenta.reduce((s,p)=>s+(p.valor??p.costo),0);
+  const mio={},ref={},ej={};GRUPOS.forEach(([g])=>{mio[g]=0;ref[g]=0;ej[g]=[]});
+  cuenta.forEach(p=>{mio[grupoDe(p.tk)]+=(p.valor??p.costo)});
+  pf.items.forEach(i=>{const g=grupoDe(i.tk);ref[g]+=i.pct;ej[g].push(i.tk?i.tk:i.rol)});
+  const pct=g=>tot?mio[g]/tot*100:0,fueraV=fuera.reduce((s,p)=>s+(p.valor??p.costo),0);
+  const filas=GRUPOS.filter(([g])=>ref[g]>0||mio[g]>0);
+  const dif=filas.map(([g,n])=>({g,n,d:pct(g)-ref[g],usd:(ref[g]/100*tot)-mio[g]}));
+  const falta=dif.filter(x=>x.d<-5).sort((a,b)=>a.d-b.d),sobra=dif.filter(x=>x.d>5).sort((a,b)=>b.d-a.d);
+  const mezcla=filas.filter(([g])=>mio[g]>0).map(([g,n])=>`${nfx(pct(g),0)} % ${n.charAt(0).toLowerCase()+n.slice(1)}`).join(' · ')||'todavía no cargaste inversiones';
+  const refTxt=filas.filter(([g])=>ref[g]>0).map(([g,n])=>`${nfx(ref[g],0)} % ${n.charAt(0).toLowerCase()+n.slice(1)}`).join(' · ');
+  let h=`<section class="block"><h2>Tu perfil: ${esc(pf.nombre)}</h2>
+    <div class="chips">${R.portafolios.map(p=>`<button class="chip" data-perfil="${p.id}" aria-pressed="${p.id===pf.id}">${esc(p.nombre)}</button>`).join('')}</div>
+    <div class="card"><div style="padding:14px 16px 4px">
+      <p class="note" style="text-align:left;margin:0 0 10px">${esc(pf.para||'')}${pf.horizonte?' · Horizonte: '+esc(pf.horizonte):''}. ${esc(pf.idea)}</p>
+      <div class="pfres"><div><small>Tu mezcla</small><b>${mezcla}</b></div><div><small>Referencia del perfil</small><b>${refTxt}</b></div></div>
+      ${falta.length||sobra.length?`<div class="pfdif">${sobra.map(x=>`<span class="tagx" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--ink)">${esc(x.n)}: +${nfx(x.d,0)} puntos (≈ US$ ${nfx(-x.usd,0)} de más)</span>`).join('')}${falta.map(x=>`<span class="tagx tg-bad">${esc(x.n)}: faltan ${nfx(-x.d,0)} puntos (≈ US$ ${nfx(x.usd,0)})</span>`).join('')}</div>`:`<p style="margin:6px 0 0;color:var(--ok);font-weight:600">Tu mezcla está dentro de la referencia (±5 puntos).</p>`}
+    </div>
+    <div style="padding:8px 0 6px">${filas.map(([g,n,c])=>{const v=pct(g),r=ref[g],col=Math.abs(v-r)<=5?'var(--ok)':v>r?'var(--warn)':'var(--bad)';
+      return `<div class="cmp cmp2"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.min(100,v)}%;background:${col}"></i><b style="left:calc(${Math.min(99,r)}% - 1px)" title="Referencia ${nfx(r,0)} %"></b></span><small class="num" style="text-align:right">${nfx(v,0)} / ${nfx(r,0)} %</small></div>`}).join('')}</div>
+    <p class="note" style="padding:0 16px 8px;text-align:left">Barra: lo que tenés · marca negra: referencia. Verde: dentro (±5 puntos) · rojo: te falta · amarillo: te pasaste.${fueraV?` No cuenta tu fondo de emergencia (${usdF2(fueraV)} en ${fuera.map(p=>p.tk).join(', ')}).`:''}</p>
+    <div class="pfej"><b>Ideas del modelo para cada grupo</b>${filas.filter(([g])=>ref[g]>0).map(([g,n])=>`<div><span>${esc(n)} · ${nfx(ref[g],0)} %</span><small>${ej[g].map(x=>{const a=radarA(x);return a?`<a data-ficha="${esc(a.tk)}">${esc(a.tk)}</a>`:esc(x)}).join(', ')}</small></div>`).join('')}
+      <p class="note" style="text-align:left;margin:8px 0 0">Los grupos y porcentajes son fijos para cada perfil. Las acciones de ejemplo las elige el radar por calidad y precio, y pueden cambiar. Es una guía educativa: cada uno decide qué hacer con su plata.</p></div></div></section>`;
+  return h}
 /* el patrimonio suma solo el portafolio */
 const _patrimonioBase=patrimonio;
 patrimonio=function(){const p=_patrimonioBase();const ps=posiciones();if(!ps.length)return p;
