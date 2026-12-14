@@ -117,7 +117,7 @@ def imagen(x: dict, ruta: Path):
         a = x["activos"].get(s["tk"]) or {}
         dr.rounded_rectangle([pad, y, W - pad, y + 78], radius=18, outline=BORDE, width=2)
         dr.text((pad + 26, y + 20), s["tk"], font=fuente("bold", 34), fill=VERDE)
-        nombre = corto(a.get("nombre") or "")
+        nombre = corto(a.get("nombre") or "") + (" · cripto" if a.get("clase") == "cripto" else "")
         dr.text((pad + 200, y + 12), nombre, font=fuente("semi", 26), fill=TINTA)
         dr.text((pad + 200, y + 44), motivo(s), font=fuente("reg", 22), fill=GRIS)
         y += 92
@@ -135,7 +135,7 @@ def texto(x: dict) -> str:
         lin.append(f"Ánimo del mercado: {x['fng']['texto'].lower()} ({x['fng']['valor']}/100).")
     lin.append(f"{x['baratas']} de {x['acc']} acciones y ETFs que sigue el radar están en zona de oportunidad según sus indicadores.")
     if x["entraron"]:
-        tks = ", ".join(s["tk"] for s in x["entraron"][:8]) + (f" y {len(x['entraron']) - 8} más" if len(x["entraron"]) > 8 else "")
+        tks = ", ".join(s["tk"] + (" (cripto)" if (x["activos"].get(s["tk"]) or {}).get("clase") == "cripto" else "") for s in x["entraron"][:8]) + (f" y {len(x['entraron']) - 8} más" if len(x["entraron"]) > 8 else "")
         lin.append(f"Entraron hoy: {tks}.")
     lin += ["", "Es seguimiento automático con datos públicos, no una recomendación: cada uno decide qué hacer con su plata.",
             "Resumen gratis cada mañana por email: link en la bio.", "", "#inversiones #cedears #acciones #bolsa #finanzaspersonales"]
