@@ -127,9 +127,17 @@ def nombre_cripto(a):
 
 
 def main():
-    from fuentes import aaa_fred, dolar_mep, leer_activo, mercados  # importa yfinance solo al correr
+    import proveedor
 
     cfg = cargar_json(RAIZ / "config.json", {})
+    lic = proveedor.acciones_licenciadas(cfg)
+    if lic:
+        import fuente_licenciada as fl
+        fl.configurar(cfg)
+        print("Fuente de acciones: Twelve Data (licencia comercial)")
+    else:
+        from fuentes import aaa_fred, dolar_mep, leer_activo, mercados  # importa yfinance solo al correr
+        print("Fuente de acciones: Yahoo Finance (solo uso personal)")
     reglas = cfg["reglas"]
     previo = cargar_json(DATA, {"activos": {}, "senales": []})
     prev_act = previo.get("activos", {})
@@ -139,19 +147,34 @@ def main():
         print("Hoy ya se corrió el radar: esta corrida de respaldo no hace nada.")
         return
 
-    aaa = aaa_fred()
-    aaa_fuente = "FRED (Moody's AAA)"
+    if lic:
+        # El bono AAA de Moody's tiene derechos de autor: se usa el bono del Tesoro a 10 años más una diferencia fija.
+        aaa = fl.tasa_aaa(cfg)
+        dif = str((cfg.get("fuente") or {}).get("diferencia_aaa", 0.8)).replace(".", ",")
+        aaa_fuente = f"bono del Tesoro de EE.UU. a 10 años (FRED) + {dif} puntos"
+        # El dólar MEP de DolarApi sale de otra web sin permiso para venderse: no se muestra el precio en pesos.
+        mep = None
+    else:
+        aaa = aaa_fred()
+        aaa_fuente = "FRED (Moody's AAA)"
+        mep = dolar_mep() or previo.get("mep")
     if aaa is None:
         aaa, aaa_fuente = previo.get("aaa") or cfg["aaa_respaldo"], "valor de respaldo"
-    mep = dolar_mep() or previo.get("mep")
 
     activos, errores = {}, []
     for item in cfg["activos"]:
         tk = item["tk"].upper()
-        print("Leyendo", tk)
         viejo = prev_act.get(tk)
+        if lic:
+            if fl.es_merval(tk):
+                # Las acciones en pesos (BYMA) necesitan un contrato aparte: con la fuente paga no se muestran.
+                (FICHAS / f"{tk}.json").unlink(missing_ok=True)
+                continue
+            if viejo and viejo.get("fuente") != "twelvedata":
+                viejo = None  # lo de Yahoo no se puede mostrar ni como dato viejo
+        print("Leyendo", tk)
         try:
-            a = leer_activo(tk, aaa, cfg, hoy)
+            a = fl.leer_activo(tk, aaa, cfg, hoy, viejo) if lic else leer_activo(tk, aaa, cfg, hoy)
             fc = a.pop("_ficha", None)
             if fc and a.get("serie"):  # la serie de precios va en la ficha: data.json queda liviano
                 fc["serie"] = a.pop("serie")
@@ -238,7 +261,8 @@ def main():
         "errores": errores,
         "activos": activos,
         "miedo_codicia": fng,
-        "mercados": mercados() or previo.get("mercados", []),
+        "mercados": (fl.mercados() if lic else mercados()) or ([] if lic and not previo.get("fuentes", {}).get("acciones") == "twelvedata" else previo.get("mercados", [])),
+        "fuentes": proveedor.fuentes(cfg),
         "portafolios": armar_portafolios(activos),
         "senales": historial,
     }

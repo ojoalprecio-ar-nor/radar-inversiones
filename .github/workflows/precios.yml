@@ -24,6 +24,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Actualizar cada 10 minutos mientras la rueda está abierta
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"

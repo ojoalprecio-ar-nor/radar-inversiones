@@ -202,11 +202,14 @@ def armar(d: dict) -> tuple[str, str, str]:
 
     # Mercados
     tiles = []
-    for tk in ["^GSPC", "^IXIC", "^DJI", "GC=F", "^TNX"]:
+    # Con la fuente paga, los índices llegan como ETF (SPY...) y la tasa como DGS10.
+    lista = ["SPY", "QQQ", "DIA", "GLD", "DGS10"] if "SPY" in mer else ["^GSPC", "^IXIC", "^DJI", "GC=F", "^TNX"]
+    for tk in lista:
         m = mer.get(tk)
         if m and m.get("valor") is not None and m.get("ch") is not None:
-            val = nf(m["valor"], 2) + " %" if tk == "^TNX" else nf(m["valor"], 0 if m["valor"] > 1000 else 2)
-            nombre = "Tasa 10 años EE.UU." if tk == "^TNX" else m["nombre"]
+            tasa = tk in ("^TNX", "DGS10")
+            val = nf(m["valor"], 2) + " %" if tasa else nf(m["valor"], 0 if m["valor"] > 1000 else 2)
+            nombre = "Tasa 10 años EE.UU." if tasa else m["nombre"]
             tiles.append((nombre, val, flecha(m["ch"])))
             T.append(f'{nombre}: {val} ({pct(m["ch"])})')
     if d.get("mep"):
@@ -332,6 +335,9 @@ def armar(d: dict) -> tuple[str, str, str]:
 
     pie = ("Guía orientativa con datos públicos. No es asesoramiento financiero: cada persona decide qué hacer con su dinero. "
            "Te llega porque te anotaste al resumen gratis en Valora.")
+    # Atribuciones que piden los proveedores de datos con licencia (Twelve Data, CoinGecko, alternative.me).
+    atrib = [x for x in ((d.get("fuentes") or {}).get("atribuciones") or []) if str(x.get("url", "")).startswith("https://")]
+    pie_html = e(pie) + ("<br>" + " · ".join(f'<a href="{e(x["url"])}" style="color:{GRIS}">{e(x["texto"])}</a>' for x in atrib) if atrib else "")
     cuerpo = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{e(asunto)}</title></head>
 <body style="margin:0;padding:0;background:#E9EEEB;font-family:{FUENTE};color:{TINTA};line-height:1.45">
@@ -348,10 +354,10 @@ def armar(d: dict) -> tuple[str, str, str]:
 <p style="margin:10px 0 0;font-size:15px;color:#E3F3EA">{e(bajada)}</p>
 </td></tr>
 {''.join(B)}
-<tr><td style="padding:30px 28px 26px"><p style="margin:0;padding-top:18px;border-top:1px solid {BORDE};font-size:12px;color:{GRIS}">{pie}<br><br>
+<tr><td style="padding:30px 28px 26px"><p style="margin:0;padding-top:18px;border-top:1px solid {BORDE};font-size:12px;color:{GRIS}">{pie_html}<br><br>
 <a href="{{{{BAJA}}}}" style="color:{GRIS}">Darme de baja</a> · <a href="{sitio}" style="color:{GRIS}">Valora</a></p></td></tr>
 </table></td></tr></table></body></html>"""
-    T += [pie, "Darme de baja: {{BAJA}}"]
+    T += [pie] + [f'{x["texto"]}: {x["url"]}' for x in atrib] + ["Darme de baja: {{BAJA}}"]
     return asunto, cuerpo, "\n".join(T)
 
 

@@ -2,9 +2,14 @@
 
 Fuentes gratuitas: CoinGecko (ranking, máximo histórico), Yahoo Finance vía yfinance (historial largo)
 y alternative.me (índice de Miedo y Codicia). Ninguna necesita clave.
+
+Con el secret COINGECKO_API_KEY (plan pago, con licencia comercial) usa la API Pro de CoinGecko para todo,
+incluido el historial, y no consulta Yahoo. El plan Basic trae solo 2 años de historia: el promedio de
+200 semanas queda vacío y se usan las demás pruebas.
 """
 from __future__ import annotations
 
+import os
 import time
 
 import pandas as pd
@@ -14,6 +19,19 @@ from analisis import num, rsi
 
 UA = {"User-Agent": "radar-inversiones/1.0", "Accept": "application/json"}
 CG = "https://api.coingecko.com/api/v3"
+CG_PRO = "https://pro-api.coingecko.com/api/v3"
+
+
+def clave_pro() -> str:
+    return os.getenv("COINGECKO_API_KEY", "").strip()
+
+
+def url_base() -> str:
+    return CG_PRO if clave_pro() else CG
+
+
+def _cabeceras() -> dict:
+    return {**UA, "x-cg-pro-api-key": clave_pro()} if clave_pro() else UA
 
 # Stablecoins y versiones "envueltas" o en staking: no son inversiones distintas, se excluyen del top.
 NO_CUENTAN = {
@@ -25,7 +43,7 @@ NO_CUENTAN = {
 
 def _get(url, params=None, intentos=3):
     for i in range(intentos):
-        r = requests.get(url, params=params, headers=UA, timeout=30)
+        r = requests.get(url, params=params, headers=_cabeceras() if url.startswith(url_base()) else UA, timeout=30)
         if r.status_code == 429:  # límite de consultas de CoinGecko: esperar y reintentar
             time.sleep(20 * (i + 1))
             continue
@@ -50,11 +68,11 @@ def es_estable(m: dict) -> bool:
 
 def ranking(top: int, extra_ids: list[str]) -> list[dict]:
     base = {"vs_currency": "usd", "price_change_percentage": "24h,7d,30d,1y"}
-    mercado = _get(f"{CG}/coins/markets", {**base, "order": "market_cap_desc", "per_page": min(250, top + 60), "page": 1})
+    mercado = _get(f"{url_base()}/coins/markets", {**base, "order": "market_cap_desc", "per_page": min(250, top + 60), "page": 1})
     elegidas = [m for m in mercado if not es_estable(m)][:top]
     faltan = [i for i in extra_ids if i not in {m["id"] for m in elegidas}]
     if faltan:
-        elegidas += _get(f"{CG}/coins/markets", {**base, "ids": ",".join(faltan)})
+        elegidas += _get(f"{url_base()}/coins/markets", {**base, "ids": ",".join(faltan)})
     return elegidas
 
 
@@ -72,6 +90,8 @@ def miedo_codicia():
 def historial(m: dict) -> pd.Series | None:
     """Cierres diarios. Primero Yahoo (años de historia); si no coincide con CoinGecko, el último año de CoinGecko."""
     precio = num(m.get("current_price"))
+    if clave_pro():
+        return historial_pro(m)
     try:
         import yfinance as yf
         h = yf.Ticker(f"{m['symbol'].upper()}-USD").history(period="max", auto_adjust=False)
@@ -85,6 +105,19 @@ def historial(m: dict) -> pd.Series | None:
         time.sleep(3)
         d = _get(f"{CG}/coins/{m['id']}/market_chart", {"vs_currency": "usd", "days": 365, "interval": "daily"})
         s = pd.Series([p[1] for p in d["prices"]], index=pd.to_datetime([p[0] for p in d["prices"]], unit="ms"))
+        return s.dropna()
+    except Exception as e:  # noqa: BLE001
+        print(f"  {m['symbol']}: CoinGecko sin historial ({e})")
+        return None
+
+
+def historial_pro(m: dict, dias: int = 730) -> pd.Series | None:
+    """Cierres diarios desde la API Pro de CoinGecko (el plan Basic llega a 2 años)."""
+    try:
+        time.sleep(0.3)
+        d = _get(f"{CG_PRO}/coins/{m['id']}/market_chart", {"vs_currency": "usd", "days": dias, "interval": "daily"})
+        s = pd.Series([p[1] for p in d["prices"]], index=pd.to_datetime([p[0] for p in d["prices"]], unit="ms"))
+        s = s[~s.index.normalize().duplicated(keep="last")]
         return s.dropna()
     except Exception as e:  # noqa: BLE001
         print(f"  {m['symbol']}: CoinGecko sin historial ({e})")

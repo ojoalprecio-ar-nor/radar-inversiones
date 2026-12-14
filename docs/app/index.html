@@ -405,6 +405,8 @@ function render(){
   if(offlineNote)h+=`<div class="banner"><span>Todavía no se pudo leer tu cuenta. Lo que ves puede estar desactualizado.</span></div>`;
   if(!loaded)h+=`<div class="card empty">Cargando tus datos…</div>`;
   else h+=({inicio:vInicio,movs:vMovs,deudas:vDeudas,patrimonio:vPat,inv:vInv,ajustes:vAjustes,proy:()=>`<button class="btn ghost sm" data-view="inicio" style="align-self:flex-start">← Volver</button>`+vProy()}[view])();
+  /* Atribuciones que piden los proveedores de datos con licencia, junto a los precios. */
+  if(loaded&&view==='inv'&&R&&R.fuentes&&(R.fuentes.atribuciones||[]).length)h+=`<p class="note" style="text-align:center">${R.fuentes.atribuciones.filter(x=>x&&/^https:\/\//.test(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.texto)}</a>`).join(' · ')}</p>`;
   const app=document.getElementById('app');const wd=view==='inicio'||view==='inv';app.className='wrap'+(wd?' wide':'');document.getElementById('top').className='top wrap'+(wd?' wide':'');app.innerHTML=h;
 }
 function movRow(x,showDate){
@@ -903,12 +905,15 @@ let LIVE={},DOL=null,liveAt=0,liveBusy=false,PXA=null;const HIST={};
 async function preciosVivos(forzar){
   if(liveBusy||(!forzar&&Date.now()-liveAt<55000)||!R)return;liveBusy=true;
   try{
+    /* Con la fuente paga, los precios de cripto vienen en precios.json: el navegador no consulta CoinGecko. */
+    if(R.fuentes&&R.fuentes.cripto==='coingecko_pro')throw 0;
     const ids=new Set(['bitcoin']);posiciones(true).forEach(p=>{if(p.a&&p.a.cg_id)ids.add(p.a.cg_id)});
     const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+[...ids].join(',')+'&vs_currencies=usd&include_24hr_change=true');
     if(r.ok){const j=await r.json();Object.values(R.activos).forEach(a=>{if(a.cg_id&&j[a.cg_id])LIVE[a.tk]={precio:j[a.cg_id].usd,ch24:j[a.cg_id].usd_24h_change}})}
   }catch(e){}
   try{const r=await fetch('../precios.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const px=await r.json();PXA=px.actualizado;
-    Object.entries(px.precios||{}).forEach(([tk,v])=>{const a=R.activos[tk];if(a&&a.clase!=='cripto'){a.precio=v.p;a.ch24=v.ch}});if(px.mercados&&px.mercados.length)R.mercados=px.mercados}}catch(e){}
+    Object.entries(px.precios||{}).forEach(([tk,v])=>{const a=R.activos[tk];if(a&&a.clase!=='cripto'){a.precio=v.p;a.ch24=v.ch}});
+    Object.entries(px.cripto||{}).forEach(([tk,v])=>{const a=R.activos[tk];if(a&&a.clase==='cripto')LIVE[tk]={precio:v.p,ch24:v.ch}});if(px.mercados&&px.mercados.length)R.mercados=px.mercados}}catch(e){}
   try{const r=await fetch('https://dolarapi.com/v1/dolares');if(r.ok){const j=await r.json();DOL={};j.forEach(d=>DOL[d.casa]=d.venta)}}catch(e){}
   liveAt=Date.now();liveBusy=false;if(view==='inv'&&!F)render();
 }
@@ -969,7 +974,8 @@ function avisoInv(){const n=senalesParaVos().length;if(!n)return '';
 async function cargarHist(ps){
   const fic=ps.filter(p=>p.a&&!p.a.cg_id&&!STABLE[p.tk]&&!HIST[p.tk]);
   for(const p of fic){HIST[p.tk]={};try{const r=await fetch('../fichas/'+encodeURIComponent(p.tk)+'.json');if(r.ok){const j=await r.json();(j.serie||[]).forEach(([m,v])=>HIST[p.tk][m]=v)}}catch(e){}}
-  const falta=ps.filter(p=>p.a&&p.a.cg_id&&!HIST[p.tk]);if(!falta.length){if(fic.length&&view==='inv'&&!F)render();return}
+  /* Con la fuente paga, la historia de cripto sale de la serie del radar (precioMes), no de CoinGecko. */
+  const falta=(R&&R.fuentes&&R.fuentes.cripto==='coingecko_pro')?[]:ps.filter(p=>p.a&&p.a.cg_id&&!HIST[p.tk]);if(!falta.length){if(fic.length&&view==='inv'&&!F)render();return}
   for(const p of falta){HIST[p.tk]={};try{const r=await fetch(`https://api.coingecko.com/api/v3/coins/${p.a.cg_id}/market_chart?vs_currency=usd&days=365&interval=daily`);
     if(r.ok){const j=await r.json();(j.prices||[]).forEach(([t,v])=>{const d=new Date(t);HIST[p.tk][d.getFullYear()+'-'+pad(d.getMonth()+1)]=v})}}catch(e){}}
   if(view==='inv'&&!F)render();
@@ -1001,7 +1007,7 @@ function vInv(){
   const tc=(DOL&&DOL.blue)||S.cfg.tc.blue,gan=tot-cost;
   let h=`<div class="pagehead"><div><small>Hola${S.cfg.nombre?', '+esc(S.cfg.nombre):''}</small><h1>Mercados y portafolio</h1></div><div style="display:flex;gap:8px"><button class="btn ghost" onclick="window.open('${VALORA}','_blank')">Abrir Valora ↗</button><button class="btn" data-act="compra">＋ Registrar compra</button></div></div>`;
   // cinta de mercados
-  const tk=[];(R&&R.mercados||[]).forEach(m=>tk.push([m.nombre,m.tk==='^TNX'?nfx(m.valor,2)+' %':nfx(m.valor,m.valor>1000?0:2),m.ch]));
+  const tk=[];(R&&R.mercados||[]).forEach(m=>tk.push([m.nombre,(m.tk==='^TNX'||m.tk==='DGS10')?nfx(m.valor,2)+' %':nfx(m.valor,m.valor>1000?0:2),m.ch]));
   const btc=LIVE.BTC||(radarA('BTC')&&{precio:radarA('BTC').precio,ch24:radarA('BTC').ch24});if(btc)tk.splice(Math.min(4,tk.length),0,['Bitcoin',nfx(btc.precio,0),btc.ch24]);
   if(DOL){if(DOL.bolsa)tk.push(['Dólar MEP','$ '+nfx(DOL.bolsa,0),null]);if(DOL.blue)tk.push(['Dólar blue','$ '+nfx(DOL.blue,0),null]);if(DOL.cripto)tk.push(['Dólar cripto','$ '+nfx(DOL.cripto,0),null])}
   if(tk.length)h+=`<div class="strip">${tk.map(([n,v,c])=>`<div class="tick"><small>${esc(n.toUpperCase())}</small><b>${v}</b><br>${c!=null?`<small>${chgF(c)}</small>`:'<small style="color:var(--muted)">venta</small>'}</div>`).join('')}</div>`;

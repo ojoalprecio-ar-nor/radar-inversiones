@@ -217,8 +217,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const EST={barata:'Oportunidad',justa:'Precio justo',cara:'Sobre su valor',alerta:'Dividendo en baja',sin_datos:'Sin datos',acumulacion:'Zona baja',neutral:'Neutral',euforia:'Euforia'};
 const COMPRA=new Set(['barata','acumulacion']),CARA=new Set(['cara','euforia','alerta']);
 const PAISES=[['GL','🌎','Global'],['AR','🇦🇷','Argentina'],['MX','🇲🇽','México'],['ES','🇪🇸','España'],['BR','🇧🇷','Brasil'],['CL','🇨🇱','Chile'],['CO','🇨🇴','Colombia'],['PE','🇵🇪','Perú']];
-const LOCAL={GL:[],AR:['^MERV'],MX:['^MXX','MXN=X'],ES:['^IBEX','EUR=X'],BR:['^BVSP','BRL=X'],CL:['^IPSA','CLP=X'],CO:['COP=X'],PE:['PEN=X']};
-const GLOBALES=['^GSPC','^IXIC','^DJI','GC=F','^TNX'];
+/* Con la fuente paga los índices se siguen con sus ETF (SPY, ARGT...) y el dólar con pares USD/XXX. */
+const LOCAL={GL:[],AR:['^MERV','ARGT'],MX:['^MXX','MXN=X','EWW','USD/MXN'],ES:['^IBEX','EUR=X','EWP','USD/EUR'],BR:['^BVSP','BRL=X','EWZ','USD/BRL'],CL:['^IPSA','CLP=X','ECH','USD/CLP'],CO:['COP=X','USD/COP'],PE:['PEN=X','USD/PEN']};
+const GLOBALES=['^GSPC','^IXIC','^DJI','GC=F','^TNX','SPY','QQQ','DIA','GLD','DGS10'];
+const ES_TASA=tk=>tk==='^TNX'||tk==='DGS10';
 let PAIS=(()=>{try{const v=localStorage.getItem('valora-pais');if(v&&LOCAL[v])return v}catch(e){}
   const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||''),l=(navigator.language||'').toUpperCase();
   if(tz.startsWith('America/Argentina')||l.endsWith('-AR'))return 'AR';
@@ -242,6 +244,7 @@ const tile=(t,v,s,c)=>`<div class="card tile"><small>${t}</small><b class="num" 
 let PX=null;
 function mezclarPrecios(px){if(!D||!px||!px.precios)return;PX=px;
   Object.entries(px.precios).forEach(([tk,v])=>{const a=D.activos[tk];if(!a||a.clase==='cripto')return;a.precio=v.p;a.ch24=v.ch;if(a.valor_justo)a.margen=Math.round((a.valor_justo-v.p)/a.valor_justo*1000)/10;if(a.ratio)a.precio_cedear_usd=v.p/a.ratio;if(a.precio_cedear_usd&&D.mep)a.precio_cedear_ars=a.precio_cedear_usd*D.mep});
+  Object.entries(px.cripto||{}).forEach(([tk,v])=>{const a=D.activos[tk];if(!a||a.clase!=='cripto')return;a.precio=v.p;if(v.ch!=null)a.ch24=v.ch});
   if(px.mercados&&px.mercados.length)D.mercados=px.mercados}
 async function refrescarPrecios(){try{const r=await fetch('precios.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const px=await r.json();
   if(PX&&PX.actualizado===px.actualizado)return;mezclarPrecios(px);if(!document.activeElement||document.activeElement.tagName!=='INPUT'){const y=scrollY;route();scrollTo(0,y)}}catch(e){}}
@@ -323,14 +326,14 @@ function inicio(){
   const acc=ok.filter(a=>COMPRA.has(a.estado)&&a.clase!=='cripto').sort((a,b)=>(b.calidad??0)-(a.calidad??0)||(b.margen??-99)-(a.margen??-99));
   const cri=ok.filter(a=>COMPRA.has(a.estado)&&a.clase==='cripto').sort((a,b)=>(a.rank??99)-(b.rank??99));
   const top=ok.filter(a=>a.calidad!=null&&a.calidad>=75&&a.clase!=='cripto').sort((a,b)=>b.calidad-a.calidad||(b.margen??-99)-(a.margen??-99)).slice(0,8);
-  let h=`<div class="hero"><div class="card pad mood">${f?gauge(f.valor):''}<div><small>Ánimo del mercado · Miedo y Codicia</small><h2 style="font-size:24px">${f?esc(f.texto):'—'}</h2><p>${msg}</p></div>
+  let h=`<div class="hero"><div class="card pad mood">${f?gauge(f.valor):''}<div><small>Ánimo del mercado · Miedo y Codicia</small><h2 style="font-size:24px">${f?esc(f.texto):'—'}</h2><p>${msg}</p><small>Fuente: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">alternative.me</a></small></div>
     ${f?`<div style="grid-column:1/-1">${escalaFG(f.valor)}</div>`:''}</div>
     <div class="card pad" style="display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="sub"><h3>Hoy en el radar</h3><small>Actualizado ${hoy?'hoy':'el '+fecha.toLocaleDateString('es-AR',{day:'numeric',month:'long'})} ${fecha.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${D.mep&&AR()?' · MEP '+ars(D.mep):''}</small></div>
       <div class="counts"><a href="#acciones"><b class="up">${nC}</b><small>en oportunidad</small></a><a href="#acciones"><b style="color:var(--mid)">${nJ}</b><small>precio justo</small></a><a href="#acciones"><b class="dn">${nK}</b><small>caras</small></a></div>
       ${PX?`<small style="color:var(--ok);font-weight:600">● Precios de acciones de las ${new Date(PX.actualizado).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}${new Date(PX.actualizado).toDateString()===new Date().toDateString()?'':' del '+new Date(PX.actualizado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})} · ${ruedaAbierta()?'se actualizan cada 10 min mientras la rueda está abierta':'rueda cerrada: se actualizan de nuevo el próximo día hábil desde las 11'}</small>`:''}
       <small>De ${okA.length} acciones y ETFs analizados${okC.length?`. Cripto: ${nCB} de ${okC.length} en zona baja`:''}.</small>
       <small class="say" style="font-size:12.5px">Oportunidad: cotiza ${D.reglas.margen_min} % o más debajo de su valor justo y suma otra señal (RSI bajo, dividendo alto o precio bajo su promedio).${f&&f.valor<=25?' Con miedo extremo en el mercado aparecen más que lo habitual.':''} <a href="#metodo">Cómo se calcula</a></small></div></div>`;
-  if(D.mercados&&D.mercados.length)h=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px">${D.mercados.filter(m=>GLOBALES.includes(m.tk)||LOCAL[PAIS].includes(m.tk)).sort((x,y)=>(LOCAL[PAIS].includes(y.tk)?1:0)-(LOCAL[PAIS].includes(x.tk)?1:0)).map(m=>`<div class="card" style="padding:8px 12px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${m.tk==='^TNX'?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
+  if(D.mercados&&D.mercados.length)h=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:8px">${D.mercados.filter(m=>GLOBALES.includes(m.tk)||LOCAL[PAIS].includes(m.tk)).sort((x,y)=>(LOCAL[PAIS].includes(y.tk)?1:0)-(LOCAL[PAIS].includes(x.tk)?1:0)).map(m=>`<div class="card" style="padding:8px 12px"><small style="font-weight:600">${esc(m.nombre)}</small><br><b class="num">${ES_TASA(m.tk)?nf(m.valor,2)+' %':nf(m.valor,m.valor>1000?0:2)}</b> <small>${chg(m.ch)}</small></div>`).join('')}</div>`+h;
   h+=`<section><div class="sub"><h2>Oportunidades de hoy</h2><a href="#acciones">Ver todas →</a></div>
     ${acc.length?`<div class="grid">${acc.slice(0,9).map(opp).join('')}</div>`:'<div class="card empty">Hoy ninguna acción ni ETF cumple los indicadores de oportunidad.</div>'}</section>`;
   if(cri.length)h+=`<section><div class="sub"><h2>Cripto en zona baja</h2><a href="#cripto">Ver todas →</a></div><div class="grid">${cri.slice(0,6).map(opp).join('')}</div></section>`;
@@ -503,7 +506,7 @@ function resumen(a,fc,c,etf){
     <p style="margin:0"><a class="btn pri" href="app/#comprar=${encodeURIComponent(a.tk)}">La compré: registrarla en Mis Finanzas</a></p></div>`;
   L+=chartPrecio(a);
   if(q&&q.pruebas?.length)L+=`<div class="card pad stack" style="gap:10px"><div class="sub"><h3>Calidad del negocio</h3>${qual(q.puntos)}</div><ul class="checks">${q.pruebas.map(k=>`<li><i class="${k.ok?'y':'n'}">${k.ok?'✓':'✕'}</i><span>${esc(k.t)} <small>· ${esc(k.cat)}</small></span></li>`).join('')}</ul></div>`;
-  if(pf_.descripcion)L+=`<div class="card pad"><h3>Qué hace</h3><p class="desc" id="desc" style="margin-top:6px">${esc(pf_.descripcion)}</p><button class="btn" style="margin-top:8px" data-more>Leer más</button> <small>Descripción de Yahoo Finance, en inglés.</small></div>`;
+  if(pf_.descripcion)L+=`<div class="card pad"><h3>Qué hace</h3><p class="desc" id="desc" style="margin-top:6px">${esc(pf_.descripcion)}</p><button class="btn" style="margin-top:8px" data-more>Leer más</button> <small>Descripción de ${fuenteAcc()}, en inglés.</small></div>`;
   let R='';
   if(c)R=`<div class="tiles">${tile('Capitalización',mil(a.mcap))}${tile('Desde su máximo',a.caida_ath==null?'—':nf(a.caida_ath,0)+' %',a.ath?'Máximo '+usd(a.ath):'')}${tile('7 días',chg(a.ch7))}${tile('1 año',chg(a.ch1y))}${tile('RSI',a.rsi==null?'—':nf(a.rsi,0),a.rsi<30?'Sobrevendida':a.rsi>70?'Sobrecomprada':'Normal')}${tile('Múltiplo de Mayer',a.mayer==null?'—':nf(a.mayer,2),'Menos de 1 = barata')}</div>`;
   else R=`<div class="card pad"><h3 style="margin-bottom:10px">Datos clave</h3><dl class="kv">
@@ -586,7 +589,7 @@ function historia(a,fc,c){
       <p class="say">El P/E dice cuántos años de ganancias pagás. Compararlo con el de la misma empresa en otros años es más justo que compararlo con otras empresas.</p>
       ${barras(ph.años.map(x=>x[0]).concat(pe?['Hoy']:[]),[['P/E','var(--c3)',ph.años.map(x=>x[1]).concat(pe?[pe]:[])]],v=>nf(v,0)+'x',180)}
       ${pe?`<p class="say" style="color:var(--ink)">Hoy: <b>${nf(pe,1)}x</b> · promedio de esos años: <b>${nf(ph.prom,1)}x</b> → ${pe<ph.prom*.85?'<b class="up">más barata que de costumbre</b>':pe>ph.prom*1.15?'<b class="dn">más cara que de costumbre</b>':'<b>en su rango normal</b>'}.</p>`:''}</div>`}
-  if(fc&&fc.perfil&&fc.perfil.descripcion)h+=`<div class="card pad"><h3>Qué hace</h3><p class="desc open" style="margin-top:6px">${esc(fc.perfil.descripcion)}</p><small>Descripción de Yahoo Finance, en inglés.</small></div>`;
+  if(fc&&fc.perfil&&fc.perfil.descripcion)h+=`<div class="card pad"><h3>Qué hace</h3><p class="desc open" style="margin-top:6px">${esc(fc.perfil.descripcion)}</p><small>Descripción de ${fuenteAcc()}, en inglés.</small></div>`;
   return `<div class="stack">${h}</div>`;
 }
 const MESN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mesTxt=m=>m?MESN[+m.slice(5)-1]+' '+m.slice(0,4):'';
@@ -763,9 +766,18 @@ function metodo(){
     <div class="card pad"><h3>Estados</h3><p class="say"><b>Oportunidad:</b> ${D.reglas.exigir_margen===false?`cotiza cerca o debajo de su valor justo y cumple al menos ${D.reglas.min_condiciones} de: margen de ${D.reglas.margen_min} % o más, RSI menor a ${D.reglas.rsi_compra}, dividendo arriba de su promedio de 5 años, precio debajo del promedio de 200 días.`:`cotiza ${D.reglas.margen_min} % o más debajo de su valor justo y además cumple al menos una de estas señales: RSI menor a ${D.reglas.rsi_compra}, dividendo arriba de su promedio de 5 años o precio debajo del promedio de 200 días. Si no tiene valor justo (por ejemplo, un ETF), tiene que cumplir ${D.reglas.min_condiciones_sin_valor||3} señales. Cuando el mercado cae fuerte, muchas acciones cumplen estas condiciones a la vez: es una señal para mirar, no una orden de compra.`} <b>Cara:</b> más de ${D.reglas.margen_cara} % arriba de su valor justo. <b>Revisar:</b> el último dividendo fue más bajo.</p></div>
     <div class="card pad"><h3>Puntaje de calidad (0 a 100)</h3><p class="say">8 pruebas: ROE mayor a 15 %, ROIC mayor a 10 %, margen neto mayor a 10 %, ventas creciendo más de 5 % por año, ganancia por acción creciendo más de 7 %, deuda neta menor a 2,5 veces el EBITDA, intereses cubiertos más de 8 veces y flujo de caja libre positivo todos los años. En bancos no se usan las pruebas de deuda.</p></div>
     <div class="card pad"><h3>Cripto</h3><p class="say"><b>Zona baja</b> si cumple 2 de: múltiplo de Mayer menor a 1, cerca de su promedio de 200 semanas, RSI menor a 40, más de 50 % debajo de su máximo. <b>Euforia</b> si Mayer supera 2,4 o RSI 80.</p></div>
-    <div class="card pad"><h3>Datos</h3><p class="say">Yahoo Finance (precios, estados contables y estimaciones), CoinGecko, alternative.me (Miedo y Codicia), FRED (bono AAA ${nf(D.aaa,2)} %) y DolarApi. Corre solo los días hábiles (hora argentina): el análisis completo desde las 10:07, y los precios de las acciones cada 10 minutos de 11 a 18. Los fines de semana y feriados se ve el último dato. Costo: cero.</p></div></section>`+pie();
+    <div class="card pad"><h3>Datos</h3><p class="say">${textoDatos()} Corre solo los días hábiles (hora argentina): el análisis completo desde las 10:07, y los precios de las acciones cada 10 minutos de 11 a 18. Los fines de semana y feriados se ve el último dato.${lic()?'':' Costo: cero.'}</p></div></section>`+pie();
 }
-const pie=()=>`<p class="disc">Valora es una herramienta de seguimiento y análisis con datos públicos. No da recomendaciones de inversión: las oportunidades salen de indicadores automáticos y no tienen en cuenta tu situación. Cada persona decide qué hacer con su dinero.</p>`;
+const FU=()=>(D&&D.fuentes)||{};
+const lic=()=>FU().acciones==='twelvedata';
+const fuenteAcc=()=>lic()?'Twelve Data':'Yahoo Finance';
+/* Atribuciones que piden los proveedores con licencia: van en todas las páginas, junto a los datos. */
+const atribuciones=()=>(FU().atribuciones||[]).filter(x=>x&&/^https:\/\//.test(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.texto)}</a>`).join(' · ');
+function textoDatos(){
+  const aaa=`FRED (${esc(D.aaa_fuente||'bono AAA')}: ${nf(D.aaa,2)} %)`;
+  if(lic())return `Twelve Data (precios, estadísticas, dividendos y estados contables), ${FU().cripto==='coingecko_pro'?'CoinGecko':'CoinGecko (plan gratuito)'} (criptomonedas), alternative.me (Miedo y Codicia) y ${aaa}. Los índices se siguen con los ETF que los replican. No incluye estimaciones de analistas ni acciones del Merval en pesos.`;
+  return `Yahoo Finance (precios, estados contables y estimaciones), CoinGecko, alternative.me (Miedo y Codicia), ${aaa} y DolarApi.`}
+const pie=()=>`<p class="disc">Valora es una herramienta de seguimiento y análisis con datos públicos. No da recomendaciones de inversión: las oportunidades salen de indicadores automáticos y no tienen en cuenta tu situación. Cada persona decide qué hacer con su dinero.</p>${atribuciones()?`<p class="disc">${atribuciones()}</p>`:''}`;
 
 /* ---------- Buscador ---------- */
 const q=$('q'),sug=$('sug');let selI=-1;

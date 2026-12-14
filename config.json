@@ -3,6 +3,13 @@
  "aaa_respaldo": 5.3,
  "tasa_descuento": 9,
  "crecimiento_terminal": 2.5,
+ "fuente": {
+  "modo": "auto",
+  "creditos_por_minuto": 480,
+  "creditos_precios_por_minuto": 120,
+  "renovar_fundamentales_cada": 5,
+  "diferencia_aaa": 0.8
+ },
  "reglas": {
   "margen_min": 15,
   "rsi_compra": 40,

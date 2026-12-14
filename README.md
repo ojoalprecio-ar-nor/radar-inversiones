@@ -7,8 +7,9 @@ a las 10:07 (hora argentina, con dos horarios de respaldo) y te avisa por Telegr
 
 **Costo: US$ 0.** Usa GitHub Actions y GitHub Pages (gratis en repositorios públicos).
 
-> Herramienta para uso personal, no asesoramiento financiero. Los datos de Yahoo Finance
-> (vía yfinance) son solo para uso personal: no sirven para un producto que se venda.
+> Herramienta de seguimiento, no asesoramiento financiero. Los datos de Yahoo Finance
+> (vía yfinance) son solo para uso personal: para cobrar una suscripción hay que activar
+> la fuente con licencia (ver «Fuente de datos con licencia comercial»).
 
 ---
 
@@ -180,6 +181,42 @@ el nombre que se ve es "Valora". En **SMTP & API → API Keys** generá una clav
 **5. Activar.** En `config.json` → `resumen_email.enviar_a_lista` en `true`. Desde la próxima corrida del radar
 se manda a los anotados con `resumen` en `true`, una vez por día (queda registrado en `radar/resumen_enviado.json`).
 Se saltean direcciones de prueba como `@example.com`. Sin los secrets, el paso no manda nada y lo dice en el log.
+
+## Fuente de datos con licencia comercial
+
+Sin claves, el radar usa Yahoo Finance y la API gratis de CoinGecko, que solo permiten uso personal.
+Con dos secrets pasa solo a fuentes que permiten mostrar los datos en un producto pago:
+
+| Qué | Proveedor y plan | Precio (dic. 2026) | Secret |
+|---|---|---|---|
+| Acciones y ETFs de EE.UU. | Twelve Data **Venture** (uso comercial, mostrar en sitio, app y emails) | US$ 149/mes, o 124/mes pagando el año | `TWELVEDATA_API_KEY` |
+| Criptomonedas | CoinGecko **Basic** (licencia comercial) | US$ 35/mes, o 29/mes pagando el año | `COINGECKO_API_KEY` |
+| Miedo y Codicia | alternative.me (gratis con atribución al lado del dato) | US$ 0 | — |
+| Tasa de referencia | FRED, bono del Tesoro a 10 años (dominio público) + 0,8 puntos en lugar del bono AAA de Moody's | US$ 0 | — |
+
+### Activarla
+1. Crear la cuenta en twelvedata.com, contratar **Venture** y copiar la API key desde el panel.
+2. Crear la cuenta en coingecko.com/en/api, contratar **Basic** y copiar la API key.
+3. En GitHub: **Settings → Secrets and variables → Actions → New repository secret**, cargar
+   `TWELVEDATA_API_KEY` y `COINGECKO_API_KEY` (nunca pegarlas en un chat ni en un archivo).
+4. Unir la rama `fuente-licenciada` a `main` y correr **Actions → Radar diario → Run workflow**.
+5. Con `"modo": "licenciada"` en `config.json` → `fuente`, el radar se detiene si falta una clave
+   en vez de publicar datos de Yahoo. Con `"auto"` (lo que viene) usa la clave si está.
+
+### Qué cambia con la fuente paga
+- **Se van:** las 24 acciones del Merval en pesos (BYMA exige un contrato aparte), el precio objetivo y el consenso de
+  analistas (Twelve Data los cobra en el plan Enterprise), el precio del CEDEAR en pesos (el dólar MEP de DolarApi
+  no tiene permiso para reventa), la composición y gastos de los ETFs y los estados trimestrales.
+- **Cambian:** los índices (S&P 500, Merval…) se siguen con los ETF que los replican (SPY, ARGT…); el crecimiento
+  para el valor justo sale de la historia de la ganancia por acción (entre 0 y 15 % por año) y no de las
+  estimaciones; las cripto tienen 2 años de historia, así que el promedio de 200 semanas queda vacío.
+- **Atribución:** la página, la app y el email muestran «Data provided by Twelve Data», «Data provided by CoinGecko»
+  y la fuente de Miedo y Codicia, como piden sus términos.
+- **Créditos:** el radar usa hasta 480 créditos por minuto y los precios de la rueda 120 (el plan da 610).
+  Los estados contables, dividendos y perfil de cada empresa se renuevan por turnos, una vez cada 5 días hábiles;
+  precios y estadísticas, todos los días. La corrida diaria tarda alrededor de hora y media.
+
+Las pruebas (sin conexión, con respuestas simuladas) se corren con `python -m pytest tests -q`.
 
 ## Criterio de oportunidad
 Con `reglas.exigir_margen` en `true` (en `config.json`), una acción es **oportunidad** si cotiza `margen_min` % o más
