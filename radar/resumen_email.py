@@ -234,7 +234,7 @@ def armar(d: dict) -> tuple[str, str, str]:
             precio = f'<p style="margin:0;font-size:16px;font-weight:700;color:{TINTA}">{usd(a["precio"])}</p>' if a.get("precio") else ""
             var = f'<p style="margin:2px 0 0;font-size:12px">{flecha(a["ch24"])}</p>' if a.get("ch24") is not None else ""
             zona = (f'<p style="margin:12px 0 0;font-size:13px;color:{TINTA};background:{FONDO};border-radius:8px;padding:8px 10px">'
-                    f'<b>Zona de compra:</b> {e(s["zona"].replace("Comprar de a poco hasta ", "de a poco hasta "))}</p>') if s.get("zona") else ""
+                    f'<b>Referencia:</b> {e(s["zona"])}</p>') if s.get("zona") else ""
             B.append(fila(
                 f'<table role="presentation" width="100%" style="border:1px solid {BORDE};border-radius:14px;margin-bottom:10px"><tr><td style="padding:16px">'
                 f'<table role="presentation" width="100%"><tr>'

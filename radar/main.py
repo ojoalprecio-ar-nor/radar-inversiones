@@ -199,18 +199,18 @@ def main():
             ok = [c["t"] for c in a["checks"] if c["ok"]]
             nuevas.append({"tipo": "compra", "tk": tk, "titulo": f"{tk} entró en zona de oportunidad",
                            "detalle": ". ".join(ok) + ".",
-                           "zona": f"Comprar de a poco hasta {usd(tope)} por acción (hoy {usd(a['precio'])})"})
+                           "zona": f"Sigue en zona de oportunidad mientras cotice debajo de {usd(tope)} (hoy {usd(a['precio'])})"})
         elif a["estado"] == "alerta" and antes != "alerta":
             nuevas.append({"tipo": "alerta", "tk": tk, "titulo": f"{tk}: posible recorte de dividendo",
                            "detalle": f"El último pago ({usd(a['ultimo_div']['monto'])}) es más bajo que los anteriores. Revisá si fue un recorte o un pago especial."})
         elif a.get("clase") == "cripto" and a["estado"] == "acumulacion" and antes != "acumulacion":
             ok = [c["t"] for c in a["checks"] if c["ok"]]
             nuevas.append({"tipo": "compra", "tk": tk, "titulo": f"{nombre_cripto(a)} en zona baja",
-                           "detalle": ". ".join(ok) + ". Comprá de a poco, sin apalancamiento.",
+                           "detalle": ". ".join(ok) + ".",
                            "zona": f"Precio hoy {usd(a['precio'])}" + (f" · promedio 200 días {usd(a['ma200'])}" if a.get("ma200") else "")})
         elif a.get("clase") == "cripto" and a["estado"] == "euforia" and antes != "euforia":
             nuevas.append({"tipo": "venta", "tk": tk, "titulo": f"{nombre_cripto(a)} en zona de euforia",
-                           "detalle": "Subió muy por encima de su promedio. Si se pasó de tu objetivo, tomá una parte de ganancia."})
+                           "detalle": "Subió muy por encima de su promedio de 200 días."})
         elif antes == "barata" and a["estado"] == "cara":
             nuevas.append({"tipo": "info", "tk": tk, "titulo": f"{tk} salió de zona de oportunidad",
                            "detalle": "Ya cotiza arriba de su valor justo."})
@@ -227,6 +227,11 @@ def main():
     for s in nuevas:
         s["fecha"] = fecha
         s["id"] = f"{fecha}-{s['tk']}-{s['tipo']}"
+    for s in previo.get("senales", []):  # textos viejos que sonaban a recomendación
+        s["detalle"] = (s.get("detalle") or "").replace(" Comprá de a poco, sin apalancamiento.", "") \
+            .replace(" Si se pasó de tu objetivo, tomá una parte de ganancia.", "")
+        if (s.get("zona") or "").startswith("Comprar de a poco hasta "):
+            s["zona"] = s["zona"].replace("Comprar de a poco hasta ", "Sigue en zona de oportunidad mientras cotice debajo de ").replace(" por acción (hoy", " (hoy")
     ids_previos = {s.get("id") for s in previo.get("senales", [])}
     publicas = [s for s in nuevas if s["id"] not in ids_previos]
     historial = (publicas + previo.get("senales", []))[:60]

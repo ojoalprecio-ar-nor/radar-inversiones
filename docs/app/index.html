@@ -323,14 +323,20 @@ let loginMode='entrar';
 function renderLogin(msg){
   document.getElementById('top').innerHTML='';document.getElementById('tabs').innerHTML='';
   document.getElementById('app').className='wrap';
-  document.getElementById('app').innerHTML=`<div class="login"><div><h1>Mis Finanzas</h1><small>Tu plata, tus deudas y tus inversiones en un solo lugar.</small></div>
+  document.getElementById('app').innerHTML=`<div class="login"><div><a href="../" style="font-size:13px;font-weight:600">← Volver a Valora</a><h1 style="margin-top:8px">Mis Finanzas</h1><small>Tu plata, tus deudas y tus inversiones en un solo lugar. Gratis.</small></div>
+    <div class="card"><b>Para qué sirve</b><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px">
+      <li>Anotás ingresos, gastos, deudas y ahorro de cada mes.</li>
+      <li>Ponés límites (por ejemplo, gastos hasta 50 % del ingreso) y ves si te pasás.</li>
+      <li>Seguís tu portafolio con los precios y el valor justo del radar.</li>
+      <li>Ves gráficos del año y los próximos 6 meses.</li></ul>
+      <small>La cuenta (email y contraseña) es solo para guardar tus datos y verlos desde el celular o la compu.</small></div>
     <form class="card" id="f-login"><b>${loginMode==='entrar'?'Iniciar sesión':'Crear cuenta'}</b>
       <label class="field">Email<input id="lg-mail" type="email" autocomplete="email" required></label>
       <label class="field">Contraseña<input id="lg-pass" type="password" autocomplete="${loginMode==='entrar'?'current-password':'new-password'}" minlength="8" required></label>
       ${msg?`<div class="hint">${esc(msg)}</div>`:''}
       <button class="btn full">${loginMode==='entrar'?'Entrar':'Crear cuenta'}</button>
       <button type="button" class="btn ghost" data-act="loginmode">${loginMode==='entrar'?'No tengo cuenta: crear una':'Ya tengo cuenta: entrar'}</button></form>
-    <p class="note">Tus datos se guardan en una base privada: solo vos los podés ver.</p></div>`;
+    <p class="note">Tus datos se guardan en una base privada: solo vos los podés ver. No se usan para nada más. Las calculadoras y el radar se usan sin cuenta.</p></div>`;
 }
 /* ---------- cálculos ---------- */
 const movsOf=m=>(S.months[m]&&S.months[m].movs)||[];
@@ -619,7 +625,7 @@ function vPat(){
     ${mt.obj?`<div class="bar"><i style="width:${pp*100}%;background:var(--save)"></i></div>`:''}
     <small><b class="num" style="color:var(--ink)">${money(a)}</b>${mt.obj?' de '+money(mt.obj):''}${mt.fuente==='usdt'&&typeof valorEstables==='function'?` · <b class="num" style="color:var(--ink)">${valorEstables().toLocaleString('es-AR',{maximumFractionDigits:2})} USDT</b>${mt.obj?' de '+Math.round(mt.obj/S.cfg.tc.usdt).toLocaleString('es-AR')+' USDT':''}`:''}</small>
     <label class="field" style="margin-top:6px;font-size:12.5px">Se completa con<select data-metafuente="${mt.id}"><option value="usdt" ${mt.fuente==='usdt'?'selected':''}>Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="cat:${esc(c)}" ${mt.fuente!=='usdt'&&(mt.cats||[]).includes(c)?'selected':''}>Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label></div>`}).join('')||'<div class="empty">Sin metas.</div>'}
-    <form class="form-grid" id="f-meta" style="border-top:1px solid var(--line)"><label class="field full">Nueva meta<input id="mt-n" placeholder="Ej.: Terreno en San Lorenzo"></label>
+    <form class="form-grid" id="f-meta" style="border-top:1px solid var(--line)"><label class="field full">Nueva meta<input id="mt-n" placeholder="Ej.: Comprar un terreno"></label>
     <label class="field">Objetivo<input id="mt-o" inputmode="decimal" placeholder="$ 0"></label><label class="field">Se completa con<select id="mt-c"><option value="__usdt">Mis USDT y USDC del portafolio</option>${S.cfg.cats.a.map(c=>`<option value="${esc(c)}">Lo ahorrado en ${esc(c)}</option>`).join('')}</select></label>
     <button class="btn full" style="grid-column:1/-1">Crear meta</button></form></div></section>`;
   return h;
