@@ -225,7 +225,7 @@ let PAIS=(()=>{try{const v=localStorage.getItem('valora-pais');if(v&&LOCAL[v])re
   const m={'America/Mexico_City':'MX','Europe/Madrid':'ES','America/Sao_Paulo':'BR','America/Santiago':'CL','America/Bogota':'CO','America/Lima':'PE'}[tz];
   return m||(['MX','ES','BR','CL','CO','PE'].find(c=>l.endsWith('-'+c)))||'GL'})();
 const AR=()=>PAIS==='AR';
-const SECC_ALL=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Empresas argentinas'],['bolsa','Bolsa argentina'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['premium','Avisos por email'],['metodo','Cómo funciona']];
+const SECC_ALL=[['','Inicio'],['acciones','Acciones'],['dividendos','Dividendos'],['calendario','Calendario de dividendos'],['argentinas','Empresas argentinas'],['bolsa','Bolsa argentina'],['bonos','Bonos'],['etfs','ETFs y oro'],['cripto','Cripto'],['portafolios','Portafolios'],['calculadoras','Calculadoras'],['premium','Avisos por email'],['metodo','Cómo funciona']];
 const SECC_AR=new Set(['argentinas','bolsa']);
 let SECC=SECC_ALL;
 const GRUPO={acciones:a=>a.clase==='accion',dividendos:a=>a.clase!=='cripto'&&(AR()||a.clase!=='merval')&&a.tipo!=='ETF'&&!['global','oro'].includes(a.clase)&&(a.clase==='div'||(a.yield||0)>0),argentinas:a=>a.clase==='arg',bolsa:a=>a.clase==='merval',etfs:a=>a.clase==='global'||a.clase==='oro'||(a.tipo==='ETF'&&a.clase!=='cripto'),cripto:a=>a.clase==='cripto'};
@@ -267,6 +267,7 @@ function route(){
   else if(a==='metodo')metodo();
   else if(a==='premium')premium();
   else if(a==='calendario')calendario();
+  else if(a==='bonos')bonos();
   else if(a==='calculadoras'){location.href='calculadoras/';return}
   else listado(a);
   window.scrollTo(0,0);
@@ -389,6 +390,53 @@ function carteraMensual(pool){
   const sel=ciclos.map(c=>ok.find(a=>{const m=(a.div_pagos||[]).map(p=>p.mes);return m.length>=3&&m.length<=5&&c.filter(x=>m.includes(x)).length>=3}));
   return {sel,mens,ciclos};
 }
+
+/* ---------- Bonos ---------- */
+// Condiciones de emisión (canje 2020). Flujos por cada 100 de valor nominal original. Pagos: 9 de enero y 9 de julio.
+const BONOS_AR=[
+  {base:'29',n:'Bonar / Global 2029',mat:'2029-07-09',am:[['2025-01-09',10,10]],cup:[[null,1]]},
+  {base:'30',n:'Bonar / Global 2030',mat:'2030-07-09',am:[['2024-07-09',1,4],['2025-01-09',12,8]],cup:[['2027-07-09',0.75],[null,1.75]]},
+  {base:'35',n:'Bonar / Global 2035',mat:'2035-07-09',am:[['2031-01-09',10,10]],cup:[['2027-07-09',4.125],['2028-07-09',4.75],[null,5]]},
+  {base:'38',n:'Bonar / Global 2038',mat:'2038-01-09',am:[['2027-07-09',22,100/22]],cup:[[null,5]],al:'AE38'},
+  {base:'41',n:'Bonar / Global 2041',mat:'2041-07-09',am:[['2028-01-09',28,100/28]],cup:[['2029-07-09',3.5],[null,4.875]]},
+  {base:'46',n:'Global 2046',mat:'2046-07-09',am:[['2025-01-09',44,100/44]],cup:[['2027-07-09',4.125],['2028-07-09',4.375],[null,5]],sinAL:true}];
+const BONOS_US=[['SGOV','Letras del Tesoro de 0 a 3 meses','Muy bajo','Menos de 3 meses'],['SHY','Bonos del Tesoro de 1 a 3 años','Bajo','≈ 2 años'],['IEF','Bonos del Tesoro de 7 a 10 años','Medio','≈ 7 años'],['TLT','Bonos del Tesoro a más de 20 años','Alto: se mueve mucho con las tasas','≈ 16 años'],['TIP','Bonos del Tesoro ajustados por inflación','Medio','≈ 7 años'],['BND','Bonos de EE.UU. en general','Medio','≈ 6 años'],['AGG','Bonos de EE.UU. en general','Medio','≈ 6 años'],['LQD','Bonos de empresas grandes','Medio','≈ 8 años'],['HYG','Bonos de empresas más riesgosas','Alto: depende de la economía','≈ 3 años']];
+function flujosBono(b){const ev=[],sem=d=>{const x=new Date(d+'T00:00:00Z');x.setUTCMonth(x.getUTCMonth()+6);return x.toISOString().slice(0,10)};
+  const am={};b.am.forEach(([d0,n,p])=>{let d=d0;for(let i=0;i<n;i++){am[d]=(am[d]||0)+p;d=sem(d)}});
+  let d='2021-01-09',res=100;const tasa=ini=>{for(const [h,t] of b.cup)if(!h||ini<h)return t;return b.cup[b.cup.length-1][1]};
+  let ini='2020-07-09';while(d<=b.mat){const c=res*tasa(ini)/100/2,a=Math.min(res,am[d]||0);ev.push({d,c,a,res});res-=a;ini=d;d=sem(d)}
+  return ev}
+function tirBono(precio,fl,hoy){const f=fl.filter(x=>x.d>hoy);if(!f.length||!precio)return null;
+  const t0=new Date(hoy+'T00:00:00Z'),yrs=x=>(new Date(x.d+'T00:00:00Z')-t0)/31557600000,pv=r=>f.reduce((s,x)=>s+(x.c+x.a)/Math.pow(1+r,yrs(x)),0);
+  let lo=-0.5,hi=2;for(let i=0;i<100;i++){const m=(lo+hi)/2;pv(m)>precio?lo=m:hi=m}const r=(lo+hi)/2;
+  const dur=f.reduce((s,x)=>s+yrs(x)*(x.c+x.a)/Math.pow(1+r,yrs(x)),0)/pv(r);
+  const res=f[0].res;return {tir:r*100,dur:dur/(1+r),prox:f[0],residual:res,paridad:null}}
+let BON=null,BONerr=false;
+async function cargarBonos(){try{const r=await fetch('https://data912.com/live/arg_bonds',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();BON={};j.forEach(x=>BON[x.symbol]=x);BONerr=false}catch(e){BONerr=true}}
+async function bonos(){
+  let h=`<section><div><h1 style="font-size:26px">Bonos</h1><p class="say">Un bono es un préstamo: le prestás plata a un país o a una empresa y te devuelve en cuotas con interés. Lo que importa es <b>cuánto rinde por año (TIR)</b>, <b>cuándo te devuelven</b> y <b>cuánto riesgo</b> tiene quien te debe.</p></div>`;
+  const us=BONOS_US.map(([tk,n,ri,pl])=>({a:D.activos[tk],n,ri,pl})).filter(x=>x.a);
+  const tUS=`<div class="card"><div class="pad"><h3>ETFs de bonos de EE.UU. (en dólares)</h3><p class="say" style="margin:4px 0 0">Fondos que tienen cientos de bonos. Pagan renta todos los meses. ${AR()?'En Argentina se compran como CEDEAR o con cuenta en el exterior.':''}</p></div><div class="tbl"><table class="ftbl"><thead><tr><th>ETF</th><th style="text-align:left">Qué tiene</th><th>Rinde por año</th><th>Plazo promedio</th><th style="text-align:left">Riesgo de precio</th><th>Precio</th></tr></thead><tbody>
+    ${us.map(x=>`<tr data-go="${esc(x.a.tk)}" style="cursor:pointer"><td><b>${esc(x.a.tk)}</b></td><td style="text-align:left">${esc(x.n)}</td><td class="num"><b>${x.a.yield!=null?nf(x.a.yield,2)+' %':'—'}</b></td><td>${x.pl}</td><td style="text-align:left">${x.ri}</td><td class="num">${usd(x.a.precio)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="say" style="padding:0 16px 12px;margin:0">"Rinde por año" es lo que pagó de renta en los últimos 12 meses sobre el precio de hoy. Los de plazo largo suben cuando bajan las tasas de EE.UU. y caen cuando suben. Plazos promedio aproximados.</p></div>`;
+  if(!AR()){app.innerHTML=h+tUS+'</section>'+pie();return}
+  app.innerHTML=h+`<div class="card empty">Cargando precios de bonos argentinos…</div>`+tUS+'</section>'+pie();
+  if(!BON)await cargarBonos();if(ruta().a!=='bonos')return;
+  const hoy=new Date().toISOString().slice(0,10);
+  const filas=[];BONOS_AR.forEach(b=>{const fl=flujosBono(b);[['GD'+b.base,'Ley Nueva York'],[b.sinAL?null:(b.al||'AL'+b.base),'Ley argentina']].forEach(([tk,ley])=>{if(!tk)return;const q=BON&&BON[tk+'D'];const pr=q&&(q.c||q.px_ask||q.px_bid);
+    const t=tirBono(pr,fl,hoy);filas.push({tk,ley,b,pr,ch:q&&q.pct_change,t,vol:q&&q.v})})});
+  const fd=d=>new Date(d+'T00:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
+  const tAR=`<div class="card"><div class="pad"><h3>Bonos del Tesoro argentino en dólares</h3><p class="say" style="margin:4px 0 0">Precios en dólares MEP por cada 100 de valor nominal (especie terminada en D). Los GD son de ley Nueva York y los AL/AE de ley argentina: mismas condiciones, pero los de ley Nueva York suelen tener más protección legal.</p></div>
+    ${BONerr||!BON?'<div class="card empty" style="margin:0 16px 12px">No se pudieron cargar los precios ahora. Probá de nuevo en un rato.</div>':`<div class="tbl"><table class="ftbl"><thead><tr><th>Bono</th><th>Precio</th><th>Hoy</th><th>TIR</th><th>Duration</th><th>Próximo pago</th><th>Vence</th></tr></thead><tbody>
+    ${filas.map(f=>`<tr><td><b>${f.tk}</b><br><small>${esc(f.b.n.replace(/Bonar \/ Global|Global/,f.tk.startsWith('GD')?'Global':'Bonar'))} · ${f.ley}</small></td><td class="num">${f.pr?'US$ '+nf(f.pr,2):'—'}</td><td class="num ${f.ch>0?'up':f.ch<0?'dn':''}">${f.ch!=null?(f.ch>0?'+':'')+nf(f.ch,2)+' %':'—'}</td><td class="num"><b>${f.t?nf(f.t.tir,1)+' %':'—'}</b></td><td class="num">${f.t?nf(f.t.dur,1)+' años':'—'}</td><td>${f.t?fd(f.t.prox.d)+'<br><small>US$ '+nf(f.t.prox.c+f.t.prox.a,2)+' c/100 ('+(f.t.prox.a?'renta + amortización':'solo renta')+')</small>':'—'}</td><td>${fd(f.b.mat)}</td></tr>`).join('')}</tbody></table></div>`}
+    <ul class="say" style="padding:0 16px 14px 32px;margin:0">
+      <li><b>TIR</b>: cuánto rendirías por año en dólares si lo comprás hoy, lo tenés hasta el final y el país paga todo lo prometido.</li>
+      <li><b>Duration</b>: cuánto se mueve el precio si cambia la tasa. Con duration 4, si la TIR sube 1 punto, el precio cae alrededor de 4 %.</li>
+      <li>Una TIR alta no es regalo: refleja el riesgo de que el país no pague. Argentina reestructuró su deuda varias veces.</li>
+      <li>Cálculo propio con las condiciones de emisión del canje 2020 y el último precio operado; puede diferir del de tu broker. Precios: data912 (fuente gratuita, no oficial).</li></ul></div>`;
+  app.innerHTML=h+tAR+tUS+'</section>'+pie();
+}
+
 function calendario(){
   const pool=poolDiv(),hay=Object.values(D.activos).some(a=>(a.div_pagos||[]).length);
   let h=`<section><div><h1 style="font-size:26px">Calendario de dividendos</h1><p class="say">Las empresas pagan dividendos en meses distintos. Si combinás varias, podés <b>cobrar todos los meses</b>. Acá ves quién paga en cada mes y un ejemplo de combinación armado con datos públicos.</p></div>`;
