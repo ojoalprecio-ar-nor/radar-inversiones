@@ -127,7 +127,7 @@ def nombre_cripto(a):
 
 
 def main():
-    from fuentes import aaa_fred, dolar_mep, leer_activo, mercados  # importa yfinance solo al correr
+    from fuentes import aaa_fred, dolar_mep, leer_activo, mercados, tasa_10y  # importa yfinance solo al correr
 
     cfg = cargar_json(RAIZ / "config.json", {})
     reglas = cfg["reglas"]
@@ -139,10 +139,14 @@ def main():
         print("Hoy ya se corrió el radar: esta corrida de respaldo no hace nada.")
         return
 
+    rf, rf_fuente = tasa_10y()
+    if rf is None:
+        rf, rf_fuente = previo.get("rf") or 4.3, "valor anterior"
     aaa = aaa_fred()
     aaa_fuente = "FRED (Moody's AAA)"
     if aaa is None:
-        aaa, aaa_fuente = previo.get("aaa") or cfg["aaa_respaldo"], "valor de respaldo"
+        # Sin FRED: el bono AAA rinde, en promedio, unos 0,6 puntos más que el del Tesoro a 10 años
+        aaa, aaa_fuente = round(rf + 0.6, 2), "estimado: bono del Tesoro a 10 años + 0,6"
     mep = dolar_mep() or previo.get("mep")
 
     activos, errores = {}, []
@@ -151,7 +155,7 @@ def main():
         print("Leyendo", tk)
         viejo = prev_act.get(tk)
         try:
-            a = leer_activo(tk, aaa, cfg, hoy)
+            a = leer_activo(tk, aaa, cfg, hoy, rf=rf)
             fc = a.pop("_ficha", None)
             if fc and a.get("serie"):  # la serie de precios va en la ficha: data.json queda liviano
                 fc["serie"] = a.pop("serie")
@@ -168,6 +172,8 @@ def main():
                 continue
             a = dict(viejo)
             a["desactualizado"] = True
+            if viejo.get("metodo_valor") != 2:  # valores del método anterior: no se usan
+                a.update(graham=None, dcf=None, target_en_valor=None)
         a["clase"] = item.get("clase")
         a["ratio"] = item.get("ratio")
         a["precio_cedear_usd"] = round(a["precio"] / a["ratio"], 4) if a.get("precio") and a.get("ratio") else None
@@ -238,7 +244,8 @@ def main():
 
     data = {
         "actualizado": ahora.isoformat(timespec="minutes"),
-        "aaa": aaa, "aaa_fuente": aaa_fuente, "mep": mep,
+        "aaa": aaa, "aaa_fuente": aaa_fuente, "rf": rf, "rf_fuente": rf_fuente,
+        "prima_riesgo": cfg.get("prima_riesgo", 4.5), "metodo_valor": 2, "mep": mep,
         "reglas": reglas, "tasa": cfg["tasa_descuento"], "terminal": cfg["crecimiento_terminal"],
         "errores": errores,
         "activos": activos,

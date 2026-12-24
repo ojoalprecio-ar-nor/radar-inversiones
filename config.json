@@ -3,6 +3,7 @@
  "aaa_respaldo": 5.3,
  "tasa_descuento": 9,
  "crecimiento_terminal": 2.5,
+ "prima_riesgo": 4.5,
  "reglas": {
   "margen_min": 15,
   "rsi_compra": 40,

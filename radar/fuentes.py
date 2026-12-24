@@ -9,23 +9,45 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-from analisis import dcf, dividendos, graham, num, rsi
+from analisis import dividendos, num, rsi, valuar
 
 UA = {"User-Agent": "radar-inversiones/1.0"}
+UA_NAV = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
+
+
+def _fred(serie: str):
+    """Último valor de una serie de la Reserva Federal de St. Louis (FRED)."""
+    for intento in range(2):
+        try:
+            r = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={serie}", headers=UA_NAV, timeout=25)
+            r.raise_for_status()
+            df = pd.read_csv(io.StringIO(r.text))
+            v = pd.to_numeric(df.iloc[:, 1], errors="coerce").dropna()
+            val = float(v.iloc[-1])
+            return val if 0.5 < val < 15 else None
+        except Exception as e:  # noqa: BLE001
+            print(f"FRED {serie}: intento {intento + 1} falló:", e)
+    return None
 
 
 def aaa_fred():
-    """Rendimiento del bono corporativo AAA de Moody's (serie AAA de la Reserva Federal de St. Louis)."""
+    """Rendimiento del bono corporativo AAA de Moody's (serie AAA de FRED)."""
+    return _fred("AAA")
+
+
+def tasa_10y():
+    """Tasa del bono del Tesoro de EE.UU. a 10 años: FRED (DGS10) o, si no responde, Yahoo (^TNX)."""
+    v = _fred("DGS10")
+    if v:
+        return v, "FRED (bono del Tesoro a 10 años)"
     try:
-        r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=AAA", headers=UA, timeout=60)
-        r.raise_for_status()
-        df = pd.read_csv(io.StringIO(r.text))
-        v = pd.to_numeric(df.iloc[:, 1], errors="coerce").dropna()
-        val = float(v.iloc[-1])
-        return val if 1 < val < 15 else None
+        c = yf.Ticker("^TNX").history(period="10d")["Close"].dropna()
+        v = float(c.iloc[-1])
+        if 0.5 < v < 15:
+            return round(v, 2), "Yahoo (^TNX)"
     except Exception as e:  # noqa: BLE001
-        print("AAA: no se pudo leer FRED:", e)
-        return None
+        print("^TNX:", e)
+    return None, None
 
 
 def dolar_mep():
@@ -79,11 +101,11 @@ CONSENSO = {"strong_buy": "Compra fuerte", "buy": "Compra", "hold": "Mantener",
             "underperform": "Debajo del mercado", "sell": "Venta", "none": None}
 
 
-def leer_activo(tk: str, aaa: float, cfg: dict, hoy: date, intentos: int = 3) -> dict:
+def leer_activo(tk: str, aaa: float, cfg: dict, hoy: date, intentos: int = 3, rf: float | None = None) -> dict:
     ultimo = None
     for i in range(intentos):
         try:
-            return _leer(tk, aaa, cfg, hoy)
+            return _leer(tk, aaa, cfg, hoy, rf)
         except Exception as e:  # noqa: BLE001
             ultimo = e
             espera = 10 * (i + 1)
@@ -92,7 +114,7 @@ def leer_activo(tk: str, aaa: float, cfg: dict, hoy: date, intentos: int = 3) ->
     raise RuntimeError(f"{tk}: {ultimo}")
 
 
-def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
+def _leer(tk: str, aaa: float, cfg: dict, hoy: date, rf: float | None = None) -> dict:
     t = yf.Ticker(tk)
     hist = t.history(period="10y", auto_adjust=False)
     if hist is None or hist.empty:
@@ -136,26 +158,15 @@ def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
     except Exception:  # noqa: BLE001
         pass
 
-    es_accion = tipo == "EQUITY"
-    # Si la empresa presenta sus balances en otra moneda (pesos, yuanes, euros), la ganancia por acción
-    # y el flujo de caja no se pueden comparar con el precio en dólares: no se calculan Graham ni DCF.
+    # Moneda del balance: si no es dólares, la ganancia y el flujo no se comparan directo con el precio.
     a["moneda_balance"] = info.get("financialCurrency")
-    if es_accion and a["moneda_balance"] not in (None, "USD"):
-        a["g"], a["graham"], a["dcf"] = None, None, None
-    elif es_accion:
-        g, g_fuente = crecimiento(t, info)
-        a["g"], a["g_fuente"] = g, g_fuente
-        a["graham"] = graham(a["eps"], g, aaa)
-        a["dcf"] = dcf(info.get("freeCashflow"), info.get("sharesOutstanding"), g,
-                       cfg["tasa_descuento"], cfg["crecimiento_terminal"])
-    else:
-        a["g"] = a["graham"] = a["dcf"] = None
 
     mens = closes.copy()
     if getattr(mens.index, "tz", None) is not None:
         mens.index = mens.index.tz_localize(None)
     mens = mens.resample("ME").last().dropna().iloc[-120:]
     a["serie"] = [[ix.strftime("%Y-%m"), round(float(v), 2)] for ix, v in mens.items()]
+    fc = None
 
     # Ficha completa (estados contables, ratios, estimaciones): va a docs/fichas/<TK>.json
     if tipo in ("EQUITY", "ETF"):
@@ -170,4 +181,9 @@ def _leer(tk: str, aaa: float, cfg: dict, hoy: date) -> dict:
             a["_ficha"] = fc
         except Exception as e:  # noqa: BLE001
             print(f"  {tk}: ficha incompleta ({e})")
+            fc = None
+    # Valor por acción con varios métodos (PER histórico, Graham, DCF, valor libro). Usa la serie de precios.
+    if fc is not None:
+        fc = dict(fc, serie=a["serie"])
+    valuar(a, fc, aaa, rf, cfg)
     return a
